@@ -11,6 +11,7 @@ import { promisify } from 'util';
 import { applyEdits, modify } from 'jsonc-parser';
 import { CONFIG_FILE_EXT, CURRENT_CONFIG_VERSION } from '../constants.js';
 import { featureFileName, featureKeyFromFileName, overrideFeatureDir } from '../util.js';
+import { formatJson, isFormattedJsonFile } from './format-json.mjs';
 import { parseJsonc } from './set-jsonc-path.mjs';
 
 /**
@@ -160,9 +161,8 @@ export function listRepoDir(dir) {
 export async function writeFormatted(file, text) {
     const filepath = resolve(ROOT, file);
     mkdirSync(dirname(filepath), { recursive: true });
-    writeFileSync(filepath, text);
-    // The CLI applies .oxfmtrc.json, so files it ignores, such as the generated autoconsent.jsonc, keep their layout.
-    await promisify(execFile)(resolve(ROOT, 'node_modules/.bin/oxfmt'), ['--no-error-on-unmatched-pattern', filepath], { cwd: ROOT });
+    // Files that format-json.mjs skips, such as the generated autoconsent.jsonc, keep their layout.
+    writeFileSync(filepath, isFormattedJsonFile(file) ? await formatJson(filepath, text) : text);
 }
 
 /**
