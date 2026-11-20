@@ -9,7 +9,6 @@ import { basename, dirname, join, relative, resolve, sep } from 'path';
 import { fileURLToPath } from 'url';
 import { promisify } from 'util';
 import { applyEdits, modify } from 'jsonc-parser';
-import * as prettier from 'prettier';
 import { CONFIG_FILE_EXT, CURRENT_CONFIG_VERSION } from '../constants.js';
 import { featureFileName, featureKeyFromFileName, overrideFeatureDir } from '../util.js';
 import { parseJsonc } from './set-jsonc-path.mjs';
@@ -160,9 +159,10 @@ export function listRepoDir(dir) {
  */
 export async function writeFormatted(file, text) {
     const filepath = resolve(ROOT, file);
-    const config = await prettier.resolveConfig(filepath);
     mkdirSync(dirname(filepath), { recursive: true });
-    writeFileSync(filepath, await prettier.format(text, { ...config, filepath }));
+    writeFileSync(filepath, text);
+    // The CLI applies .oxfmtrc.json, so files it ignores, such as the generated autoconsent.jsonc, keep their layout.
+    await promisify(execFile)(resolve(ROOT, 'node_modules/.bin/oxfmt'), ['--no-error-on-unmatched-pattern', filepath], { cwd: ROOT });
 }
 
 /**
