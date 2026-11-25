@@ -1019,6 +1019,22 @@ describe('defaultWebDetectionBodies', () => {
         expect(settings.conditionalChanges[0].patchSettings[1].value).to.deep.equal({ ref: 'x' });
     });
 
+    it('leaves the fields of an `object` alone, as names', () => {
+        const settings = built({
+            detectors: { g: { d: { actions: { emit: { name: 'a', data: { object: { observed: { ref: 'x' }, wait: { ref: 'y' } } } } } } } },
+            conditionalChanges: [
+                {
+                    condition: { injectName: 'android' },
+                    patchSettings: [
+                        { op: 'add', path: '/detectors/g/d/actions/emit/data/object/observed', value: { ref: 'z' } },
+                    ],
+                },
+            ],
+        });
+        expect(settings.detectors.g.d.actions.emit.data.object).to.deep.equal({ observed: { ref: 'x' }, wait: { ref: 'y' } });
+        expect(settings.conditionalChanges[0].patchSettings[0].value).to.deep.equal({ ref: 'z' });
+    });
+
     it('writes a copy of the default onto each body', () => {
         const settings = built({
             detectors: {
