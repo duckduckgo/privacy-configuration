@@ -3455,7 +3455,7 @@
             // known false positives. This can technically overmatch, e.g., on http://settings/ or http://foo.settings/
             // (but in practice these should be rare, as none of these hosts is a public TLD).
             //
-            // Ensure this entry stays after any patches which enable the detector.
+            // Ensure this entry stays after any patches which enable the blankPage detectors.
             {
                 "condition": [
                     {
@@ -3475,6 +3475,16 @@
                     {
                         "op": "replace",
                         "path": "/detectors/blankPage/no_text_or_title/state",
+                        "value": "disabled"
+                    },
+                    {
+                        "op": "replace",
+                        "path": "/detectors/blankPage/no_contentful_paint/state",
+                        "value": "disabled"
+                    },
+                    {
+                        "op": "replace",
+                        "path": "/detectors/blankPage/page_size/state",
                         "value": "disabled"
                     }
                 ]
