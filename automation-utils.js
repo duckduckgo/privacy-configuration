@@ -118,14 +118,8 @@ function toPointerSegment(key) {
  */
 export function findRolloutStepAppends(baseConfig, updatedConfig) {
     const appendedPaths = new Set();
-    for (const [
-        featureKey,
-        feature,
-    ] of Object.entries(updatedConfig?.features ?? {})) {
-        for (const [
-            subFeatureKey,
-            subFeature,
-        ] of Object.entries(feature?.features ?? {})) {
+    for (const [featureKey, feature] of Object.entries(updatedConfig?.features ?? {})) {
+        for (const [subFeatureKey, subFeature] of Object.entries(feature?.features ?? {})) {
             const steps = subFeature?.rollout?.steps;
             const baseSteps = baseConfig?.features?.[featureKey]?.features?.[subFeatureKey]?.rollout?.steps;
             if (!Array.isArray(steps) || !Array.isArray(baseSteps) || baseSteps.length === 0 || steps.length <= baseSteps.length) {
@@ -169,9 +163,7 @@ function isPatchAutoApprovable(patch, rolloutStepAppends) {
     if (featurePath && isPathAllowedForFeature(patch.path, featurePath)) {
         return true;
     }
-    return [
-        ...rolloutStepAppends,
-    ].some((stepsPath) => patch.path === stepsPath || patch.path.startsWith(stepsPath + '/'));
+    return [...rolloutStepAppends].some((stepsPath) => patch.path === stepsPath || patch.path.startsWith(stepsPath + '/'));
 }
 
 /**
