@@ -4758,6 +4758,32 @@
                     {
                         "selector": "aside[data-role$=\"promo\"]:has(a[href*=\"go.dmsik.com\"])",
                         "type": "hide"
+                    },
+                    {
+                        "selector": "aside[data-role$=\"promo\"]:has(a[href*=\"/ff/out\"]):not(:has(a[href*=\"faphouse\"]))",
+                        "type": "hide"
+                    },
+                    {
+                        "selector": "aside[class*=\"prePopunderLabel\"]",
+                        "type": "hide"
+                    },
+                    {
+                        "selector": ":is(.thumb-list, .thumb-list-mobile) > div:has(.mntv)",
+                        "type": "hide"
+                    },
+                    {
+                        "selector": ".with-player-container:has([aria-label=\"Third Party Content\"], aside.video-page__layout-ad) .player-container",
+                        "type": "modify-style",
+                        "values": [
+                            {
+                                "property": "margin-right",
+                                "value": "0px"
+                            },
+                            {
+                                "property": "width",
+                                "value": "100%"
+                            }
+                        ]
                     }
                 ]
             },
