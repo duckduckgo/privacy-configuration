@@ -46,6 +46,7 @@ This table lists each web detection feature and the first C-S-S release that sup
 | | [`worstDispatch`](breakageData-parameter.md#detectorperf) in `detectorPerf` breakage data | Unreleased |
 | | `dispatchThresholdsMs`, `dispatchSevereThresholdMs` and `breakageReport.maxDispatchSlices` in `detectorPerf` | Unreleased |
 | | `worstSliceMs`, `waitMisses` and `waitMissMs` in `detectorPerf` breakage data | Unreleased |
+| | `sliceThresholdsMs` and `sliceSevereThresholdMs` in `detectorPerf` | Unreleased |
 
 ## Platform versions by C-S-S release
 
@@ -89,6 +90,7 @@ Each C-S-S release that changed what a detector can do or how it runs, newest fi
 - The `done` action ends a detector with no `match` ([`done`](overview.md#done)).
 - `wait` suspends a run until the next item of a type arrives, or a `mutation` of a node, and gives that item ([`wait`](sources.md#wait)). `whenBusy` on an `observe` body sets what an arrival does while a run of the detector is suspended.
 - `detectorPerf` in breakage reports includes `worstSliceMs`, `waitMisses` and `waitMissMs` for runs that wait. `runs` includes abandoned runs, and `worstMs` counts only the slices that move a run forward, which for a run with no `wait` is its whole time ([`detectorPerf`](breakageData-parameter.md#detectorperf)).
+- The `sliceThresholdsMs` setting, in `defaults` or a group's `detectorOverrides`, sends a `detectorPerf_<group>_slice_over<N>ms` event when one slice of a run first goes past each edge, and a slice past the `sliceSevereThresholdMs` cutoff sends a `detectorPerf_severe` event.
 
 #### Breaking changes
 

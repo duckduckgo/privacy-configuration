@@ -88,11 +88,15 @@ function expectedEventTypes(settings, detectorGroups) {
         types.add(`detectorPerf_${name}_failed`);
         const single = overrides[name]?.singleRunThresholdsMs ?? defaults.singleRunThresholdsMs ?? [];
         const total = overrides[name]?.totalPerPageThresholdsMs ?? defaults.totalPerPageThresholdsMs ?? [];
+        const slice = overrides[name]?.sliceThresholdsMs ?? defaults.sliceThresholdsMs ?? [];
         for (const edge of single) {
             types.add(`detectorPerf_${name}_over${edge}ms`);
         }
         for (const edge of total) {
             types.add(`detectorPerf_${name}_total_over${edge}ms`);
+        }
+        for (const edge of slice) {
+            types.add(`detectorPerf_${name}_slice_over${edge}ms`);
         }
     }
     for (const edge of settings.combinedThresholdsMs ?? []) {
@@ -175,6 +179,17 @@ describe('detectorPerf config tests', () => {
                 if (settings.dispatchSevereThresholdMs !== undefined) {
                     assertSevereCutoff(settings.dispatchSevereThresholdMs, settings.dispatchThresholdsMs, 'dispatchSevereThresholdMs');
                 }
+                if (settings.defaults?.sliceThresholdsMs !== undefined) {
+                    assertThresholdEdges(settings.defaults.sliceThresholdsMs, 'defaults/sliceThresholdsMs');
+                }
+                if (settings.sliceSevereThresholdMs !== undefined) {
+                    // Slice edges are set per group, so the cutoff has to select an edge in at least one of them
+                    const sliceEdges = [
+                        ...(settings.defaults?.sliceThresholdsMs ?? []),
+                        ...Object.values(settings.detectorOverrides ?? {}).flatMap((override) => override.sliceThresholdsMs ?? []),
+                    ];
+                    assertSevereCutoff(settings.sliceSevereThresholdMs, sliceEdges, 'sliceSevereThresholdMs');
+                }
                 for (const [
                     name,
                     override,
@@ -187,6 +202,9 @@ describe('detectorPerf config tests', () => {
                     }
                     if (override.totalPerPageThresholdsMs !== undefined) {
                         assertThresholdEdges(override.totalPerPageThresholdsMs, `detectorOverrides/${name}/totalPerPageThresholdsMs`);
+                    }
+                    if (override.sliceThresholdsMs !== undefined) {
+                        assertThresholdEdges(override.sliceThresholdsMs, `detectorOverrides/${name}/sliceThresholdsMs`);
                     }
                 }
             });

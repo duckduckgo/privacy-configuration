@@ -9,6 +9,11 @@ import { Feature, CSSInjectFeatureSettings, FeatureState } from '../feature';
 type DetectorThresholds = {
     singleRunThresholdsMs?: number[];
     totalPerPageThresholdsMs?: number[];
+    /**
+     * Edges for one synchronous slice of a run. A run that waits is evaluated in several slices, and a
+     * run that never waits is one slice, so set these only for groups whose detectors wait.
+     */
+    sliceThresholdsMs?: number[];
 };
 
 type DetectorPerfGroup =
@@ -22,7 +27,9 @@ type DetectorPerfGroup =
     | 'errorPage'
     | 'geoblocks'
     | 'verification'
-    | 'blankPage';
+    | 'blankPage'
+    | 'pageLoad'
+    | 'unresponsive';
 
 type DetectorPerfSettings = CSSInjectFeatureSettings<{
     /** Threshold edges applied to every detector group unless overridden. */
@@ -39,6 +46,8 @@ type DetectorPerfSettings = CSSInjectFeatureSettings<{
     dispatchThresholdsMs?: number[];
     /** Dispatch edges at or above this cutoff also emit immediate severe telemetry. */
     dispatchSevereThresholdMs?: number;
+    /** Slice edges at or above this cutoff also emit immediate severe telemetry, for groups with slice edges. */
+    sliceSevereThresholdMs?: number;
     /** Per-group threshold overrides, keyed by Web Detection group. */
     detectorOverrides?: Partial<Record<DetectorPerfGroup, DetectorThresholds>>;
     /**

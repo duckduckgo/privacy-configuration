@@ -32,7 +32,23 @@
             150
         ],
         "dispatchSevereThresholdMs": 150,
-        "detectorOverrides": {},
+        "sliceSevereThresholdMs": 50,
+        "detectorOverrides": {
+            "pageLoad": {
+                "sliceThresholdsMs": [
+                    8,
+                    16,
+                    50
+                ]
+            },
+            "unresponsive": {
+                "sliceThresholdsMs": [
+                    8,
+                    16,
+                    50
+                ]
+            }
+        },
         "maxSeverePerPage": 100,
         "breakageReport": {
             "maxDispatchSlices": 20
