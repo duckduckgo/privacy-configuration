@@ -358,9 +358,29 @@ describe('webDetection config tests', () => {
             expect(
                 detectorEventMaxDepthErrors({
                     detectorEventMaxDepth: 1.5,
+                    otherDepth: -1,
                     conditionalChanges: [
                         {
                             condition: { injectName: 'android' },
+                            patchSettings: [
+                                { op: 'replace', path: '/detectorEventMaxDepth', value: 9 },
+                            ],
+                        },
+                        {
+                            condition: { injectName: 'android' },
+                            patchSettings: [
+                                { op: 'copy', from: '/otherDepth', path: '/detectorEventMaxDepth' },
+                            ],
+                        },
+                        {
+                            condition: { injectName: 'android' },
+                            patchSettings: [
+                                { op: 'replace', path: '', value: { detectorEventMaxDepth: -1 } },
+                            ],
+                        },
+                        {
+                            condition: { injectName: 'android' },
+                            // Clients read the value the list ends on
                             patchSettings: [
                                 { op: 'replace', path: '/detectorEventMaxDepth', value: 9 },
                                 { op: 'replace', path: '/detectorEventMaxDepth', value: 0 },
@@ -371,6 +391,8 @@ describe('webDetection config tests', () => {
             ).to.deep.equal([
                 'settings',
                 'conditionalChanges[0]',
+                'conditionalChanges[1]',
+                'conditionalChanges[2]',
             ]);
             expect(detectorEventMaxDepthErrors({ detectorEventMaxDepth: -1 })).to.have.length(1);
         });

@@ -1,6 +1,7 @@
 // @ts-check
 import { ruleLink } from './context.js';
 import { PAYLOAD_ACTIONS } from './grammar.js';
+import { patchedSettingValues } from './settings.js';
 import { isPlainObject } from '../../../util.js';
 import { MAX_DETECTOR_EVENT_MAX_DEPTH } from '../../../web-detection-util.js';
 
@@ -246,24 +247,15 @@ export function detectorEventCycle(id, events) {
  */
 export function detectorEventMaxDepthErrors(settings) {
     if (!isPlainObject(settings)) return [];
-    /** @type {string[]} */
-    const errors = [];
-    /**
-     * @param {unknown} value
-     * @param {string} label
-     */
-    const check = (value, label) => {
-        if (!Number.isInteger(value) || /** @type {number} */ (value) < 0 || /** @type {number} */ (value) > MAX_DETECTOR_EVENT_MAX_DEPTH)
-            errors.push(
+    return patchedSettingValues(settings, 'detectorEventMaxDepth')
+        .filter(
+            ({ value }) =>
+                !Number.isInteger(value) ||
+                /** @type {number} */ (value) < 0 ||
+                /** @type {number} */ (value) > MAX_DETECTOR_EVENT_MAX_DEPTH,
+        )
+        .map(
+            ({ label, value }) =>
                 `${label}: \`detectorEventMaxDepth\` is an integer from 0 to ${MAX_DETECTOR_EVENT_MAX_DEPTH}, and is ${JSON.stringify(value)}${ruleLink('featureSettings')}`,
-            );
-    };
-    if ('detectorEventMaxDepth' in settings) check(settings.detectorEventMaxDepth, 'settings');
-    (settings.conditionalChanges ?? []).forEach((/** @type {Record<string, any>} */ entry, /** @type {number} */ index) => {
-        for (const operation of entry.patchSettings ?? []) {
-            if (operation.path === '/detectorEventMaxDepth' && (operation.op === 'add' || operation.op === 'replace'))
-                check(operation.value, `conditionalChanges[${index}]`);
-        }
-    });
-    return errors;
+        );
 }
