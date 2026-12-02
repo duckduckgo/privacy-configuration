@@ -369,6 +369,14 @@ describe('webDetection config tests', () => {
                                 { op: 'replace', path: '/readCacheMaxAgeMs', value: null },
                             ],
                         },
+                        {
+                            condition: { injectName: 'android' },
+                            // A list that fails to apply changes nothing, as clients skip it
+                            patchSettings: [
+                                { op: 'test', path: '/readCacheMaxAgeMs', value: 'nope' },
+                                { op: 'replace', path: '/readCacheMaxAgeMs', value: -1 },
+                            ],
+                        },
                     ],
                 }).map((error) => error.split(':')[0]),
             ).to.deep.equal([
