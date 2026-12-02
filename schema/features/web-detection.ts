@@ -203,9 +203,9 @@ export type WebDetectionSettings = CSSInjectFeatureSettings<{
     /**
      * How long C-S-S keeps the page reads of the detectors (XPath selections and element text) for later
      * runs while the page is unchanged: `null` until the page changes, a number of ms, or 0 for the runs
-     * that happen together only. The config build writes the default when this is left out.
+     * that happen together only.
      */
-    readCacheMaxAgeMs?: number | null;
+    readCacheMaxAgeMs: number | null;
     /** Generic C-S-S load gate, patched per experiment cohort via conditionalChanges. */
     additionalCheck?: FeatureState;
 }>;
