@@ -328,6 +328,10 @@ describe('webDetection config tests', () => {
                 const errors = readCacheMaxAgeMsErrors(webDetection.settings);
                 expect(errors, errors.join('\n')).to.deep.equal([]);
             });
+
+            it(`${configName} has \`readCacheMaxAgeMs\`, which the build writes where config leaves it out`, () => {
+                expect(webDetection.settings).to.have.property('readCacheMaxAgeMs');
+            });
         });
 
         it('checks `readCacheMaxAgeMs` and the values patches give it (self-test)', () => {
