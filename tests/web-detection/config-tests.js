@@ -337,11 +337,31 @@ describe('webDetection config tests', () => {
             expect(
                 readCacheMaxAgeMsErrors({
                     readCacheMaxAgeMs: 1.5,
+                    otherMs: -1,
                     conditionalChanges: [
                         {
                             condition: { injectName: 'android' },
                             patchSettings: [
                                 { op: 'replace', path: '/readCacheMaxAgeMs', value: MAX_READ_CACHE_MAX_AGE_MS + 1 },
+                            ],
+                        },
+                        {
+                            condition: { injectName: 'android' },
+                            patchSettings: [
+                                { op: 'copy', from: '/otherMs', path: '/readCacheMaxAgeMs' },
+                            ],
+                        },
+                        {
+                            condition: { injectName: 'android' },
+                            patchSettings: [
+                                { op: 'replace', path: '', value: { readCacheMaxAgeMs: -1 } },
+                            ],
+                        },
+                        {
+                            condition: { injectName: 'android' },
+                            // Clients read the value the list ends on
+                            patchSettings: [
+                                { op: 'replace', path: '/readCacheMaxAgeMs', value: -1 },
                                 { op: 'replace', path: '/readCacheMaxAgeMs', value: null },
                             ],
                         },
@@ -350,6 +370,8 @@ describe('webDetection config tests', () => {
             ).to.deep.equal([
                 'settings',
                 'conditionalChanges[0]',
+                'conditionalChanges[1]',
+                'conditionalChanges[2]',
             ]);
             expect(readCacheMaxAgeMsErrors({ readCacheMaxAgeMs: -1 })).to.have.length(1);
             expect(readCacheMaxAgeMsErrors({ readCacheMaxAgeMs: '500' })).to.have.length(1);
