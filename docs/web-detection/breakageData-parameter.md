@@ -79,7 +79,7 @@ The timings of the detector runs in the frame, when the `detectorPerf` feature i
 |---|---|
 | `combinedTotalMs` | The total time of every detector run in the frame |
 | `worstDispatch.totalMs` | The longest dispatch in the frame: the detector work in one call into web detection, such as an `auto` timer or the breakage report's run |
-| `worstDispatch.trigger.via` | What started that dispatch: `auto` for an `auto` timer, or `breakageReport` for the breakage report's run |
+| `worstDispatch.trigger` | What started that dispatch, as `via`: `auto` for an `auto` timer, `breakageReport` for the breakage report's run, `arrival` for the runs an arrival starts in its listener, or `delay` for the runs due at an `on` body's `delayMs`. For an arrival, it also has the body key and type the arrival was recorded for, e.g., `{"via": "delay", "event": "click"}` |
 | `worstDispatch.slices` | The detector runs in that dispatch, in the order they ran, each with its detector ID as `detector` and its time as `ms`. The `breakageReport.maxDispatchSlices` setting in `detectorPerf` sets how many are listed, 20 by default |
 | `worstDispatch.omittedSlices` | The runs left out of `slices`, when there are any |
 | `detectors.<id>.runs` | The detector's runs in the frame |
