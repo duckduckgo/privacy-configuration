@@ -98,6 +98,9 @@ function expectedEventTypes(settings, detectorGroups) {
     for (const edge of settings.combinedThresholdsMs ?? []) {
         types.add(`detectorPerf_combined_over${edge}ms`);
     }
+    for (const edge of settings.dispatchThresholdsMs ?? []) {
+        types.add(`detectorPerf_dispatch_over${edge}ms`);
+    }
     return types;
 }
 
@@ -151,6 +154,7 @@ describe('detectorPerf config tests', () => {
                 assertThresholdEdges(settings.defaults?.singleRunThresholdsMs, 'defaults/singleRunThresholdsMs');
                 assertThresholdEdges(settings.defaults?.totalPerPageThresholdsMs, 'defaults/totalPerPageThresholdsMs');
                 assertThresholdEdges(settings.combinedThresholdsMs, 'combinedThresholdsMs');
+                assertThresholdEdges(settings.dispatchThresholdsMs, 'dispatchThresholdsMs');
                 if (settings.singleRunSevereThresholdMs !== undefined) {
                     assertSevereCutoff(
                         settings.singleRunSevereThresholdMs,
@@ -167,6 +171,9 @@ describe('detectorPerf config tests', () => {
                 }
                 if (settings.combinedSevereThresholdMs !== undefined) {
                     assertSevereCutoff(settings.combinedSevereThresholdMs, settings.combinedThresholdsMs, 'combinedSevereThresholdMs');
+                }
+                if (settings.dispatchSevereThresholdMs !== undefined) {
+                    assertSevereCutoff(settings.dispatchSevereThresholdMs, settings.dispatchThresholdsMs, 'dispatchSevereThresholdMs');
                 }
                 for (const [
                     name,

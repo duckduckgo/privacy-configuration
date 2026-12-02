@@ -35,6 +35,10 @@ type DetectorPerfSettings = CSSInjectFeatureSettings<{
     totalPerPageSevereThresholdMs?: number;
     /** Combined total edges at or above this cutoff also emit immediate severe telemetry. */
     combinedSevereThresholdMs?: number;
+    /** Threshold edges for the detector work in one dispatch, a call into Web Detection that runs detectors. */
+    dispatchThresholdsMs?: number[];
+    /** Dispatch edges at or above this cutoff also emit immediate severe telemetry. */
+    dispatchSevereThresholdMs?: number;
     /** Per-group threshold overrides, keyed by Web Detection group. */
     detectorOverrides?: Partial<Record<DetectorPerfGroup, DetectorThresholds>>;
     /**
