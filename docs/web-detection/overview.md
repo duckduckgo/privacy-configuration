@@ -114,7 +114,7 @@ These sit beside `detectors` in `webDetection.settings`, and apply to every dete
 
 | Setting | Meaning | Absent |
 |---|---|---|
-| `readCacheMaxAgeMs` | How long the XPath selections and element text the detectors read are kept for later runs while the page is unchanged: `null` until the page changes, a number of ms up to 600000, or `0` for the detectors that run at the same time only. The first change to the DOM under a node that was read clears them | The config build writes `null` ([Feature setting values](#feature-setting-values)) |
+| `readCacheMaxAgeMs` | How long the XPath selections and element text the detectors read are kept for later runs while the page is unchanged: `null` until the page changes, a number of ms up to 600000, or `0` for the detectors that run at the same time only. The first change to the document, or to a shadow root the detectors read from, clears them. An attribute change clears them only when one of the kept XPath expressions can read attributes (`@`, `id()` or `lang()`) | The config build writes `null` ([Feature setting values](#feature-setting-values)) |
 
 ## Triggers
 
