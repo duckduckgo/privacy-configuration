@@ -586,6 +586,19 @@
                         ]
                     }
                 ]
+            },
+            {
+                "condition": {
+                    "injectName": "android",
+                    "internal": true
+                },
+                "patchSettings": [
+                    {
+                        "op": "add",
+                        "path": "/emptyCheck",
+                        "value": "walk"
+                    }
+                ]
             }
         ],
         "mediaAndFormSelectors": "video,canvas,embed,object,audio,map,form,input,textarea,select,option",
@@ -3628,7 +3641,7 @@
                         "type": "hide"
                     },
                     {
-                        "selector": "shreddit-experience-tree[active-experiences*=\"app_selector\"], .XPromoBlockingModal, .XPromoInFeed, .xPromoAppStoreFooter, #configured-xpromo-blocking_xpromo_nsfw_blocking, #configured-xpromo-unrated_block, .configured-xpromo-full-screen, .configured-xpromo-bottom-sheet, #xpromo-bottom-sheet[aria-label*=\"See Reddit in...\"], #xpromo-bottom-sheet[aria-label*=\"See this post in...\"], .AppSelectorModal__body, .XPromoBottomBar, [bundlename=\"bottom_bar_xpromo\"], [data-testid=\"bottom-sheet-upsell-wrapper\"], [slot=\"use-app\"], bottom-bar[app-link-params], xpromo-app-selector, .mobile-web-redirect-bar, .upsell_banner",
+                        "selector": "shreddit-experience-tree[active-experiences*=\"app_selector\"], .XPromoBlockingModal, .XPromoInFeed, .xPromoAppStoreFooter, #configured-xpromo-blocking_xpromo_nsfw_blocking, #configured-xpromo-unrated_block, .configured-xpromo-full-screen, .configured-xpromo-bottom-sheet, .configured-xpromo, #xpromo-bottom-sheet[aria-label*=\"See Reddit in...\"], #xpromo-bottom-sheet[aria-label*=\"See this post in...\"], .AppSelectorModal__body, .XPromoBottomBar, [bundlename=\"bottom_bar_xpromo\"], [data-testid=\"bottom-sheet-upsell-wrapper\"], [slot=\"use-app\"], bottom-bar[app-link-params], xpromo-app-selector, .mobile-web-redirect-bar, .upsell_banner",
                         "type": "hide"
                     },
                     {
@@ -4730,6 +4743,10 @@
                     },
                     {
                         "selector": "#toast:has(> #text-container > yt-formatted-string#text.yt-notification-action-renderer)",
+                        "type": "hide"
+                    },
+                    {
+                        "selector": ".ytSnackbarContainerOpened:has(.snackbarViewModelEngagementBarWrapper .snackbarViewModelTitle > .ytAttributedStringWhiteSpacePreWrap[style]):not(:has(button))",
                         "type": "hide"
                     }
                 ]

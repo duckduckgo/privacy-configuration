@@ -176,6 +176,9 @@
                             }
                         ]
                     }
+                },
+                "keepExclusionsInNullTunnel": {
+                    "state": "disabled"
                 }
             }
         },
@@ -1225,6 +1228,14 @@
                             }
                         ]
                     }
+                },
+                "userDefaultModel": {
+                    "state": "enabled",
+                    "minSupportedVersion": 53060000
+                },
+                "resetModelForNewChats": {
+                    "state": "enabled",
+                    "minSupportedVersion": 53060000
                 }
             }
         },
@@ -1306,6 +1317,10 @@
                 {
                     "domain": "dailymotion.com",
                     "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6538"
+                },
+                {
+                    "domain": "formula1.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6566"
                 }
             ],
             "features": {
@@ -2403,7 +2418,8 @@
                     }
                 },
                 "featuresRequestHeader": {
-                    "state": "disabled"
+                    "state": "enabled",
+                    "minSupportedVersion": 53050000
                 },
                 "webLocalStorage": {
                     "state": "enabled",
@@ -2498,26 +2514,6 @@
                             },
                             {
                                 "percent": 10
-                            },
-                            {
-                                "percent": 20
-                            },
-                            {
-                                "percent": 50
-                            },
-                            {
-                                "percent": 100
-                            }
-                        ]
-                    }
-                },
-                "handleAboutBlank": {
-                    "state": "enabled",
-                    "minSupportedVersion": 52603000,
-                    "rollout": {
-                        "steps": [
-                            {
-                                "percent": 5
                             },
                             {
                                 "percent": 20
@@ -3633,6 +3629,9 @@
                         "steps": [
                             {
                                 "percent": 25
+                            },
+                            {
+                                "percent": 50
                             }
                         ]
                     }
@@ -3644,6 +3643,9 @@
                         "steps": [
                             {
                                 "percent": 50
+                            },
+                            {
+                                "percent": 100
                             }
                         ]
                     }
@@ -4154,8 +4156,8 @@
                     "state": "enabled"
                 },
                 "optimizeContentScopeMessaging": {
-                    "minSupportedVersion": 52920000,
-                    "state": "disabled"
+                    "minSupportedVersion": 53050000,
+                    "state": "enabled"
                 },
                 "cacheContentScopeExperiments": {
                     "minSupportedVersion": 52920000,
@@ -4833,7 +4835,15 @@
                     "state": "enabled"
                 },
                 "backupRefreshToken": {
-                    "state": "internal"
+                    "state": "enabled",
+                    "minSupportedVersion": 53050000,
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 5
+                            }
+                        ]
+                    }
                 }
             }
         },
@@ -5345,6 +5355,22 @@
                     {
                         "condition": [
                             {
+                                "domain": "asnbank.nl"
+                            }
+                        ],
+                        "patchSettings": [
+                            {
+                                "op": "add",
+                                "path": "/apiChanges/android",
+                                "value": {
+                                    "type": "remove"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "condition": [
+                            {
                                 "domain": "target.com"
                             }
                         ],
@@ -5666,6 +5692,9 @@
                             },
                             {
                                 "percent": 50
+                            },
+                            {
+                                "percent": 100
                             }
                         ]
                     },
@@ -5681,7 +5710,7 @@
                     ]
                 },
                 "contentScopeExperiment11": {
-                    "state": "enabled",
+                    "state": "disabled",
                     "description": "Page load detectors: treatment also runs the first batch of slow, broken and empty page detectors (webDetection); control runs the live detectors",
                     "minSupportedVersion": 53020000,
                     "rollout": {
@@ -6404,6 +6433,26 @@
                 }
             }
         },
+        "onboardingPasswordImport": {
+            "state": "enabled",
+            "exceptions": [],
+            "features": {
+                "passwordImportExperimentAug25": {
+                    "state": "enabled",
+                    "minSupportedVersion": 53070000,
+                    "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 1
+                        },
+                        {
+                            "name": "treatment",
+                            "weight": 1
+                        }
+                    ]
+                }
+            }
+        },
         "nativeInputOmnibar": {
             "state": "enabled",
             "exceptions": [],
@@ -6551,6 +6600,9 @@
             "state": "internal",
             "features": {
                 "mvpEnabled": {
+                    "state": "internal"
+                },
+                "softLaunchEnabled": {
                     "state": "internal"
                 }
             }

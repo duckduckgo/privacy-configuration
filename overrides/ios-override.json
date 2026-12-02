@@ -93,7 +93,7 @@
             "state": "enabled",
             "minSupportedVersion": "7.146.0",
             "settings": {
-                "includeToken": true
+                "includeToken": false
             }
         },
         "additionalCampaignPixelParams": {
@@ -531,9 +531,17 @@
                         "steps": [
                             {
                                 "percent": 5
+                            },
+                            {
+                                "percent": 25
                             }
                         ]
                     }
+                },
+                "newChatDefaultModel": {
+                    "state": "enabled",
+                    "description": "New Duck.ai chats start on the user's default model from Duck.ai settings, else the /models default, instead of the last pick",
+                    "minSupportedVersion": "7.248.0"
                 }
             },
             "settings": {
@@ -1316,7 +1324,7 @@
                     ]
                 },
                 "contentScopeExperiment11": {
-                    "state": "enabled",
+                    "state": "disabled",
                     "description": "Page load detectors: treatment also runs the first batch of slow, broken and empty page detectors (webDetection); control runs the live detectors",
                     "minSupportedVersion": "7.246.0",
                     "rollout": {
@@ -3936,6 +3944,10 @@
                     "state": "enabled",
                     "minSupportedVersion": "7.247.0"
                 },
+                "searchSubmitPageCover": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.248.0"
+                },
                 "floatingUIiOS26": {
                     "state": "enabled",
                     "minSupportedVersion": "7.246.0",
@@ -4275,6 +4287,15 @@
                 "idleReturnNewTabPageAtLaunch": {
                     "state": "enabled",
                     "minSupportedVersion": "7.246.0"
+                },
+                "blankFrameOptimizations": {
+                    "state": "internal",
+                    "cohorts": [
+                        {
+                            "name": "treatment",
+                            "weight": 1
+                        }
+                    ]
                 }
             }
         },
@@ -4790,6 +4811,9 @@
             "features": {
                 "mvpEnabled": {
                     "state": "internal"
+                },
+                "softLaunchEnabled": {
+                    "state": "internal"
                 }
             }
         },
@@ -4797,7 +4821,12 @@
             "state": "enabled"
         },
         "trackerProtection": {
-            "state": "enabled"
+            "state": "enabled",
+            "features": {
+                "appleSurrogateRedirection": {
+                    "state": "disabled"
+                }
+            }
         },
         "webDetection": {
             "state": "enabled",

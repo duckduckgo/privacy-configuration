@@ -296,7 +296,7 @@
                     ]
                 },
                 "contentScopeExperiment11": {
-                    "state": "enabled",
+                    "state": "disabled",
                     "description": "Page load detectors: treatment also runs the first batch of slow, broken and empty page detectors (webDetection); control runs the live detectors",
                     "minSupportedVersion": "1.216.0",
                     "rollout": {
@@ -887,6 +887,16 @@
                     "state": "enabled",
                     "description": "Promo in the Duck.ai omnibar suggesting the Prompt Bar shortcut and menu bar icon to users with 3+ chats",
                     "minSupportedVersion": "1.212.0"
+                },
+                "newChatDefaultModel": {
+                    "state": "enabled",
+                    "description": "New Duck.ai chats start on the user's default model from Duck.ai settings, else the /models default, instead of the last pick",
+                    "minSupportedVersion": "1.218.0"
+                },
+                "duckAiScreenshot": {
+                    "state": "enabled",
+                    "description": "Add Screenshot in the Duck.ai web app, captured natively through the captureScreenshot message",
+                    "minSupportedVersion": "1.220.0"
                 }
             },
             "settings": {
@@ -1037,7 +1047,11 @@
                             "clustal.org",
                             "usa-people-search.com",
                             "fastbackgroundcheck.com",
-                            "truepeoplesearch.com"
+                            "truepeoplesearch.com",
+                            "advancedbackgroundchecks.com",
+                            "fastpeoplesearch.com",
+                            "searchpeoplefree.com",
+                            "peoplefinders.com"
                         ],
                         "autoPassWaitSeconds": 5,
                         "checkboxOffsetPoints": 20,
@@ -1566,6 +1580,17 @@
                             },
                             {
                                 "percent": 100
+                            }
+                        ]
+                    }
+                },
+                "heuristicHitTest": {
+                    "state": "enabled",
+                    "minSupportedVersion": "1.217.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 20
                             }
                         ]
                     }
@@ -2234,6 +2259,10 @@
                 {
                     "domain": "publicmediasignin.org",
                     "reason": "https://github.com/duckduckgo/privacy-configuration/pull/2312"
+                },
+                {
+                    "domain": "app.ramp.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6573"
                 }
             ]
         },
@@ -3410,6 +3439,17 @@
                     "state": "enabled",
                     "minSupportedVersion": "1.219.0"
                 },
+                "appStoreBothDefaultBrowserAndDockCTA": {
+                    "state": "enabled",
+                    "minSupportedVersion": "1.219.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 50
+                            }
+                        ]
+                    }
+                },
                 "semaphoreAlwaysVisible": {
                     "state": "enabled"
                 },
@@ -3940,6 +3980,9 @@
             "features": {
                 "mvpEnabled": {
                     "state": "internal"
+                },
+                "softLaunchEnabled": {
+                    "state": "internal"
                 }
             }
         },
@@ -3947,7 +3990,12 @@
             "state": "enabled"
         },
         "trackerProtection": {
-            "state": "enabled"
+            "state": "enabled",
+            "features": {
+                "appleSurrogateRedirection": {
+                    "state": "disabled"
+                }
+            }
         },
         "webDetection": {
             "state": "enabled",
