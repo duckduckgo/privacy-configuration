@@ -78,10 +78,10 @@ The timings of the detector runs in the frame, when the `detectorPerf` feature i
 | Field | Value |
 |---|---|
 | `combinedTotalMs` | The total time of every detector run in the frame |
-| `worstDispatch.totalMs` | The longest dispatch in the frame: the detector work in one call into web detection, such as an `auto` timer or the breakage report's run |
-| `worstDispatch.trigger` | What started that dispatch, as `via`: `auto` for an `auto` timer, `breakageReport` for the breakage report's run, `arrival` for the runs an arrival starts in its listener, or `delay` for the runs due at an `on` body's `delayMs`. For an arrival, it also has the body key and type the arrival was recorded for, e.g., `{"via": "delay", "event": "click"}` |
-| `worstDispatch.slices` | The detector runs in that dispatch, in the order they ran, each with its detector ID as `detector` and its time as `ms`. The `breakageReport.maxDispatchSlices` setting in `detectorPerf` sets how many are listed, 20 by default |
-| `worstDispatch.omittedSlices` | The runs left out of `slices`, when there are any |
+| `worstDispatch.totalMs` | The longest dispatch in the frame: the detector work in one call into web detection, such as an `auto` timer, the breakage report's run, or an event, which covers both the runs it starts and the suspended runs it tests |
+| `worstDispatch.trigger` | What started that dispatch, as `via`: `auto` for an `auto` timer, `breakageReport` for the breakage report's run, `arrival` for the runs an arrival starts in its listener and the suspended runs it tests, `delay` for the runs due at an `on` body's `delayMs`, or `timeout` for a `wait` resuming at its `timeoutMs`. For an arrival, it also has the body key and type the arrival was recorded for, or `true` for `mutation`, e.g., `{"via": "delay", "event": "click"}` |
+| `worstDispatch.slices` | The slices in that dispatch, in the order they ran, each with its detector ID as `detector` and its time as `ms`, and `resume: true` for a slice that continues a run after a `wait`, or `miss: true` for a wait miss. The `breakageReport.maxDispatchSlices` setting in `detectorPerf` sets how many are listed, 20 by default |
+| `worstDispatch.omittedSlices` | The slices left out of `slices`, when there are any |
 | `detectors.<id>.runs` | The runs the detector started in the frame, abandoned runs included |
 | `detectors.<id>.totalMs` | The detector's total time in the frame, wait misses included |
 | `detectors.<id>.worstMs` | The detector's largest run total: the time of the slices that move a run forward |
