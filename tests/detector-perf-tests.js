@@ -191,6 +191,15 @@ describe('detectorPerf config tests', () => {
                 }
             });
 
+            it('breakageReport.maxDispatchSlices is a non-negative integer or null', () => {
+                const max = settings.breakageReport?.maxDispatchSlices;
+                if (max === undefined || max === null) return;
+                expect(
+                    Number.isInteger(max) && max >= 0,
+                    `breakageReport/maxDispatchSlices: ${max} is not a non-negative integer`,
+                ).to.equal(true);
+            });
+
             it('every emittable event type has an eventHub parameter source', () => {
                 const sources = collectSources(config.body.features?.eventHub?.settings?.telemetry);
                 for (const type of expectedEventTypes(settings, detectorGroups)) {

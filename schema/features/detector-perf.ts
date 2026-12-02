@@ -47,6 +47,11 @@ type DetectorPerfSettings = CSSInjectFeatureSettings<{
      * bad config push makes every detector cross.
      */
     maxSeverePerPage?: number;
+    /** The `detectorPerf` data in breakage reports. */
+    breakageReport?: {
+        /** How many slices `worstDispatch` lists, or `null` to list every slice. C-S-S lists 20 without it. */
+        maxDispatchSlices?: number | null;
+    };
     /** Generic C-S-S load gate, patched per experiment cohort via conditionalChanges. */
     additionalCheck?: FeatureState;
 }>;

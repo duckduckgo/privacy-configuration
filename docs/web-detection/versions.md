@@ -39,7 +39,7 @@ This table lists each web detection feature and the first C-S-S release that sup
 | [Results](breakageData-parameter.md) | Breakage entries with `data` and `errors`, written by any run | [19.0.0](https://github.com/duckduckgo/content-scope-scripts/releases/tag/19.0.0) |
 | Related feature | `detectorPerf` timing | [17.7.0](https://github.com/duckduckgo/content-scope-scripts/releases/tag/17.7.0) |
 | | [`worstDispatch`](breakageData-parameter.md#detectorperf) in `detectorPerf` breakage data | Unreleased |
-| | `dispatchThresholdsMs` and `dispatchSevereThresholdMs` in `detectorPerf` | Unreleased |
+| | `dispatchThresholdsMs`, `dispatchSevereThresholdMs` and `breakageReport.maxDispatchSlices` in `detectorPerf` | Unreleased |
 
 ## Platform versions by C-S-S release
 
@@ -78,7 +78,7 @@ Each C-S-S release that changed what a detector can do or how it runs, newest fi
 - C-S-S parses any `define` name, and a name starting `this.` is a detector name. CI checks the name pattern ([Bound names](expressions.md#bound-names)).
 - A run that ends on a failure counts as a failed run for `detectorPerf`, as one that ends on an error does.
 - The `readCacheMaxAgeMs` setting keeps the XPath selections and element text that detectors read for later runs while the page is unchanged ([Feature settings](overview.md#feature-settings)). Without it, only the detectors that run at the same time share their reads.
-- `detectorPerf` in breakage reports includes `worstDispatch`, the longest dispatch in the frame with each detector's share of it ([`detectorPerf`](breakageData-parameter.md#detectorperf)). The `dispatchThresholdsMs` setting sends a `detectorPerf_dispatch_over<N>ms` event when a dispatch first goes past each edge, and a dispatch past the `dispatchSevereThresholdMs` cutoff sends a `detectorPerf_severe` event.
+- `detectorPerf` in breakage reports includes `worstDispatch`, the longest dispatch in the frame with what started it and its runs in the order they ran, up to `breakageReport.maxDispatchSlices` ([`detectorPerf`](breakageData-parameter.md#detectorperf)). The `dispatchThresholdsMs` setting sends a `detectorPerf_dispatch_over<N>ms` event when a dispatch first goes past each edge, and a dispatch past the `dispatchSevereThresholdMs` cutoff sends a `detectorPerf_severe` event.
 
 #### Breaking changes
 

@@ -70,7 +70,7 @@ The timings of the detector runs in the frame, when the `detectorPerf` feature i
 ```json
 "detectorPerf": {
   "combinedTotalMs": 41.2,
-  "worstDispatch": {"totalMs": 6.3, "detectors": {"exampleGroup.exampleDetector": 4.9, "exampleGroup.otherDetector": 1.4}},
+  "worstDispatch": {"totalMs": 6.3, "trigger": {"via": "auto"}, "slices": [{"detector": "exampleGroup.exampleDetector", "ms": 4.9}, {"detector": "exampleGroup.otherDetector", "ms": 1.4}]},
   "detectors": {"exampleGroup.exampleDetector": {"runs": 12, "totalMs": 9.8, "worstMs": 3.1}}
 }
 ```
@@ -79,7 +79,9 @@ The timings of the detector runs in the frame, when the `detectorPerf` feature i
 |---|---|
 | `combinedTotalMs` | The total time of every detector run in the frame |
 | `worstDispatch.totalMs` | The longest dispatch in the frame: the detector work in one call into web detection, such as an `auto` timer or the breakage report's run |
-| `worstDispatch.detectors` | Each detector's share of that dispatch, by detector ID |
+| `worstDispatch.trigger.via` | What started that dispatch: `auto` for an `auto` timer, or `breakageReport` for the breakage report's run |
+| `worstDispatch.slices` | The detector runs in that dispatch, in the order they ran, each with its detector ID as `detector` and its time as `ms`. The `breakageReport.maxDispatchSlices` setting in `detectorPerf` sets how many are listed, 20 by default |
+| `worstDispatch.omittedSlices` | The runs left out of `slices`, when there are any |
 | `detectors.<id>.runs` | The detector's runs in the frame |
 | `detectors.<id>.totalMs` | The detector's total time in the frame |
 | `detectors.<id>.worstMs` | The detector's longest run |
