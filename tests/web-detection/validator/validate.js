@@ -2,6 +2,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { MATCH_SCOPE, PAYLOAD_SCOPE, newContext } from './context.js';
 import { checkBody, checkExpr } from './expressions.js';
+import { PAGE_WRITE_DETECTORS } from './page-writes.js';
 import { isPlainObject } from '../../../util.js';
 
 /**
@@ -39,16 +40,19 @@ function runChecks(ctx, walk) {
  * position, and `actions` as an expression or a sequence.
  *
  * @param {Record<string, any>} detector
- * @param {string} path
+ * @param {string} path - `detectors.<group>.<detector>` for a detector in config
+ * @param {Record<string, string[]>} [pageWriteDetectors] - the page-write names each detector may use
  * @returns {string[]} the errors, empty when the detector is valid
  */
-export function validateDetector(detector, path) {
+export function validateDetector(detector, path, pageWriteDetectors = PAGE_WRITE_DETECTORS) {
     if (!isPlainObject(detector))
         return [
             `${path}: a detector is an object`,
         ];
     const ctx = newContext();
     ctx.hasMatch = 'match' in detector;
+    const key = path.startsWith('detectors.') ? path.slice('detectors.'.length) : undefined;
+    if (key !== undefined && Object.hasOwn(pageWriteDetectors, key)) ctx.pageWrites = new Set(pageWriteDetectors[key]);
     return runChecks(ctx, () => {
         if ('match' in detector) checkExpr(detector.match, 'boolean', MATCH_SCOPE, ctx, `${path}.match`);
         if ('actions' in detector) checkBody(detector.actions, 'value', PAYLOAD_SCOPE, ctx, `${path}.actions`);

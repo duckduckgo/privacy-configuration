@@ -80,7 +80,8 @@ export const ACTION_KEYS = [
  *
  * C-S-S reads any name config gives, so this list is the review point. A detector reading a name
  * not listed adds it here in the same change. Names reading user data or URLs, such as
- * `document.cookie` and `.name` on `resource` entries, stay off the list.
+ * `document.cookie` and `.name` on `resource` entries, stay off the list, and names that change
+ * the page go on PAGE_WRITE_APIS in page-writes.js.
  *
  * @type {Record<string, 'method' | 'property'>}
  */
@@ -106,8 +107,6 @@ export const API_ALLOWLIST = {
     'Number.isFinite': 'method',
     'Number.isNaN': 'method',
     Object: 'property',
-    'Object.assign': 'method',
-    'Object.defineProperty': 'method',
     'Object.fromEntries': 'method',
     PerformanceObserver: 'property',
     'PerformanceObserver.supportedEntryTypes': 'property',
@@ -117,9 +116,7 @@ export const API_ALLOWLIST = {
     Proxy: 'method',
     Reflect: 'property',
     'Reflect.construct': 'method',
-    'Reflect.deleteProperty': 'method',
     'Reflect.has': 'method',
-    'Reflect.set': 'method',
     document: 'property',
     'document.fonts': 'property',
     'document.fonts.status': 'property',
