@@ -3423,7 +3423,8 @@
         },
         "navigatorInterface": {
             "state": "enabled",
-            "minSupportedVersion": 52250000,
+            // C-S-S 15.14.0, which supports the additionalCheck patches in features/navigator-interface.json
+            "minSupportedVersion": 52890000,
             "exceptions": []
         },
         "networkProtection": {
@@ -5837,7 +5838,7 @@
                 },
                 "contentScopeExperiment13": {
                     "state": "enabled",
-                    "description": "Admiral stub: treatment runs the Admiral stub detector (webDetection) and exposes navigatorInterface on the ad-block wall sites it's excepted from; control runs production",
+                    "description": "Admiral stub: treatment runs the Admiral stub detector (webDetection) and runs navigatorInterface on the ad-block wall sites where production turns it off; control runs production",
                     "minSupportedVersion": 53020000,
                     "rollout": {
                         "steps": [
