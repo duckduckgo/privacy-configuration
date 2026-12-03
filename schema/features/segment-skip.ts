@@ -6,6 +6,8 @@ type SettingsType = {
     skipButtonHostSelectors?: string[];
     adShowingSelectors?: string[];
     controlsVisibleSelectors?: string[];
+    // Matched against the desktop player element itself; a match means its controls are showing.
+    desktopControlsVisibleSelectors?: string[];
 };
 
 type SubFeatures<VersionType> = {
