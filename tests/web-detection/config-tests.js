@@ -154,8 +154,8 @@ describe('webDetection config tests', () => {
             };
             const errors = viewErrors(detectorViews(config, 'webDetectionMainWorld'), mainWorldReportingErrors);
             expect(errors.map((error) => error.split(': ').slice(1).join(': '))).to.deep.equal([
-                "detectors.g.sends: has a `fireEvent` action, and webDetectionMainWorld detectors can't report yet",
-                "detectors.g.writes: has a `breakageReportData` action, and webDetectionMainWorld detectors can't report yet",
+                "detectors.g.sends: has a `fireEvent` action, and webDetectionMainWorld detectors can't send events or breakage data",
+                "detectors.g.writes: has a `breakageReportData` action, and webDetectionMainWorld detectors can't send events or breakage data",
             ]);
         });
 

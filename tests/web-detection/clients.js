@@ -383,7 +383,7 @@ export function mainWorldReportingErrors(detector, path) {
     visit(detector.actions);
     return [
         ...found,
-    ].map((key) => `${path}: has a \`${key}\` action, and webDetectionMainWorld detectors can't report yet`);
+    ].map((key) => `${path}: has a \`${key}\` action, and webDetectionMainWorld detectors can't send events or breakage data`);
 }
 
 /** `temp_` types are placeholders for detectors whose eventHub telemetry is not defined yet (for example, during experiments) */

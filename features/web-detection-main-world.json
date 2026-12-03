@@ -1,6 +1,6 @@
 {
     "_meta": {
-        "description": "Web Detection detectors that run in the page's main world, so they can act on page globals (on Apple, `webDetection` runs in the isolated world). Detectors here can't report yet, so they don't use `fireEvent` or `breakageReportData`, and each detector ID is used in only one of the two features on a platform."
+        "description": "Web Detection detectors that run in the Apple page world, so they can act on page globals there (Apple runs `webDetection` in the isolated world, and other platforms run it in the page world). Detectors here can't send events or breakage data, so they don't use `fireEvent` or `breakageReportData`, and each detector ID is used in only one of the two features on a platform."
     },
     "state": "disabled",
     "exceptions": [],
