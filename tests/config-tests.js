@@ -328,7 +328,7 @@ const IMMEDIATE_TRIGGER_TYPES = [
 ];
 const isImmediateTriggerType = (type) => IMMEDIATE_TRIGGER_TYPES.includes(type);
 
-// Each eventHub telemetry map of each latest config. 
+// Each eventHub telemetry map of each latest config.
 // A subfeature's telemetry follows every rule the feature's own follows so the validation tests run over both.
 function* eventHubTelemetriesByConfig() {
     for (const config of latestConfigs) {
@@ -497,10 +497,7 @@ describe('EventHub validation tests', () => {
                     ] of periodEntries) {
                         const period = entry.trigger.period;
                         const totalSeconds =
-                            (period.seconds || 0) +
-                            (period.minutes || 0) * 60 +
-                            (period.hours || 0) * 3600 +
-                            (period.days || 0) * 86400;
+                            (period.seconds || 0) + (period.minutes || 0) * 60 + (period.hours || 0) * 3600 + (period.days || 0) * 86400;
                         expect(totalSeconds).to.be.greaterThan(
                             0,
                             `Telemetry '${name}' total period is ${totalSeconds}s — must be greater than zero`,
@@ -587,10 +584,7 @@ describe('EventHub validation tests', () => {
                             'counter',
                             `Baseline pixel '${name}' baseline parameter must use the 'counter' template`,
                         );
-                        expect(param.source).to.equal(
-                            'baseline',
-                            `Baseline pixel '${name}' baseline parameter source must be 'baseline'`,
-                        );
+                        expect(param.source).to.equal('baseline', `Baseline pixel '${name}' baseline parameter source must be 'baseline'`);
                         expect(param.buckets).to.deep.equal(
                             { '0+': { gte: 0 } },
                             `Baseline pixel '${name}' baseline parameter buckets must be exactly 0+`,
@@ -650,9 +644,7 @@ describe('EventHub validation tests', () => {
                     for (const { label, param } of params) {
                         if (param.template !== 'data') continue;
                         if (typeof param.dataKey !== 'string' || param.dataKey.length === 0) {
-                            errors.push(
-                                `Parameter '${label}' dataKey must be a non-empty string, got: ${JSON.stringify(param.dataKey)}`,
-                            );
+                            errors.push(`Parameter '${label}' dataKey must be a non-empty string, got: ${JSON.stringify(param.dataKey)}`);
                         }
                     }
                     expect(errors).to.deep.equal([]);
@@ -789,7 +781,7 @@ describe('EventHub telemetry override merge', () => {
     });
 });
 
-// The first app version on each platform that reads each Event Hub capability. 
+// The first app version on each platform that reads each Event Hub capability.
 const EVENT_HUB_CAPABILITY_VERSIONS = {
     // Telemetry declared in the settings of an eventHub subfeature.
     subfeatures: { android: null, ios: null, macos: null, windows: '0.184.0' },
