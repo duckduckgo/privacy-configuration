@@ -7,7 +7,7 @@ import {
     conditionalEntries,
     entryCondition,
 } from '../../scripts/config-conditions.mjs';
-import { isPlainObject } from '../../util.js';
+import { eventHubTelemetries, isPlainObject } from '../../util.js';
 import { EXPERIMENT_METRIC_PARENTS } from '../../constants.js';
 
 /**
@@ -254,21 +254,23 @@ export function clientViews(configBody, platform, version) {
 
 /**
  * Event types something in a config consumes: counter and data `source`s, the `trigger.source`
- * of immediate telemetry entries, and experiment metric events.
+ * of immediate telemetry entries, in the eventHub feature's settings and every subfeature's, and
+ * experiment metric events.
  *
  * @param {Record<string, any> | undefined} configBody
  * @returns {Set<string>}
  */
 export function eventHubConsumers(configBody) {
-    const telemetry = /** @type {import('../../schema/features/event-hub').EventHubFeature<number> | undefined} */ (
-        configBody?.features?.eventHub
-    )?.settings?.telemetry;
     const consumers = new Set();
-    for (const entry of Object.values(telemetry ?? {})) {
-        for (const param of Object.values(entry.parameters)) {
-            if ('source' in param && param.source) consumers.add(param.source);
+    for (const { telemetry } of eventHubTelemetries(configBody)) {
+        for (const entry of /** @type {NonNullable<import('../../schema/features/event-hub').EventHubSettings['telemetry']>[string][]} */ (
+            Object.values(telemetry)
+        )) {
+            for (const param of Object.values(entry.parameters)) {
+                if ('source' in param && param.source) consumers.add(param.source);
+            }
+            if ('source' in entry.trigger && entry.trigger.source) consumers.add(entry.trigger.source);
         }
-        if ('source' in entry.trigger && entry.trigger.source) consumers.add(entry.trigger.source);
     }
     for (const parent of EXPERIMENT_METRIC_PARENTS) {
         for (const subFeature of Object.values(configBody?.features?.[parent]?.features ?? {})) {

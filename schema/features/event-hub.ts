@@ -51,8 +51,7 @@ type PeriodTrigger = {
 // Overrides author `immediate`. The build emits `immediate_v2`, which fires once per event the
 // hub delivers after de-duplication, for platforms that parse only that name.
 // `maxDelay` holds each pixel for a random time of up to that long, so its send time can't be tied
-// to a page visit. Only Windows reads it, so it is authored in the Windows override alone, in
-// `seconds` (the build does not convert other units).
+// to a page visit. Like a period, it is authored in any unit and published in `seconds`.
 type ImmediateTrigger =
     | {
           type: 'immediate';
