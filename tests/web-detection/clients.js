@@ -100,7 +100,7 @@ function versionsAround(bounds) {
 
 /**
  * Every state of the page, frame, build and cohorts a client at this version can be in that decides
- * a webDetection condition, with a label for each. Only the keys some condition names add states, and
+ * a Web Detection feature's condition, with a label for each. Only the keys some condition names add states, and
  * the states are every combination of:
  *
  * - each experiment a condition names: each of its cohorts, or not enrolled
@@ -114,10 +114,11 @@ function versionsAround(bounds) {
  *
  * @param {Record<string, any>} configBody
  * @param {Version} version
+ * @param {string} [feature] - the Web Detection feature whose conditions to read
  * @returns {Array<{ label: string, state: ClientState }>}
  */
-export function clientStates(configBody, version) {
-    const settings = configBody.features?.webDetection?.settings ?? {};
+export function clientStates(configBody, version, feature = 'webDetection') {
+    const settings = configBody.features?.[feature]?.settings ?? {};
     /** @type {ConditionBlock[]} */
     const blocks = conditionalEntries(settings).flatMap((entry) => {
         const condition = entryCondition(entry);
@@ -228,12 +229,13 @@ export function clientStates(configBody, version) {
  * @param {Record<string, any>} configBody
  * @param {Platform} platform
  * @param {Version} version
+ * @param {string} [feature] - the Web Detection feature whose detectors to view
  * @returns {Array<{ label: string, injectName: string, detectors: Record<string, Record<string, any>>, failed: unknown[] }>}
  */
-export function clientViews(configBody, platform, version) {
-    const settings = configBody.features?.webDetection?.settings;
+export function clientViews(configBody, platform, version, feature = 'webDetection') {
+    const settings = configBody.features?.[feature]?.settings;
     if (!settings) return [];
-    const states = clientStates(configBody, version);
+    const states = clientStates(configBody, version, feature);
     return PLATFORM_INJECT_NAMES[platform].flatMap((injectName) =>
         states.map(({ label, state }) => {
             const view = applyConditionalChanges(settings, { ...state, injectName, version }, { requireTargets: true });
@@ -349,6 +351,39 @@ export function breakageDataErrors(detector, path) {
     return [
         `${path}: runs when a breakage report is made, since the \`breakageReport\` trigger is on unless set to "disabled" (on by default), but no \`breakageReportData\` action writes to its breakage entry; add one, or set \`triggers.breakageReport.state\` to "disabled"`,
     ];
+}
+
+const WEB_DETECTION_REPORTING_ACTIONS = [
+    'fireEvent',
+    'breakageReportData',
+];
+
+/**
+ * An error for each kind of reporting action, `fireEvent` or `breakageReportData`, in a
+ * `webDetectionMainWorld` detector's `actions`. Reporting from that feature isn't supported yet:
+ * Apple's page world has no `webEvents`, and breakage reports only read `webDetection`.
+ *
+ * @param {Record<string, any>} detector
+ * @param {string} path
+ * @returns {string[]}
+ */
+export function mainWorldReportingErrors(detector, path) {
+    /** @type {Set<string>} */
+    const found = new Set();
+    /**
+     * @param {unknown} node
+     */
+    const visit = (node) => {
+        if (Array.isArray(node)) node.forEach(visit);
+        else if (isPlainObject(node)) {
+            for (const key of WEB_DETECTION_REPORTING_ACTIONS) if (key in node) found.add(key);
+            Object.values(node).forEach(visit);
+        }
+    };
+    visit(detector.actions);
+    return [
+        ...found,
+    ].map((key) => `${path}: has a \`${key}\` action, and webDetectionMainWorld detectors can't report yet`);
 }
 
 /** `temp_` types are placeholders for detectors whose eventHub telemetry is not defined yet (for example, during experiments) */

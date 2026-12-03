@@ -36,6 +36,7 @@ import { UaChBrandsFeature } from './features/ua-ch-brands';
 import { TrackerProtectionFeature } from './features/tracker-protection';
 import { UrlPredictorFeature } from './features/url-predictor';
 import { WebDetectionFeature } from './features/web-detection';
+import { WebDetectionMainWorldFeature } from './features/web-detection-main-world';
 import { WebEventsFeature } from './features/web-events';
 import { WebInterferenceDetectionFeature } from './features/web-interference-detection';
 import { ExtendedCrashReporting } from './features/extendedCrashReporting';
@@ -104,6 +105,7 @@ export type ConfigV6<VersionType> = {
         networkProtection?: NetworkProtection<VersionType>;
         scriptlets?: ScriptletsFeature<VersionType>;
         webDetection?: WebDetectionFeature<VersionType>;
+        webDetectionMainWorld?: WebDetectionMainWorldFeature<VersionType>;
         webEvents?: WebEventsFeature<VersionType>;
         windowsWebviewFailures?: WindowsWebViewFailures<VersionType>;
         webview?: WebViewConfig<VersionType>;

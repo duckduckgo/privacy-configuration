@@ -1,5 +1,6 @@
 import { expect } from 'chai';
 import { ORDER_FREE_ACTION_KEYS, isPlainObject, sequenceWebDetectionActions } from '../../util.js';
+import { WEB_DETECTION_FEATURES } from '../../constants.js';
 import {
     CLIENT_RELEASES,
     MAX_CLIENT_STATES,
@@ -9,8 +10,9 @@ import {
     clientViews,
     eventHubConsumers,
     fireEventTypes,
+    mainWorldReportingErrors,
 } from './clients.js';
-import { detectorNameErrors, detectorViews, forEachWebDetectionConfig, latestConfigs, viewErrors } from './configs.js';
+import { detectorNameErrors, detectorViews, forEachWebDetectionConfig, latestConfigs, sharedDetectorIds, viewErrors } from './configs.js';
 import { ACTION_KEYS, BRANCH_KEYS } from './validator/grammar.js';
 import { validateDetector } from './validator/validate.js';
 import { bucketWarnings, itemWalkWarnings, repeatedEventWarnings } from './validator/warnings.js';
@@ -31,49 +33,59 @@ function warn(message) {
 
 describe('webDetection config tests', () => {
     describe('detectors in every view a client can see', () => {
-        /** @type {Array<{ name: string, check: (detector: Record<string, any>, path: string) => string[] }>} */
-        const DETECTOR_CHECKS = [
-            { name: 'is well formed', check: validateDetector },
-            { name: 'a breakage report runs writes breakage data', check: breakageDataErrors },
-        ];
+        /** @type {Record<string, Array<{ name: string, check: (detector: Record<string, any>, path: string) => string[] }>>} */
+        const DETECTOR_CHECKS = {
+            webDetection: [
+                { name: 'is well formed', check: validateDetector },
+                { name: 'a breakage report runs writes breakage data', check: breakageDataErrors },
+            ],
+            webDetectionMainWorld: [
+                { name: 'is well formed', check: validateDetector },
+                { name: 'has no reporting action', check: mainWorldReportingErrors },
+            ],
+        };
 
         for (const config of latestConfigs) {
-            const views = detectorViews(config);
-            if (!views.length) continue;
-            describe(config.name, () => {
-                for (const { name, check } of DETECTOR_CHECKS) {
-                    it(`every detector ${name}`, () => {
-                        const errors = viewErrors(views, check);
-                        expect(errors, errors.join('\n')).to.deep.equal([]);
+            for (const feature of WEB_DETECTION_FEATURES) {
+                const views = detectorViews(config, feature);
+                if (!views.length) continue;
+                describe(`${config.name} ${feature}`, () => {
+                    for (const { name, check } of DETECTOR_CHECKS[feature]) {
+                        it(`every detector ${name}`, () => {
+                            const errors = viewErrors(views, check);
+                            expect(errors, errors.join('\n')).to.deep.equal([]);
+                        });
+                    }
+
+                    it(`warns when a client can be in more than ${MAX_CLIENT_STATES} states`, () => {
+                        const release = CLIENT_RELEASES.find((entry) => entry.configs.test(config.name));
+                        const count = release ? clientStates(config.body, release.version, feature).length : 0;
+                        if (count > MAX_CLIENT_STATES)
+                            warn(
+                                `${config.name}: ${feature} conditions give ${count} client states, each checked; CI time grows with them`,
+                            );
                     });
-                }
 
-                it(`warns when a client can be in more than ${MAX_CLIENT_STATES} states`, () => {
-                    const release = CLIENT_RELEASES.find((entry) => entry.configs.test(config.name));
-                    const count = release ? clientStates(config.body, release.version).length : 0;
-                    if (count > MAX_CLIENT_STATES)
-                        warn(`${config.name}: webDetection conditions give ${count} client states, each checked; CI time grows with them`);
-                });
+                    it('applies every conditionalChanges entry a client matches', () => {
+                        const failed = views.flatMap(({ label, failed }) =>
+                            (failed ?? []).map((entry) => `${label}: ${JSON.stringify(entry)}`),
+                        );
+                        expect(failed, failed.join('\n')).to.deep.equal([]);
+                    });
 
-                it('applies every conditionalChanges entry a client matches', () => {
-                    const failed = views.flatMap(({ label, failed }) =>
-                        (failed ?? []).map((entry) => `${label}: ${JSON.stringify(entry)}`),
-                    );
-                    expect(failed, failed.join('\n')).to.deep.equal([]);
-                });
+                    it('warns on events sent on every run', () => {
+                        for (const warning of viewErrors(views, repeatedEventWarnings)) warn(`${config.name} ${feature} ${warning}`);
+                    });
 
-                it('warns on events sent on every run', () => {
-                    for (const warning of viewErrors(views, repeatedEventWarnings)) warn(`${config.name} ${warning}`);
-                });
+                    it('warns on walks from each item that no `if` guards', () => {
+                        for (const warning of viewErrors(views, itemWalkWarnings)) warn(`${config.name} ${feature} ${warning}`);
+                    });
 
-                it('warns on walks from each item that no `if` guards', () => {
-                    for (const warning of viewErrors(views, itemWalkWarnings)) warn(`${config.name} ${warning}`);
+                    it('warns on overlapping buckets', () => {
+                        for (const warning of viewErrors(views, bucketWarnings)) warn(`${config.name} ${feature} ${warning}`);
+                    });
                 });
-
-                it('warns on overlapping buckets', () => {
-                    for (const warning of viewErrors(views, bucketWarnings)) warn(`${config.name} ${warning}`);
-                });
-            });
+            }
         }
 
         it('checks detectors that version-gated entries add (self-test)', () => {
@@ -105,8 +117,88 @@ describe('webDetection config tests', () => {
             ]);
         });
 
+        it('finds reporting actions in main-world detectors, including those patches add (self-test)', () => {
+            const config = {
+                name: 'v6/android-config.json',
+                body: {
+                    features: {
+                        webDetectionMainWorld: {
+                            settings: {
+                                detectors: {
+                                    g: {
+                                        acts: { match: true, actions: { define: { 'this.done': true } } },
+                                        sends: { match: true, actions: { if: true, then: { fireEvent: { type: 'a' } } } },
+                                    },
+                                },
+                                conditionalChanges: [
+                                    {
+                                        condition: { injectName: 'android' },
+                                        patchSettings: [
+                                            {
+                                                op: 'add',
+                                                path: '/detectors/g/writes',
+                                                value: {
+                                                    match: true,
+                                                    actions: [
+                                                        { breakageReportData: {} },
+                                                    ],
+                                                },
+                                            },
+                                        ],
+                                    },
+                                ],
+                            },
+                        },
+                    },
+                },
+            };
+            const errors = viewErrors(detectorViews(config, 'webDetectionMainWorld'), mainWorldReportingErrors);
+            expect(errors.map((error) => error.split(': ').slice(1).join(': '))).to.deep.equal([
+                "detectors.g.sends: has a `fireEvent` action, and webDetectionMainWorld detectors can't report yet",
+                "detectors.g.writes: has a `breakageReportData` action, and webDetectionMainWorld detectors can't report yet",
+            ]);
+        });
+
         it('exercises every generated config (sanity)', () => {
             expect(latestConfigs.filter((config) => detectorViews(config).length).length).to.be.greaterThan(0);
+        });
+    });
+
+    describe('detector IDs', () => {
+        for (const config of latestConfigs) {
+            it(`${config.name} uses each detector ID in only one Web Detection feature`, () => {
+                const shared = sharedDetectorIds(config);
+                expect(shared, `in more than one of ${WEB_DETECTION_FEATURES.join(', ')}: ${shared.join(', ')}`).to.deep.equal([]);
+            });
+        }
+
+        it('finds an ID in both features, including one only a patch adds (self-test)', () => {
+            const detector = { match: true, actions: { define: { 'this.done': true } } };
+            const config = {
+                name: 'v6/android-config.json',
+                body: {
+                    features: {
+                        webDetection: { settings: { detectors: { g: { both: detector, patched: detector, only: detector } } } },
+                        webDetectionMainWorld: {
+                            settings: {
+                                detectors: { g: { both: detector } },
+                                conditionalChanges: [
+                                    {
+                                        condition: { injectName: 'android' },
+                                        patchSettings: [
+                                            { op: 'add', path: '/detectors/g/patched', value: detector },
+                                        ],
+                                    },
+                                ],
+                            },
+                        },
+                    },
+                },
+            };
+            expect(sharedDetectorIds(config)).to.deep.equal([
+                'g.both',
+                'g.patched',
+            ]);
         });
     });
 
@@ -152,23 +244,43 @@ describe('webDetection config tests', () => {
         };
 
         for (const config of latestConfigs.filter(({ name }) => /^v\d+\/(ios|macos)-config\.json$/.test(name))) {
-            it(`${config.name} holds every action of this release's detectors in its own sequence element`, () => {
-                const detectors = config.body.features?.webDetection?.settings?.detectors ?? {};
-                const found = Object.entries(detectors).flatMap(
-                    ([
-                        group,
-                        entries,
-                    ]) =>
-                        Object.entries(/** @type {Record<string, any>} */ (entries)).flatMap(
-                            ([
-                                id,
-                                detector,
-                            ]) => unsequenced(detector.actions, `detectors.${group}.${id}.actions`),
-                        ),
-                );
-                expect(found, found.join('\n')).to.deep.equal([]);
-            });
+            for (const feature of WEB_DETECTION_FEATURES) {
+                it(`${config.name} ${feature} holds every action of this release's detectors in its own sequence element`, () => {
+                    const detectors = config.body.features?.[feature]?.settings?.detectors ?? {};
+                    const found = Object.entries(detectors).flatMap(
+                        ([
+                            group,
+                            entries,
+                        ]) =>
+                            Object.entries(/** @type {Record<string, any>} */ (entries)).flatMap(
+                                ([
+                                    id,
+                                    detector,
+                                ]) => unsequenced(detector.actions, `detectors.${group}.${id}.actions`),
+                            ),
+                    );
+                    expect(found, found.join('\n')).to.deep.equal([]);
+                });
+            }
         }
+
+        it('sequences the actions of every Web Detection feature (self-test)', () => {
+            const config = {
+                features: Object.fromEntries(
+                    WEB_DETECTION_FEATURES.map((feature) => [
+                        feature,
+                        { settings: { detectors: { g: { d: { actions: { define: { a: 1, b: 2 } } } } } } },
+                    ]),
+                ),
+            };
+            sequenceWebDetectionActions(config);
+            for (const feature of WEB_DETECTION_FEATURES) {
+                expect(config.features[feature].settings.detectors.g.d.actions, feature).to.deep.equal([
+                    { define: { a: 1 } },
+                    { define: { b: 2 } },
+                ]);
+            }
+        });
 
         it('rewrites several action keys and a define of several names into a sequence (self-test)', () => {
             const config = {
@@ -321,8 +433,8 @@ describe('webDetection config tests', () => {
     });
 
     describe('naming validation', () => {
-        forEachWebDetectionConfig(({ configName, webDetection }) => {
-            describe(configName, () => {
+        forEachWebDetectionConfig(({ configName, feature, webDetection }) => {
+            describe(`${configName} ${feature}`, () => {
                 it('detector and group names should be named correctly, including those patches add', () => {
                     const errors = detectorNameErrors(webDetection);
                     expect(errors, errors.join('\n')).to.deep.equal([]);
@@ -355,8 +467,8 @@ describe('webDetection config tests', () => {
     });
 
     describe('eventHub cross-reference', () => {
-        forEachWebDetectionConfig(({ configName, detectors }) => {
-            describe(configName, () => {
+        forEachWebDetectionConfig(({ configName, feature, detectors }) => {
+            describe(`${configName} ${feature}`, () => {
                 it('custom fireEvent.type values do not use the reserved detectorPerf prefix', () => {
                     for (const [
                         groupName,

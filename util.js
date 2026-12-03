@@ -2,7 +2,7 @@ import tldts from 'tldts';
 import crypto from 'crypto';
 import fs from 'fs';
 import { parse as parseJsonc } from 'jsonc-parser';
-import { LISTS_DIR, UNPROTECTED_LIST_NAME } from './constants.js';
+import { LISTS_DIR, UNPROTECTED_LIST_NAME, WEB_DETECTION_FEATURES } from './constants.js';
 
 /**
  * Read and parse a JSONC file (JSON with comments).
@@ -329,7 +329,7 @@ function sequenceDetector(detector) {
 }
 
 /**
- * Rewrite each webDetection object holding several action keys, other than just `fireEvent` and
+ * Rewrite each Web Detection object holding several action keys, other than just `fireEvent` and
  * `breakageReportData`, and each `define` of several names, into a sequence in config order: in the
  * detectors, and in the values `conditionalChanges` patches add or replace under `/detectors`. Apple
  * clients deliver object keys in hash order, and a sequence keeps the order config lists them in.
@@ -339,10 +339,16 @@ function sequenceDetector(detector) {
  * @param {object} config - a fully-merged platform config
  */
 export function sequenceWebDetectionActions(config) {
-    const settings = config?.features?.webDetection?.settings;
-    if (!settings) {
-        return;
+    for (const feature of WEB_DETECTION_FEATURES) {
+        const settings = config?.features?.[feature]?.settings;
+        if (settings) sequenceSettings(settings);
     }
+}
+
+/**
+ * @param {Record<string, any>} settings - one Web Detection feature's settings
+ */
+function sequenceSettings(settings) {
     for (const group of Object.values(settings.detectors ?? {})) {
         for (const id of Object.keys(group)) {
             group[id] = sequenceDetector(group[id]);
