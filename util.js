@@ -180,6 +180,27 @@ export function inlineReasonArrays(data) {
     }
 }
 
+/**
+ * Every eventHub telemetry map in a config: the feature's own `settings.telemetry`, then each subfeature's, ordered by name
+ *
+ * Subfeature telemetry must follow the same rules as the feature's own
+ *
+ * @param {Record<string, any> | undefined} config - a config, or the body of a generated config
+ * @returns {{ path: string, telemetry: Record<string, any> }[]} each telemetry map, with the path of the settings holding it
+ */
+export function eventHubTelemetries(config) {
+    const eventHub = config?.features?.eventHub;
+    const holders = [
+        { path: 'eventHub', holder: eventHub },
+        ...Object.keys(eventHub?.features ?? {})
+            .sort()
+            .map((name) => ({ path: `eventHub.features.${name}`, holder: eventHub.features[name] })),
+    ];
+    return holders
+        .filter(({ holder }) => holder?.settings?.telemetry)
+        .map(({ path, holder }) => ({ path, telemetry: holder.settings.telemetry }));
+}
+
 const PERIOD_UNIT_SECONDS = {
     seconds: 1,
     minutes: 60,
@@ -188,40 +209,49 @@ const PERIOD_UNIT_SECONDS = {
 };
 
 /**
- * Collapse each eventHub telemetry entry's `trigger.period` into a single integer `{ seconds }`.
+ * @param {Record<string, number>} duration - a length of time in any of `days` / `hours` / `minutes` / `seconds`
+ * @returns {{ seconds: number }} the same length in whole seconds
+ */
+function toSeconds(duration) {
+    let totalSeconds = 0;
+    for (const [
+        unit,
+        multiplier,
+    ] of Object.entries(PERIOD_UNIT_SECONDS)) {
+        if (typeof duration[unit] === 'number') {
+            totalSeconds += duration[unit] * multiplier;
+        }
+    }
+    return { seconds: Math.round(totalSeconds) };
+}
+
+/**
+ * Collapse each eventHub telemetry entry's `trigger.period` and `trigger.maxDelay` into a single integer
+ * `{ seconds }`, in the feature's settings and in every subfeature's.
  *
- * Authors may express a period in any unit (`days` / `hours` / `minutes` / `seconds`, per the
- * schema). Clients only read `trigger.period.seconds` and ignore the other units, so a period
- * authored as e.g. `{ "days": 1 }` would parse as 0 seconds and the pixel would be silently
- * dropped. Summing the units to seconds here is what fulfils that delivery contract.
+ * Authors may express these durations in any unit (`days` / `hours` / `minutes` / `seconds`, per the
+ * schema). Clients only read `seconds` and ignore the other units, so a period authored as e.g.
+ * `{ "days": 1 }` would parse as 0 seconds and the pixel would be silently dropped, and a `maxDelay`
+ * authored as `{ "hours": 1 }` would not delay it. Summing the units to seconds here is what fulfils
+ * that delivery contract.
  *
- * Mutates the config in place; no-ops when the feature, telemetry, or a period is absent.
+ * Mutates the config in place; no-ops when the feature, telemetry, or a duration is absent.
  *
  * @param {object} config - a fully-merged platform config
  */
 export function collapseEventHubTelemetryPeriods(config) {
-    const telemetry = config?.features?.eventHub?.settings?.telemetry;
-    if (!telemetry) {
-        return;
-    }
-
-    for (const entry of Object.values(telemetry)) {
-        const period = entry?.trigger?.period;
-        if (!period || typeof period !== 'object') {
-            continue;
-        }
-
-        let totalSeconds = 0;
-        for (const [
-            unit,
-            multiplier,
-        ] of Object.entries(PERIOD_UNIT_SECONDS)) {
-            if (typeof period[unit] === 'number') {
-                totalSeconds += period[unit] * multiplier;
+    for (const { telemetry } of eventHubTelemetries(config)) {
+        for (const entry of Object.values(telemetry)) {
+            for (const key of [
+                'period',
+                'maxDelay',
+            ]) {
+                const duration = entry?.trigger?.[key];
+                if (duration && typeof duration === 'object') {
+                    entry.trigger[key] = toSeconds(duration);
+                }
             }
         }
-
-        entry.trigger.period = { seconds: Math.round(totalSeconds) };
     }
 }
 
@@ -385,7 +415,8 @@ const IMMEDIATE_TRIGGER_TYPE_BY_PLATFORM = {
 };
 
 /**
- * Rewrite each eventHub telemetry entry's `immediate` trigger type to the name the platform parses.
+ * Rewrite each eventHub telemetry entry's `immediate` trigger type to the name the platform parses, in the
+ * feature's settings and in every subfeature's.
  *
  * Authors write `immediate` for every platform. A client skips a trigger type it does not parse, so
  * an authored `immediate` reaching a platform that only parses `immediate_v2` would silently drop
@@ -398,15 +429,16 @@ const IMMEDIATE_TRIGGER_TYPE_BY_PLATFORM = {
  * @param {string} platform - the platform the config is built for
  */
 export function renameEventHubImmediateTriggers(config, platform) {
-    const telemetry = config?.features?.eventHub?.settings?.telemetry;
     const immediateType = IMMEDIATE_TRIGGER_TYPE_BY_PLATFORM[platform];
-    if (!telemetry || !immediateType) {
+    if (!immediateType) {
         return;
     }
 
-    for (const entry of Object.values(telemetry)) {
-        if (entry?.trigger?.type === 'immediate') {
-            entry.trigger.type = immediateType;
+    for (const { telemetry } of eventHubTelemetries(config)) {
+        for (const entry of Object.values(telemetry)) {
+            if (entry?.trigger?.type === 'immediate') {
+                entry.trigger.type = immediateType;
+            }
         }
     }
 }
