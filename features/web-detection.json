@@ -732,7 +732,7 @@
                                 "video playback (error|failed)",
                                 "(error|problem) playing (this |the )?(video|media|clip)",
                                 "couldn.?t play this (video|clip)",
-                                "(\\berror|(\\b|error|fehler)code)\\s*:?\\s*22400[03]\\b",
+                                "\\b(error|fehler) ?(code)?\\s*:?\\s*22400[03]\\b",
                                 "unexpected error.*\\[3001/6001\\]"
                             ]
                         }
@@ -780,8 +780,8 @@
                     "match": {
                         "text": {
                             "pattern": [
-                                "\\b(video|clip|episode) is not available in your (country|region|location|area)",
-                                "\\b(videos?|clips?)\\b[^.]{0,80}due to (rights|licensing) restrictions|due to (rights|licensing) restrictions[^.]{0,80}\\b(videos?|clips?)\\b",
+                                "\\b(videos?|clips?|episodes?) (is|are)  in your (country|region|location|area)",
+                                "\\b(videos?|clips?|episodes?)\\b([^.]|\\b\\w\\.){0,80}due to (rights|licensing) restrictions|due to (rights|licensing) restrictions([^.]|\\b\\w\\.){0,80}\\b(videos?|clips?|episodes?)\\b",
                                 "n.est pas disponible dans (votre pays|le pays)"
                             ]
                         }
@@ -1564,7 +1564,8 @@
                                 "streaming is not available in your area",
                                 "this page is currently unavailable in your region",
                                 "this content is unavailable in your country",
-                                "is not available in your region"
+                                "is not available in your region",
+                                "are not available in your region"
                             ]
                         }
                     },
@@ -2921,7 +2922,7 @@
                                             "video playback (error|failed)",
                                             "(error|problem) playing (this |the )?(video|media|clip)",
                                             "couldn.?t play this (video|clip)",
-                                            "(\\berror|(\\b|error|fehler)code)\\s*:?\\s*22400[03]\\b",
+                                            "\\b(error|fehler) ?(code)?\\s*:?\\s*22400[03]\\b",
                                             "unexpected error.*\\[3001/6001\\]"
                                         ]
                                     }
@@ -2935,7 +2936,7 @@
                                             "video playback (error|failed)",
                                             "(error|problem) playing (this |the )?(video|media|clip)",
                                             "couldn.?t play this (video|clip)",
-                                            "(\\berror|(\\b|error|fehler)code)\\s*:?\\s*22400[03]\\b",
+                                            "\\b(error|fehler) ?(code)?\\s*:?\\s*22400[03]\\b",
                                             "unexpected error.*\\[3001/6001\\]"
                                         ]
                                     }
@@ -3000,8 +3001,8 @@
                                 {
                                     "text": {
                                         "pattern": [
-                                            "\\b(video|clip|episode) is not available in your (country|region|location|area)",
-                                            "\\b(videos?|clips?)\\b[^.]{0,80}due to (rights|licensing) restrictions|due to (rights|licensing) restrictions[^.]{0,80}\\b(videos?|clips?)\\b",
+                                            "\\b(videos?|clips?|episodes?) (is|are) not available in your (country|region|location|area)",
+                                            "\\b(videos?|clips?|episodes?)\\b([^.]|\\b\\w\\.){0,80}due to (rights|licensing) restrictions|due to (rights|licensing) restrictions([^.]|\\b\\w\\.){0,80}\\b(videos?|clips?|episodes?)\\b",
                                             "n.est pas disponible dans (votre pays|le pays)"
                                         ]
                                     }
@@ -3010,8 +3011,8 @@
                                     "text": {
                                         "xpath": "//body//text()[not(ancestor::script) and not(ancestor::style) and not(ancestor::template) and not(ancestor::noscript)]",
                                         "pattern": [
-                                            "\\b(video|clip|episode) is not available in your (country|region|location|area)",
-                                            "\\b(videos?|clips?)\\b[^.]{0,80}due to (rights|licensing) restrictions|due to (rights|licensing) restrictions[^.]{0,80}\\b(videos?|clips?)\\b",
+                                            "\\b(videos?|clips?|episodes?) (is|are) not available in your (country|region|location|area)",
+                                            "\\b(videos?|clips?|episodes?)\\b([^.]|\\b\\w\\.){0,80}due to (rights|licensing) restrictions|due to (rights|licensing) restrictions([^.]|\\b\\w\\.){0,80}\\b(videos?|clips?|episodes?)\\b",
                                             "n.est pas disponible dans (votre pays|le pays)"
                                         ]
                                     }
@@ -3264,7 +3265,7 @@
                                         "video playback (error|failed)",
                                         "(error|problem) playing (this |the )?(video|media|clip)",
                                         "couldn.?t play this (video|clip)",
-                                        "(\\berror|(\\b|error|fehler)code)\\s*:?\\s*22400[03]\\b",
+                                        "\\b(error|fehler) ?(code)?\\s*:?\\s*22400[03]\\b",
                                         "unexpected error.*\\[3001/6001\\]"
                                     ]
                                 }
@@ -3278,7 +3279,7 @@
                                         "video playback (error|failed)",
                                         "(error|problem) playing (this |the )?(video|media|clip)",
                                         "couldn.?t play this (video|clip)",
-                                        "(\\berror|(\\b|error|fehler)code)\\s*:?\\s*22400[03]\\b",
+                                        "\\b(error|fehler) ?(code)?\\s*:?\\s*22400[03]\\b",
                                         "unexpected error.*\\[3001/6001\\]"
                                     ]
                                 }
@@ -3340,8 +3341,8 @@
                             "if": {
                                 "text": {
                                     "pattern": [
-                                        "\\b(video|clip|episode) is not available in your (country|region|location|area)",
-                                        "\\b(videos?|clips?)\\b[^.]{0,80}due to (rights|licensing) restrictions|due to (rights|licensing) restrictions[^.]{0,80}\\b(videos?|clips?)\\b",
+                                        "\\b(videos?|clips?|episodes?) (is|are) not available in your (country|region|location|area)",
+                                        "\\b(videos?|clips?|episodes?)\\b([^.]|\\b\\w\\.){0,80}due to (rights|licensing) restrictions|due to (rights|licensing) restrictions([^.]|\\b\\w\\.){0,80}\\b(videos?|clips?|episodes?)\\b",
                                         "n.est pas disponible dans (votre pays|le pays)"
                                     ]
                                 }
@@ -3350,8 +3351,8 @@
                                 "text": {
                                     "xpath": "//body//text()[not(ancestor::script) and not(ancestor::style) and not(ancestor::template) and not(ancestor::noscript)]",
                                     "pattern": [
-                                        "\\b(video|clip|episode) is not available in your (country|region|location|area)",
-                                        "\\b(videos?|clips?)\\b[^.]{0,80}due to (rights|licensing) restrictions|due to (rights|licensing) restrictions[^.]{0,80}\\b(videos?|clips?)\\b",
+                                        "\\b(videos?|clips?|episodes?) (is|are) not available in your (country|region|location|area)",
+                                        "\\b(videos?|clips?|episodes?)\\b([^.]|\\b\\w\\.){0,80}due to (rights|licensing) restrictions|due to (rights|licensing) restrictions([^.]|\\b\\w\\.){0,80}\\b(videos?|clips?|episodes?)\\b",
                                         "n.est pas disponible dans (votre pays|le pays)"
                                     ]
                                 }
