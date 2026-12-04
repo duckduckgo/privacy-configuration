@@ -3878,6 +3878,14 @@
                             "staticAd": true,
                             "buffering": true
                         }
+                    },
+                    "segmentSkip": {
+                        "state": "enabled",
+                        "fireDetectionEvents": {
+                            "buttonPlacementError": true,
+                            "segmentHighlightError": true,
+                            "segmentSkipError": true
+                        }
                     }
                 }
             }
@@ -4323,6 +4331,68 @@
                             "thresholdMs": {
                                 "template": "data",
                                 "dataKey": "thresholdMs"
+                            }
+                        }
+                    },
+                    "webTelemetry_segmentSkip_errors_hour": {
+                        "state": "enabled",
+                        "trigger": {
+                            "period": {
+                                "hours": 1
+                            }
+                        },
+                        "parameters": {
+                            "buttonPlacementError": {
+                                "template": "counter",
+                                "source": "segmentSkip_buttonPlacementError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentHighlightError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentHighlightError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentSkipError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentSkipError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            }
+                        }
+                    },
+                    "webTelemetry_segmentSkip_errors_day": {
+                        "state": "enabled",
+                        "trigger": {
+                            "period": {
+                                "days": 1
+                            }
+                        },
+                        "parameters": {
+                            "buttonPlacementError": {
+                                "template": "counter",
+                                "source": "segmentSkip_buttonPlacementError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentHighlightError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentHighlightError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentSkipError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentSkipError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
                             }
                         }
                     }
