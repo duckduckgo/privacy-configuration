@@ -4712,6 +4712,19 @@
                 "domain": "xhamster.com",
                 "rules": [
                     {
+                        "selector": "#credential_picker_container",
+                        "type": "override"
+                    }
+                ]
+            },
+            {
+                "condition": {
+                    "domain": "xhamster.com",
+                    "injectName": "android",
+                    "minSupportedVersion": 53060000
+                },
+                "rules": [
+                    {
                         "selector": "[aria-label=\"Third Party Content\"]",
                         "type": "hide"
                     },
@@ -4730,10 +4743,6 @@
                     {
                         "selector": ":is(.thumb-list__item, .thumb-list-mobile-item):has(.dsa-info)",
                         "type": "hide"
-                    },
-                    {
-                        "selector": "#credential_picker_container",
-                        "type": "override"
                     },
                     {
                         "selector": "[data-role$=\"banner-underplayer\"]",
@@ -4788,7 +4797,11 @@
                 ]
             },
             {
-                "domain": "xnxx.com",
+                "condition": {
+                    "domain": "xnxx.com",
+                    "injectName": "android",
+                    "minSupportedVersion": 53060000
+                },
                 "rules": [
                     {
                         "selector": "#content-ad-top-zone-contener",
@@ -4813,7 +4826,11 @@
                 ]
             },
             {
-                "domain": "xvideos.com",
+                "condition": {
+                    "domain": "xvideos.com",
+                    "injectName": "android",
+                    "minSupportedVersion": 53060000
+                },
                 "rules": [
                     {
                         "selector": "div.thumb-block.thumb-ad",
@@ -5244,6 +5261,19 @@
                 "domain": "pornhub.com",
                 "rules": [
                     {
+                        "selector": "#cookieBanner.cbShort",
+                        "type": "hide"
+                    }
+                ]
+            },
+            {
+                "condition": {
+                    "domain": "pornhub.com",
+                    "injectName": "android",
+                    "minSupportedVersion": 53060000
+                },
+                "rules": [
+                    {
                         "selector": "li.tjListItem",
                         "type": "hide"
                     },
@@ -5257,10 +5287,6 @@
                     },
                     {
                         "selector": "div:has(> iframe[data-spot-id])",
-                        "type": "hide"
-                    },
-                    {
-                        "selector": "#cookieBanner.cbShort",
                         "type": "hide"
                     },
                     {
