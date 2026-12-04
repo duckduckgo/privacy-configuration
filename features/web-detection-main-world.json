@@ -1,0 +1,59 @@
+{
+    "_meta": {
+        "description": "Web Detection detectors that run in the Apple page world, so they can act on page globals there (Apple runs `webDetection` in the isolated world, and other platforms run it in the page world). Detectors here can't send events or breakage data, so they don't use `fireEvent` or `breakageReportData`, and each detector ID is used in only one of the two features on a platform."
+    },
+    "state": "enabled",
+    "exceptions": [],
+    "settings": {
+        "detectors": {
+            "adwalls": {
+                // A stub `window.admiral` that Admiral's ad-block wall script reads as an earlier load of itself, so it
+                // exits before its DuckDuckGo check. The stub's `a.cas` is `[ , map].forEach` bound through `call`, so it
+                // calls its callback with `map` (true for any key) and 1, and that passes the script's `_loaded` check.
+                // prettier-ignore
+                "admiralStub": {
+                    "state": "enabled",
+                    "triggers": {"auto": {"state": "enabled", "when": {"intervalMs": [0]}}, "breakageReport": {"state": "disabled"}},
+                    "actions": [
+                        {"define": {"noop": {"api": {"path": "Function.prototype.bind.call", "args": [{"api": "Function.prototype"}]}}}},
+                        {"define": {"map": {"api": {"path": "Reflect.construct", "args": [{"api": "Proxy"}, {"expr": [
+                            {"api": {"path": "JSON.parse", "args": ["{}"]}},
+                            {"api": {"path": "Object.fromEntries", "args": [{"expr": [
+                                {"expr": ["get", {"api": {"path": "Array.prototype.at.bind", "args": [{"expr": [true]}, 0]}}]}
+                            ]}]}}
+                        ]}]}}}},
+                        {"define": {"sparse": {"api": {"path": "JSON.parse", "args": ["[0,0]"]}}}},
+                        {"define": {"holeMade": {"api": {"path": "Reflect.deleteProperty", "args": [{"ref": "sparse"}, 0]}}}},
+                        {"define": {"mapSet": {"api": {"path": "Reflect.set", "args": [{"ref": "sparse"}, 1, {"ref": "map"}]}}}},
+                        {"define": {"each": {"api": {"path": "Array.prototype.forEach.bind", "args": [{"ref": "sparse"}]}}}},
+                        {"define": {"cas": {"api": {"path": "Function.prototype.call.bind", "args": [{"ref": "each"}]}}}},
+                        {"define": {"a": {"api": {"path": "Object.fromEntries", "args": [{"expr": [
+                            {"expr": ["cas", {"ref": "cas"}]},
+                            {"expr": ["get", {"ref": "noop"}]},
+                            {"expr": ["getOrSet", {"ref": "noop"}]},
+                            {"expr": ["after", {"ref": "noop"}]},
+                            {"expr": ["once", {"ref": "noop"}]},
+                            {"expr": ["ready", {"ref": "noop"}]},
+                            {"expr": ["triggerEvent", {"ref": "noop"}]},
+                            {"expr": ["flushUsed", {"ref": "noop"}]}
+                        ]}]}}}},
+                        {"define": {"stub": {"api": {"path": "Function.prototype.bind.call", "args": [{"api": "Function.prototype"}]}}}},
+                        {"define": {"assigned": {"api": {"path": "Object.assign", "args": [{"ref": "stub"}, {"api": {"path": "Object.fromEntries", "args": [{"expr": [
+                            {"expr": ["loaded", true]},
+                            {"expr": ["a", {"ref": "a"}]}
+                        ]}]}}]}}}},
+                        {"define": {"installed": {"api": {"path": "Object.defineProperty", "args": [
+                            {"api": "window"},
+                            "admiral",
+                            {"api": {"path": "Object.fromEntries", "args": [{"expr": [
+                                {"expr": ["get", {"api": {"path": "Array.prototype.at.bind", "args": [{"expr": [{"ref": "stub"}]}, 0]}}]},
+                                {"expr": ["set", {"ref": "noop"}]},
+                                {"expr": ["configurable", false]}
+                            ]}]}}
+                        ]}}}}
+                    ]
+                }
+            }
+        }
+    }
+}
