@@ -80,23 +80,42 @@ export const ACTION_KEYS = [
  *
  * C-S-S reads any name config gives, so this list is the review point. A detector reading a name
  * not listed adds it here in the same change. Names reading user data or URLs, such as
- * `document.cookie` and `.name` on `resource` entries, stay off the list.
+ * `document.cookie` and `.name` on `resource` entries, stay off the list, and names that change
+ * the page go on PAGE_WRITE_APIS in page-writes.js.
  *
  * @type {Record<string, 'method' | 'property'>}
  */
 export const API_ALLOWLIST = {
+    Array: 'property',
+    'Array.prototype': 'property',
+    'Array.prototype.at': 'method',
+    'Array.prototype.at.bind': 'method',
+    'Array.prototype.forEach': 'method',
+    'Array.prototype.forEach.bind': 'method',
+    Function: 'property',
+    'Function.prototype': 'method',
+    'Function.prototype.bind': 'method',
+    'Function.prototype.bind.call': 'method',
+    'Function.prototype.call': 'method',
+    'Function.prototype.call.bind': 'method',
+    JSON: 'property',
+    'JSON.parse': 'method',
     Math: 'property',
     'Math.max': 'method',
     'Math.max.apply': 'method',
     Number: 'property',
     'Number.isFinite': 'method',
     'Number.isNaN': 'method',
+    Object: 'property',
+    'Object.fromEntries': 'method',
     PerformanceObserver: 'property',
     'PerformanceObserver.supportedEntryTypes': 'property',
     'PerformanceObserver.supportedEntryTypes.includes': 'method',
     PerformanceResourceTiming: 'property',
     'PerformanceResourceTiming.prototype': 'property',
+    Proxy: 'method',
     Reflect: 'property',
+    'Reflect.construct': 'method',
     'Reflect.has': 'method',
     document: 'property',
     'document.fonts': 'property',
@@ -123,6 +142,7 @@ export const API_ALLOWLIST = {
     'performance.getEntriesByType.startTime': 'property',
     'performance.getEntriesByType.type': 'property',
     'performance.now': 'method',
+    window: 'property',
 };
 
 /**

@@ -2,6 +2,7 @@
 import { child, expectPosition, fail } from './context.js';
 import { bindItem, checkExpr, sourceType } from './expressions.js';
 import { API_ALLOWLIST, BUILTIN_RETURN_TYPES, FUNCTION_READS, LIST_CONDITION, apiBody } from './grammar.js';
+import { PAGE_WRITE_APIS } from './page-writes.js';
 import { checkPredicate } from './predicates.js';
 import {
     UNKNOWN,
@@ -127,8 +128,15 @@ export function checkApi(body, position, scope, ctx, path, root, asFunction = fa
  * @param {boolean} [asArgument] - whether the value is an `args` entry
  */
 function checkApiName(name, isCall, ctx, path, next, asArgument = false) {
-    const kind = Object.hasOwn(API_ALLOWLIST, name) ? API_ALLOWLIST[name] : undefined;
-    if (!kind) {
+    const writes = Object.hasOwn(PAGE_WRITE_APIS, name);
+    const kind = Object.hasOwn(API_ALLOWLIST, name) ? API_ALLOWLIST[name] : writes ? PAGE_WRITE_APIS[name] : undefined;
+    if (writes && !ctx.pageWrites.has(name)) {
+        fail(
+            ctx,
+            path,
+            `\`api\` reads "${name}", which writes to the page, and PAGE_WRITE_DETECTORS doesn't register this detector for it`,
+        );
+    } else if (!kind) {
         fail(ctx, path, `\`api\` reads "${name}", which is not in API_ALLOWLIST`);
     } else if (isCall && kind !== 'method') {
         fail(ctx, path, `calls "${name}", which API_ALLOWLIST records as a ${kind}`);

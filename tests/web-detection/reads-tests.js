@@ -1,3 +1,4 @@
+import { expect } from 'chai';
 import {
     expectActionsError,
     expectActionsValid,
@@ -12,6 +13,30 @@ import {
     fontsStatus,
     itAll,
 } from './fixtures.js';
+import { API_ALLOWLIST } from './validator/grammar.js';
+import { PAGE_WRITE_APIS, PAGE_WRITE_DETECTORS } from './validator/page-writes.js';
+import { validateDetector } from './validator/validate.js';
+
+/**
+ * A detector whose actions call each page-write name.
+ *
+ * @param {string[]} names
+ */
+const writer = (names) => ({
+    actions: names.map((name, index) => ({
+        define: {
+            [`write${index}`]: {
+                api: {
+                    path: name,
+                    args: [
+                        { api: 'window' },
+                        'x',
+                    ],
+                },
+            },
+        },
+    })),
+});
 
 describe('webDetection config tests', () => {
     describe('validateDetector (self-test)', () => {
@@ -137,6 +162,71 @@ describe('webDetection config tests', () => {
                     api: { path: 'performance', field: 'getEntriesByType.length' },
                     is: {},
                 });
+            });
+
+            it('admits a page-write name only in a detector registered for it', () => {
+                const registry = {
+                    'g.writer': [
+                        'Reflect.set',
+                    ],
+                };
+                expect(
+                    validateDetector(
+                        writer([
+                            'Reflect.set',
+                        ]),
+                        'detectors.g.writer',
+                        registry,
+                    ),
+                ).to.deep.equal([]);
+                const unregistered = [
+                    validateDetector(
+                        writer([
+                            'Reflect.set',
+                        ]),
+                        'detectors.g.other',
+                        registry,
+                    ),
+                    validateDetector(
+                        writer([
+                            'Reflect.set',
+                        ]),
+                        '$',
+                        registry,
+                    ),
+                    validateDetector(
+                        writer([
+                            'Object.defineProperty',
+                        ]),
+                        'detectors.g.writer',
+                        registry,
+                    ),
+                ];
+                for (const errors of unregistered) {
+                    expect(errors.join('\n')).to.include(
+                        "which writes to the page, and PAGE_WRITE_DETECTORS doesn't register this detector for it",
+                    );
+                }
+            });
+
+            it('checks a registered page-write name is called', () => {
+                const errors = validateDetector({ actions: { define: { set: { api: 'Reflect.set' } } } }, 'detectors.g.writer', {
+                    'g.writer': [
+                        'Reflect.set',
+                    ],
+                });
+                expect(errors.join('\n')).to.include('reads the method "Reflect.set" without calling it');
+            });
+
+            it('keeps page-write names off API_ALLOWLIST, and registers detectors only for them', () => {
+                expect(Object.keys(PAGE_WRITE_APIS).filter((name) => Object.hasOwn(API_ALLOWLIST, name))).to.deep.equal([]);
+                const unknown = Object.entries(PAGE_WRITE_DETECTORS).flatMap(
+                    ([
+                        key,
+                        names,
+                    ]) => names.filter((name) => !Object.hasOwn(PAGE_WRITE_APIS, name)).map((name) => `${key}: ${name}`),
+                );
+                expect(unknown).to.deep.equal([]);
             });
 
             itAll('reads `length` and indexes on strings', () => {
