@@ -1,7 +1,7 @@
-import { Feature, SubFeature } from '../feature';
+import { CSSInjectFeatureSettings, Feature, SubFeature } from '../feature';
 
 // Ordered selector lists for the C-S-S segmentSkip feature.
-type SettingsType = {
+type SettingsType = CSSInjectFeatureSettings<{
     progressBarSelectors?: string[];
     skipButtonHostSelectors?: string[];
     adShowingSelectors?: string[];
@@ -10,7 +10,7 @@ type SettingsType = {
     controlsToggleSelectors?: string[];
     // Matched against the desktop player element itself; a match means its controls are showing.
     desktopControlsVisibleSelectors?: string[];
-};
+}>;
 
 type SubFeatures<VersionType> = {
     mvpEnabled?: SubFeature<VersionType>;
