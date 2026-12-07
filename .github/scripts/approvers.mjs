@@ -30,6 +30,29 @@ export function parseOwnersFile(text) {
     return rules;
 }
 
+const OWNER_FORMAT = /^@[a-z0-9-]+(\/[a-z0-9_.-]+)?$/;
+
+// Problems GitHub would report for a CODEOWNERS file, plus patterns that match none of the given files.
+export function validateOwnersFile(text, files) {
+    const errors = [];
+    text.split('\n').forEach((rawLine, index) => {
+        const line = rawLine.trim();
+        if (!line || line.startsWith('#')) return;
+        const [
+            pattern,
+            ...owners
+        ] = line.split(/\s+/);
+        const where = `line ${index + 1} (${pattern})`;
+        if (!owners.length) errors.push(`${where}: no owners`);
+        for (const owner of owners) {
+            if (!OWNER_FORMAT.test(normalise(owner))) errors.push(`${where}: "${owner}" is not @user or @org/team`);
+        }
+        const regex = patternToRegex(pattern);
+        if (!files.some((file) => regex.test(file))) errors.push(`${where}: matches no files`);
+    });
+    return errors;
+}
+
 // CODEOWNERS uses gitignore rules: a slash anywhere but the end anchors the pattern to the repo root,
 // `*` stays within one path segment, `**` crosses segments, and a matched directory covers everything under it.
 export function patternToRegex(pattern) {

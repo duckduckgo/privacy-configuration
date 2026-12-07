@@ -1,5 +1,6 @@
 import { expect } from 'chai';
 import fs from 'fs';
+import { execSync } from 'child_process';
 import {
     parseOwnersFile,
     patternToRegex,
@@ -10,6 +11,7 @@ import {
     approversOfCommit,
     pickReviewers,
     parseDenyList,
+    validateOwnersFile,
 } from '../.github/scripts/approvers.mjs';
 
 const codeownersRules = parseOwnersFile(fs.readFileSync('./CODEOWNERS', 'utf8'));
@@ -65,6 +67,32 @@ const membersOf = new Map([
 ]);
 
 describe('approvers', () => {
+    describe('validateOwnersFile', () => {
+        const repoFiles = execSync('git ls-files', { encoding: 'utf8' }).split('\n').filter(Boolean);
+
+        it('finds no problems in APPROVERS', () => {
+            expect(validateOwnersFile(fs.readFileSync('./.github/APPROVERS', 'utf8'), repoFiles)).to.deep.equal([]);
+        });
+
+        it('finds no problems in CODEOWNERS', () => {
+            expect(validateOwnersFile(fs.readFileSync('./CODEOWNERS', 'utf8'), repoFiles)).to.deep.equal([]);
+        });
+
+        it('reports missing owners, malformed owners and unmatched patterns', () => {
+            const text = '# comment\nfeatures/\nindex.js someone@example.com\nmissing/ @duckduckgo/config-aor';
+            expect(
+                validateOwnersFile(text, [
+                    'features/autofill.json',
+                    'index.js',
+                ]),
+            ).to.deep.equal([
+                'line 2 (features/): no owners',
+                'line 3 (index.js): "someone@example.com" is not @user or @org/team',
+                'line 4 (missing/): matches no files',
+            ]);
+        });
+    });
+
     describe('patternToRegex', () => {
         const matches = (pattern, file) => patternToRegex(pattern).test(file);
 

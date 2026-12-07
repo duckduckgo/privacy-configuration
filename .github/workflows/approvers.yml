@@ -93,8 +93,15 @@ jobs:
                                   membersOf.set(entry, [org]);
                                   continue;
                               }
-                              const members = await github.paginate(github.rest.teams.listMembersInOrg, { org, team_slug, per_page: 100 });
-                              membersOf.set(entry, members.map((m) => m.login.toLowerCase()));
+                              try {
+                                  const members = await github.paginate(github.rest.teams.listMembersInOrg, { org, team_slug, per_page: 100 });
+                                  membersOf.set(entry, members.map((m) => m.login.toLowerCase()));
+                              } catch (error) {
+                                  if (error.status !== 404) throw error;
+                                  // A misspelt or deleted team in APPROVERS should not block the other owners.
+                                  core.warning(`${entry} in .github/APPROVERS was not found, fix or remove it`);
+                                  membersOf.set(entry, []);
+                              }
                           }
 
                           const reviews = await github.paginate(github.rest.pulls.listReviews, { owner, repo, pull_number, per_page: 100 });
