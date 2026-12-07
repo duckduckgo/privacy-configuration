@@ -158,13 +158,20 @@ export async function run({ github, context, core, workspace, denyList }) {
                 ),
             ),
         ];
+        // The files API stops at 3000 files, so a longer list may hide files dax must not approve.
+        const complete = changed.length === pr.changed_files && changed.length < 3000;
+        if (!complete) core.warning(`#${pullNumber} has more files than the API lists, so dax will not approve it`);
+
         const files = filesNeedingApprovers(codeownersRules, paths);
         if (!files.length) {
             console.log(`#${pullNumber} only touches human owned files, GitHub requests their owners`);
             return;
         }
 
-        const membersOf = await membersOfOwners(ownersToResolve(approverRules, files));
+        // GitHub does not let dax approve its own PR, so only the people CODEOWNERS names next to dax can.
+        const daxOpened = pr.user.login.toLowerCase() === DAX;
+        const rules = daxOpened ? codeownersRules : approverRules;
+        const membersOf = await membersOfOwners(ownersToResolve(rules, files));
 
         // Whoever wrote or committed the head commit cannot approve it, like GitHub's rule for the most recent push.
         const { data: head } = await github.rest.repos.getCommit({ owner, repo, ref: pr.head.sha });
@@ -184,10 +191,9 @@ export async function run({ github, context, core, workspace, denyList }) {
         const onBehalf = Boolean(daxReview?.body?.includes(ON_BEHALF_MARKER));
         const approvers = await withWriteAccess(approversOfCommit(reviews, pr.head.sha, headPushers));
 
-        if (!uncoveredFiles(approverRules, membersOf, files, approvers).length) {
-            // GitHub does not let dax approve its own PR. CODEOWNERS names people for the files dax opens PRs for.
-            if (pr.user.login.toLowerCase() === DAX) {
-                core.warning(`#${pullNumber} was opened by dax, so dax cannot approve it on behalf of ${approvers.join(', ')}`);
+        if (complete && !uncoveredFiles(rules, membersOf, files, approvers).length) {
+            if (daxOpened) {
+                console.log(`#${pullNumber} approved by ${approvers.join(', ')}, code owners GitHub counts directly`);
                 return;
             }
             if (daxApprovedHead) {
@@ -207,7 +213,7 @@ export async function run({ github, context, core, workspace, denyList }) {
         }
 
         // An auto-approval of the head stands only for files APPROVERS lets dax approve alone.
-        if (daxApprovedHead && !onBehalf && files.every((file) => isAutoApprovable(approverRules, file))) {
+        if (complete && daxApprovedHead && !onBehalf && files.every((file) => isAutoApprovable(approverRules, file))) {
             console.log(`#${pullNumber} auto-approved by dax`);
             return;
         }
@@ -230,7 +236,7 @@ export async function run({ github, context, core, workspace, denyList }) {
                 ...reviews.filter((r) => r.user && r.commit_id === pr.head.sha).map((r) => (r.user ? r.user.login.toLowerCase() : '')),
             ].filter((login) => login && !headPushers.includes(login) && !BOT_ACCOUNTS.includes(login) && !login.endsWith('[bot]')),
         );
-        const remaining = uncoveredFiles(approverRules, membersOf, files, [
+        const remaining = uncoveredFiles(rules, membersOf, files, [
             ...approvers,
             ...engaged,
         ]);
@@ -262,7 +268,7 @@ export async function run({ github, context, core, workspace, denyList }) {
                 )
                 .filter(
                     (login) =>
-                        uncoveredFiles(approverRules, membersOf, remaining, [
+                        uncoveredFiles(rules, membersOf, remaining, [
                             login,
                         ]).length < remaining.length,
                 ),
@@ -272,9 +278,9 @@ export async function run({ github, context, core, workspace, denyList }) {
         let picked;
         while (true) {
             picked = pickReviewers({
-                approverRules,
+                approverRules: rules,
                 membersOf,
-                files: uncoveredFiles(approverRules, membersOf, remaining, previous),
+                files: uncoveredFiles(rules, membersOf, remaining, previous),
                 excluded,
                 openRequests: await openRequestCounts(),
             });

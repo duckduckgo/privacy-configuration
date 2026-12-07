@@ -32,6 +32,7 @@ async function simulate({
     noWriteAccess = [
         'outside-reviewer',
     ],
+    changedFiles = files.length,
 } = {}) {
     const actions = [];
     const members = fixtureMembers();
@@ -47,6 +48,7 @@ async function simulate({
         user: { login: author },
         requested_reviewers: requested.map((login) => ({ login })),
         updated_at: '2026-01-01T00:00:00Z',
+        changed_files: changedFiles,
     };
     const github = {
         rest: {
@@ -294,15 +296,61 @@ describe('approvers workflow', () => {
         ]);
     });
 
-    it('never approves a PR dax opened', async () => {
+    it('leaves a PR dax opened to the people CODEOWNERS names', async () => {
+        const files = [
+            'features/dax-updates.json',
+        ];
+        expect(await simulate({ author: 'daxtheduck', files })).to.deep.equal([
+            [
+                'request',
+                [
+                    'owner-alpha',
+                ],
+            ],
+        ]);
+        // A team member's approval is not a code owner approval on dax's own PR, so dax neither approves nor stops asking.
+        expect(
+            await simulate({
+                author: 'daxtheduck',
+                files,
+                reviews: [
+                    review('config-one', 'APPROVED'),
+                ],
+            }),
+        ).to.deep.equal([
+            [
+                'request',
+                [
+                    'owner-alpha',
+                ],
+            ],
+        ]);
+        expect(
+            await simulate({
+                author: 'daxtheduck',
+                files,
+                reviews: [
+                    review('owner-alpha', 'APPROVED'),
+                ],
+            }),
+        ).to.deep.equal([]);
+    });
+
+    it('never approves when the API cannot list every file', async () => {
         const actions = await simulate({
-            author: 'daxtheduck',
             reviews: [
                 review('windows-two', 'APPROVED'),
             ],
+            changedFiles: 3001,
         });
-        expect(actions).to.have.lengthOf(1);
         expect(actions[0][0]).to.equal('warning');
+        expect(
+            actions.some(
+                ([
+                    action,
+                ]) => action === 'approve',
+            ),
+        ).to.equal(false);
     });
 
     it('picks up PRs in the hourly run', async () => {
