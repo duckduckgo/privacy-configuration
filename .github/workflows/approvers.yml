@@ -1,0 +1,183 @@
+# Approve as dax on behalf of the owners in .github/APPROVERS, or request one of them.
+#
+# Runs after "Auto Respond to PR", which runs on pushes and on reviews, so a PR that auto-approval passes is never sent to a person.
+# workflow_run always runs this file from the default branch and this job never checks out PR code,
+# so a PR cannot change what holds PRIVACY_CONFIG_PAT here.
+
+name: Approvers
+
+on:
+    workflow_run:
+        workflows:
+            - Auto Respond to PR
+        types:
+            - completed
+
+permissions:
+    contents: read
+
+jobs:
+    approvers:
+        runs-on: ubuntu-latest
+        concurrency: approvers-${{ github.event.workflow_run.head_sha }}
+
+        steps:
+            - name: Checkout rules and scripts
+              uses: actions/checkout@v6
+              with:
+                  sparse-checkout: |
+                      .github/scripts
+                      .github/APPROVERS
+                      CODEOWNERS
+                  sparse-checkout-cone-mode: false
+
+            - name: Approve or request a reviewer
+              uses: actions/github-script@v9
+              env:
+                  # Logins never requested for review, separated by commas or spaces. Kept out of the public repo.
+                  REVIEWER_DENY_LIST: ${{ vars.REVIEWER_DENY_LIST }}
+              with:
+                  # Must be able to read team membership (read:org) as well as review and request reviews.
+                  github-token: ${{ secrets.PRIVACY_CONFIG_PAT }}
+                  script: |
+                      const fs = require('fs');
+                      const {
+                          DAX,
+                          BOT_ACCOUNTS,
+                          parseOwnersFile,
+                          filesNeedingApprovers,
+                          ownersToResolve,
+                          approversOfCommit,
+                          latestReviewStates,
+                          uncoveredFiles,
+                          pickReviewers,
+                          parseDenyList,
+                      } = await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/approvers.mjs`);
+
+                      const { owner, repo } = context.repo;
+                      const run = context.payload.workflow_run;
+
+                      let numbers = run.pull_requests.map((pr) => pr.number);
+                      if (!numbers.length) {
+                          const { data } = await github.rest.repos.listPullRequestsAssociatedWithCommit({ owner, repo, commit_sha: run.head_sha });
+                          numbers = data.filter((pr) => pr.state === 'open').map((pr) => pr.number);
+                      }
+
+                      const codeownersRules = parseOwnersFile(fs.readFileSync('CODEOWNERS', 'utf8'));
+                      const approverRules = parseOwnersFile(fs.readFileSync('.github/APPROVERS', 'utf8'));
+
+                      for (const pull_number of numbers) {
+                          const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number });
+                          if (pr.state !== 'open' || pr.draft) {
+                              console.log(`#${pull_number} is closed or a draft, skipping`);
+                              continue;
+                          }
+                          // A newer push has its own run, which decides for the new head.
+                          if (pr.head.sha !== run.head_sha) {
+                              console.log(`#${pull_number} head moved to ${pr.head.sha}, skipping`);
+                              continue;
+                          }
+
+                          const changed = await github.paginate(github.rest.pulls.listFiles, { owner, repo, pull_number, per_page: 100 });
+                          const paths = [...new Set(changed.flatMap((f) => [f.filename, f.previous_filename].filter(Boolean)))];
+                          const files = filesNeedingApprovers(codeownersRules, paths);
+                          if (!files.length) {
+                              console.log(`#${pull_number} only touches human owned files, GitHub requests their owners`);
+                              continue;
+                          }
+
+                          const membersOf = new Map();
+                          for (const entry of ownersToResolve(approverRules, files)) {
+                              const [org, team_slug] = entry.slice(1).split('/');
+                              if (!team_slug) {
+                                  membersOf.set(entry, [org]);
+                                  continue;
+                              }
+                              const members = await github.paginate(github.rest.teams.listMembersInOrg, { org, team_slug, per_page: 100 });
+                              membersOf.set(entry, members.map((m) => m.login.toLowerCase()));
+                          }
+
+                          const reviews = await github.paginate(github.rest.pulls.listReviews, { owner, repo, pull_number, per_page: 100 });
+                          const daxReview = latestReviewStates(reviews).get(DAX);
+                          const daxApprovedHead = daxReview?.state === 'APPROVED' && daxReview.commit_id === pr.head.sha;
+                          const approvers = approversOfCommit(reviews, pr.head.sha, pr.user.login);
+
+                          if (!uncoveredFiles(approverRules, membersOf, files, approvers).length) {
+                              if (daxApprovedHead) {
+                                  console.log(`#${pull_number} already approved by dax`);
+                                  continue;
+                              }
+                              await github.rest.pulls.createReview({
+                                  owner,
+                                  repo,
+                                  pull_number,
+                                  commit_id: pr.head.sha,
+                                  event: 'APPROVE',
+                                  body: `Approved on behalf of ${approvers.map((login) => `@${login}`).join(', ')}, owners in [APPROVERS](https://github.com/${owner}/${repo}/blob/main/.github/APPROVERS).`,
+                              });
+                              console.log(`#${pull_number} approved on behalf of ${approvers.join(', ')}`);
+                              continue;
+                          }
+
+                          // The auto-approval in auto-respond-pr.yml covers this commit.
+                          if (daxApprovedHead) {
+                              console.log(`#${pull_number} auto-approved by dax`);
+                              continue;
+                          }
+                          if (daxReview?.state === 'APPROVED') {
+                              await github.rest.pulls.dismissReview({
+                                  owner,
+                                  repo,
+                                  pull_number,
+                                  review_id: daxReview.id,
+                                  message: 'New commits since this approval, and no owner in APPROVERS has approved them yet.',
+                              });
+                              console.log(`#${pull_number} dismissed dax approval of ${daxReview.commit_id}`);
+                          }
+
+                          // Anyone already asked, or already engaged by requesting changes, counts before asking someone new.
+                          const engaged = [
+                              ...approvers,
+                              ...pr.requested_reviewers.map((u) => u.login.toLowerCase()),
+                              ...[...latestReviewStates(reviews)].filter(([, r]) => r.state === 'CHANGES_REQUESTED').map(([login]) => login),
+                          ];
+                          const remaining = uncoveredFiles(approverRules, membersOf, files, engaged);
+                          if (!remaining.length) {
+                              console.log(`#${pull_number} already has a suitable reviewer requested`);
+                              continue;
+                          }
+
+                          const openPulls = await github.paginate(github.rest.pulls.list, { owner, repo, state: 'open', per_page: 100 });
+                          const openRequests = new Map();
+                          for (const open of openPulls) {
+                              for (const user of open.requested_reviewers || []) {
+                                  const login = user.login.toLowerCase();
+                                  openRequests.set(login, (openRequests.get(login) || 0) + 1);
+                              }
+                          }
+
+                          const excluded = [
+                              pr.user.login,
+                              ...BOT_ACCOUNTS,
+                              ...parseDenyList(process.env.REVIEWER_DENY_LIST),
+                          ].map((login) => login.toLowerCase());
+                          // Whoever approved an earlier commit already knows the PR, so ask them again first.
+                          const previous = [...latestReviewStates(reviews).keys()].filter(
+                              (login) => !excluded.includes(login) && uncoveredFiles(approverRules, membersOf, remaining, [login]).length < remaining.length,
+                          );
+                          const { reviewers, unassignable } = pickReviewers({
+                              approverRules,
+                              membersOf,
+                              files: uncoveredFiles(approverRules, membersOf, remaining, previous),
+                              excluded,
+                              openRequests,
+                          });
+                          const requested = [...previous, ...reviewers];
+                          if (requested.length) {
+                              await github.rest.pulls.requestReviewers({ owner, repo, pull_number, reviewers: requested });
+                              console.log(`#${pull_number} requested ${requested.join(', ')}`);
+                          }
+                          if (unassignable.length) {
+                              core.setFailed(`#${pull_number}: nobody outside the deny list can approve ${unassignable.join(', ')}, request a reviewer manually`);
+                          }
+                      }

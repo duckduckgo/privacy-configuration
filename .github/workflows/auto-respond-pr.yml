@@ -22,6 +22,7 @@ on:
             - closed
             - reopened
             - synchronize
+            - ready_for_review
             - review_requested
 
 jobs:
@@ -289,9 +290,11 @@ jobs:
                           pull_number: context.payload.pull_request.number
                       });
 
-                      const hasApprovedReview = reviews.some(review => 
-                          review.state === 'APPROVED' && 
-                          review.user.login === 'daxtheduck'
+                      // Only an approval of the head counts: approvers.yml dismisses dax approvals of older commits.
+                      const hasApprovedReview = reviews.some(review =>
+                          review.state === 'APPROVED' &&
+                          review.user.login === 'daxtheduck' &&
+                          review.commit_id === context.payload.pull_request.head.sha
                       );
 
                       console.log(`Found approved review from daxtheduck: ${hasApprovedReview}`);
@@ -333,9 +336,9 @@ jobs:
               with:
                   issue-number: ${{ github.event.pull_request.number }}
                   body: |
-                      👋 Don't forget to **add an individual reviewer** (in addition to those auto-added), as this will create a task for them in Asana.
+                      👋 dax will request a reviewer from [APPROVERS](https://github.com/duckduckgo/privacy-configuration/blob/main/.github/APPROVERS) once checks finish. To pick your own, **add an individual reviewer** now, as this will create a task for them in Asana.
                       - The best reviewer is most likely a feature or platform owner.
-                       - If they've got permission to approve, you're good to merge. See [CODEOWNERS](https://github.com/duckduckgo/privacy-configuration/blob/main/CODEOWNERS)
+                       - When an owner listed in APPROVERS approves, dax approves on their behalf and you're good to merge.
                        - As a fallback the Global owners are:
                          - [Breakage AOR](https://github.com/orgs/duckduckgo/teams/breakage-aor)
                          - [Breakage triagers](https://github.com/orgs/duckduckgo/teams/breakage)
