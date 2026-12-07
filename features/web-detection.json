@@ -3949,14 +3949,22 @@
                     }
                 ]
             },
-            // Runs the Admiral stub for the treatment cohort of contentScopeExperiment13.
+            // Runs the Admiral stub for both treatment cohorts of contentScopeExperiment13.
             {
-                "condition": {
-                    "experiment": {
-                        "experimentName": "contentScopeExperiment13",
-                        "cohort": "treatment"
+                "condition": [
+                    {
+                        "experiment": {
+                            "experimentName": "contentScopeExperiment13",
+                            "cohort": "treatmentNavOff"
+                        }
+                    },
+                    {
+                        "experiment": {
+                            "experimentName": "contentScopeExperiment13",
+                            "cohort": "treatmentNavOn"
+                        }
                     }
-                },
+                ],
                 "patchSettings": [
                     {
                         "op": "replace",

@@ -5838,12 +5838,12 @@
                 },
                 "contentScopeExperiment13": {
                     "state": "enabled",
-                    "description": "Admiral stub: treatment runs the Admiral stub detector (webDetection) and runs navigatorInterface on the ad-block wall sites where production turns it off; control runs production",
+                    "description": "Admiral stub: treatmentNavOff runs the Admiral stub detector (webDetection) on the ad-block wall sites; treatmentNavOn runs it and also runs navigatorInterface on those sites, where production turns it off; control runs production",
                     "minSupportedVersion": 53020000,
                     "rollout": {
                         "steps": [
                             {
-                                "percent": 10
+                                "percent": 50
                             }
                         ]
                     },
@@ -5853,7 +5853,11 @@
                             "weight": 1
                         },
                         {
-                            "name": "treatment",
+                            "name": "treatmentNavOff",
+                            "weight": 1
+                        },
+                        {
+                            "name": "treatmentNavOn",
                             "weight": 1
                         }
                     ],
