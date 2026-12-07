@@ -4,6 +4,7 @@
 # The hourly run catches PRs that never trigger it, such as those opened with GITHUB_TOKEN by msp-filter-stale.yml.
 # workflow_run and schedule always run this file from the default branch and this job never checks out PR code,
 # so a PR cannot change what holds PRIVACY_CONFIG_PAT here.
+# PRs from forks are not supported and are skipped.
 
 name: Approvers
 
