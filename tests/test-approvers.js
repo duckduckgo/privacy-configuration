@@ -9,81 +9,34 @@ import {
     ownersToResolve,
     uncoveredFiles,
     approversOfCommit,
+    isAutoApprovable,
     pickReviewers,
     parseDenyList,
     validateOwnersFile,
-    isAutoApprovable,
 } from '../.github/scripts/approvers.mjs';
+import { FIXTURE_CODEOWNERS, FIXTURE_APPROVERS, fixtureMembers } from './approvers-fixtures.js';
 
-const codeownersRules = parseOwnersFile(fs.readFileSync('./CODEOWNERS', 'utf8'));
-const approverRules = parseOwnersFile(fs.readFileSync('./.github/APPROVERS', 'utf8'));
-
-const membersOf = new Map([
-    [
-        '@duckduckgo/config-aor',
-        [
-            'config1',
-            'config2',
-        ],
-    ],
-    [
-        '@duckduckgo/breakage-aor',
-        [
-            'breakage1',
-        ],
-    ],
-    [
-        '@duckduckgo/breakage',
-        [
-            'breakage1',
-            'breakage2',
-        ],
-    ],
-    [
-        '@duckduckgo/content-scope-scripts-owners',
-        [
-            'css1',
-        ],
-    ],
-    [
-        '@duckduckgo/team-windows-development',
-        [
-            'win1',
-            'win2',
-            'senior',
-        ],
-    ],
-    [
-        '@duckduckgo/apple-devs',
-        [
-            'apple1',
-        ],
-    ],
-    [
-        '@englehardt',
-        [
-            'englehardt',
-        ],
-    ],
-]);
+const codeownersRules = parseOwnersFile(FIXTURE_CODEOWNERS);
+const approverRules = parseOwnersFile(FIXTURE_APPROVERS);
+const membersOf = fixtureMembers();
 
 describe('approvers', () => {
     describe('validateOwnersFile', () => {
         const repoFiles = execSync('git ls-files', { encoding: 'utf8' }).split('\n').filter(Boolean);
 
-        it('finds no problems in APPROVERS', () => {
+        it('finds no problems in the real APPROVERS', () => {
             expect(validateOwnersFile(fs.readFileSync('./.github/APPROVERS', 'utf8'), repoFiles)).to.deep.equal([]);
         });
 
-        it('finds no problems in CODEOWNERS', () => {
+        it('finds no problems in the real CODEOWNERS', () => {
             expect(validateOwnersFile(fs.readFileSync('./CODEOWNERS', 'utf8'), repoFiles)).to.deep.equal([]);
         });
 
         it('reports missing owners, malformed owners and unmatched patterns', () => {
-            const text = '# comment\nfeatures/\nindex.js someone@example.com\nmissing/ @duckduckgo/config-aor';
+            const text = '# comment\nfeatures/\nindex.js someone@example.com\nmissing/ @example-org/team';
             expect(
                 validateOwnersFile(text, [
-                    'features/autofill.json',
+                    'features/a.json',
                     'index.js',
                 ]),
             ).to.deep.equal([
@@ -99,22 +52,21 @@ describe('approvers', () => {
 
         it('matches everything with *', () => {
             expect(matches('*', 'index.js')).to.equal(true);
-            expect(matches('*', 'features/autofill.json')).to.equal(true);
+            expect(matches('*', 'features/a.json')).to.equal(true);
         });
 
         it('anchors patterns containing a slash before the end to the root', () => {
-            expect(matches('features/ad-click-attribution.json', 'features/ad-click-attribution.json')).to.equal(true);
-            expect(matches('features/ad-click-attribution.json', 'schema/features/ad-click-attribution.json')).to.equal(false);
+            expect(matches('features/a.json', 'features/a.json')).to.equal(true);
+            expect(matches('features/a.json', 'schema/features/a.json')).to.equal(false);
             expect(matches('/*.js', 'index.js')).to.equal(true);
             expect(matches('/*.js', 'scripts/experiment.js')).to.equal(false);
         });
 
         it('matches unanchored names at any depth', () => {
-            expect(matches('index.js', 'index.js')).to.equal(true);
             expect(matches('index.js', 'tests/index.js')).to.equal(true);
             // As on GitHub, which is why APPROVERS writes /features/.
-            expect(matches('features/', 'schema/features/autofill.ts')).to.equal(true);
-            expect(matches('/features/', 'schema/features/autofill.ts')).to.equal(false);
+            expect(matches('features/', 'schema/features/a.ts')).to.equal(true);
+            expect(matches('/features/', 'schema/features/a.ts')).to.equal(false);
         });
 
         it('keeps * within one path segment', () => {
@@ -125,26 +77,24 @@ describe('approvers', () => {
 
     describe('ownersFor', () => {
         it('uses the last matching line', () => {
-            expect(ownersFor(approverRules, 'overrides/windows-override.json')).to.include('@duckduckgo/team-windows-development');
-            expect(ownersFor(approverRules, 'overrides/android-override.json')).to.not.include('@duckduckgo/team-windows-development');
+            expect(ownersFor(approverRules, 'overrides/windows-override.json')).to.include('@duckduckgo/platform-windows');
+            expect(ownersFor(approverRules, 'overrides/android-override.json')).to.not.include('@duckduckgo/platform-windows');
         });
     });
 
     describe('filesNeedingApprovers', () => {
         it('keeps only files dax owns in CODEOWNERS', () => {
             const files = filesNeedingApprovers(codeownersRules, [
-                'features/autofill.json',
-                'schema/features/autofill.ts',
+                'features/a.json',
+                'features/dax-updates.json',
+                'schema/features/a.ts',
                 'index.js',
-                'util.js',
-                'package-lock.json',
                 '.github/APPROVERS',
-                '.github/workflows/approvers.yml',
-                'CODEOWNERS',
             ]);
             expect(files).to.deep.equal([
-                'features/autofill.json',
-                'schema/features/autofill.ts',
+                'features/a.json',
+                'features/dax-updates.json',
+                'schema/features/a.ts',
             ]);
         });
     });
@@ -152,9 +102,9 @@ describe('approvers', () => {
     describe('ownersToResolve', () => {
         it('lists owners without dax', () => {
             const owners = ownersToResolve(approverRules, [
-                'features/ad-click-attribution.json',
+                'features/fingerprinting-canvas.json',
             ]);
-            expect(owners).to.include('@englehardt');
+            expect(owners).to.include('@owner-alpha');
             expect(owners).to.not.include('@daxtheduck');
         });
     });
@@ -168,7 +118,7 @@ describe('approvers', () => {
         it('lists files no approver can approve', () => {
             expect(
                 uncoveredFiles(approverRules, membersOf, files, [
-                    'win1',
+                    'windows-one',
                 ]),
             ).to.deep.equal([
                 'overrides/ios-override.json',
@@ -178,7 +128,7 @@ describe('approvers', () => {
         it('is empty when a fallback owner approves', () => {
             expect(
                 uncoveredFiles(approverRules, membersOf, files, [
-                    'config1',
+                    'config-one',
                 ]),
             ).to.deep.equal([]);
         });
@@ -189,10 +139,10 @@ describe('approvers', () => {
                     approverRules,
                     membersOf,
                     [
-                        'features/ad-click-attribution.json',
+                        'features/fingerprinting-canvas.json',
                     ],
                     [
-                        'Englehardt',
+                        'Owner-Alpha',
                     ],
                 ),
             ).to.deep.equal([]);
@@ -206,7 +156,7 @@ describe('approvers', () => {
             expect(
                 approversOfCommit(
                     [
-                        review('win1', 'APPROVED', 'old'),
+                        review('windows-one', 'APPROVED', 'old'),
                     ],
                     'head',
                     [
@@ -217,7 +167,7 @@ describe('approvers', () => {
             expect(
                 approversOfCommit(
                     [
-                        review('win1', 'APPROVED'),
+                        review('windows-one', 'APPROVED'),
                     ],
                     'head',
                     [
@@ -225,72 +175,53 @@ describe('approvers', () => {
                     ],
                 ),
             ).to.deep.equal([
-                'win1',
+                'windows-one',
             ]);
         });
 
-        it('ignores whoever wrote or committed the head commit', () => {
-            expect(
-                approversOfCommit(
-                    [
-                        review('pusher', 'APPROVED'),
-                    ],
-                    'head',
-                    [
-                        'author',
-                        'Pusher',
-                    ],
-                ),
-            ).to.deep.equal([]);
-        });
-
-        it('ignores the author and dax', () => {
+        it('ignores whoever wrote or committed the head commit, the author and dax', () => {
             const reviews = [
+                review('Pusher', 'APPROVED'),
                 review('Author', 'APPROVED'),
                 review('daxtheduck', 'APPROVED'),
             ];
             expect(
                 approversOfCommit(reviews, 'head', [
                     'author',
+                    'pusher',
                 ]),
             ).to.deep.equal([]);
         });
 
         it('uses the latest verdict, not later comments', () => {
+            const commented = [
+                review('windows-one', 'APPROVED'),
+                review('windows-one', 'COMMENTED'),
+            ];
             expect(
-                approversOfCommit(
-                    [
-                        review('win1', 'APPROVED'),
-                        review('win1', 'COMMENTED'),
-                    ],
-                    'head',
-                    [
-                        'author',
-                    ],
-                ),
+                approversOfCommit(commented, 'head', [
+                    'author',
+                ]),
             ).to.deep.equal([
-                'win1',
+                'windows-one',
             ]);
+            const changesRequested = [
+                review('windows-one', 'APPROVED'),
+                review('windows-one', 'CHANGES_REQUESTED'),
+            ];
             expect(
-                approversOfCommit(
-                    [
-                        review('win1', 'APPROVED'),
-                        review('win1', 'CHANGES_REQUESTED'),
-                    ],
-                    'head',
-                    [
-                        'author',
-                    ],
-                ),
+                approversOfCommit(changesRequested, 'head', [
+                    'author',
+                ]),
             ).to.deep.equal([]);
         });
     });
 
     describe('isAutoApprovable', () => {
-        it('allows features and overrides but not schema', () => {
-            expect(isAutoApprovable(approverRules, 'features/autofill.json')).to.equal(true);
+        it('allows features and overrides but not schema or docs', () => {
+            expect(isAutoApprovable(approverRules, 'features/a.json')).to.equal(true);
             expect(isAutoApprovable(approverRules, 'overrides/windows-override.json')).to.equal(true);
-            expect(isAutoApprovable(approverRules, 'schema/features/autofill.ts')).to.equal(false);
+            expect(isAutoApprovable(approverRules, 'schema/features/a.ts')).to.equal(false);
             expect(isAutoApprovable(approverRules, 'docs/readme.md')).to.equal(false);
         });
     });
@@ -305,7 +236,7 @@ describe('approvers', () => {
                     'overrides/windows-override.json',
                 ]).reviewers,
             ).to.deep.equal([
-                'senior',
+                'windows-lead',
             ]);
         });
 
@@ -316,23 +247,23 @@ describe('approvers', () => {
                         'overrides/windows-override.json',
                     ],
                     [
-                        'senior',
-                        'win1',
+                        'windows-lead',
+                        'Windows-One',
                     ],
                 ).reviewers,
             ).to.deep.equal([
-                'win2',
+                'windows-two',
             ]);
         });
 
         it('picks the owner with the fewest open requests', () => {
             const openRequests = new Map([
                 [
-                    'senior',
+                    'windows-lead',
                     3,
                 ],
                 [
-                    'win1',
+                    'windows-one',
                     2,
                 ],
             ]);
@@ -345,7 +276,7 @@ describe('approvers', () => {
                     openRequests,
                 ).reviewers,
             ).to.deep.equal([
-                'win2',
+                'windows-two',
             ]);
         });
 
@@ -356,32 +287,25 @@ describe('approvers', () => {
                     'overrides/ios-override.json',
                 ],
                 [
-                    'senior',
+                    'windows-lead',
                 ],
             );
             expect(reviewers).to.deep.equal([
-                'apple1',
-                'win1',
+                'apple-one',
+                'windows-one',
             ]);
             expect(unassignable).to.deep.equal([]);
         });
 
         it('falls back to the global teams when there is no specific owner', () => {
-            expect(
-                pick([
-                    'features/autofill.json',
-                ]).reviewers,
-            ).to.have.lengthOf(1);
-            expect(
-                pick([
-                    'features/autofill.json',
-                ]).reviewers[0],
-            ).to.be.oneOf([
-                'config1',
-                'config2',
-                'breakage1',
-                'breakage2',
-                'css1',
+            const { reviewers } = pick([
+                'features/a.json',
+            ]);
+            expect(reviewers).to.have.lengthOf(1);
+            expect(reviewers[0]).to.be.oneOf([
+                'config-one',
+                'config-two',
+                'breakage-one',
             ]);
         });
 
@@ -395,23 +319,23 @@ describe('approvers', () => {
             ];
             const { reviewers, unassignable } = pick(
                 [
-                    'features/autofill.json',
+                    'features/a.json',
                 ],
                 everyone,
             );
             expect(reviewers).to.deep.equal([]);
             expect(unassignable).to.deep.equal([
-                'features/autofill.json',
+                'features/a.json',
             ]);
         });
     });
 
     describe('parseDenyList', () => {
         it('accepts commas, spaces and @', () => {
-            expect(parseDenyList('@MarkIngramUK, jdjackson\nother')).to.deep.equal([
-                'markingramuk',
-                'jdjackson',
-                'other',
+            expect(parseDenyList('@Lead-One, lead-two\nlead-three')).to.deep.equal([
+                'lead-one',
+                'lead-two',
+                'lead-three',
             ]);
             expect(parseDenyList(undefined)).to.deep.equal([]);
         });

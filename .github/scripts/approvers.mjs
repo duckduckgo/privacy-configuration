@@ -1,3 +1,17 @@
+/** @typedef {{ pattern: string, regex: RegExp, owners: string[] }} OwnersRule */
+/**
+ * @typedef {object} Review
+ * @property {number} [id]
+ * @property {{ login: string } | null} user
+ * @property {string} state
+ * @property {string | null} [commit_id]
+ * @property {string | null} [body]
+ */
+/**
+ * Each owner, a team or a user written in lower case with its leading at sign, to the lower case logins in it.
+ * @typedef {Map<string, string[]>} MembersOf
+ */
+
 export const DAX = 'daxtheduck';
 
 // Marks dax approvals given on behalf of an owner, so they can be told apart from auto-approvals.
@@ -17,9 +31,15 @@ export const FALLBACK_OWNERS = [
     '@duckduckgo/content-scope-scripts-owners',
 ];
 
+/** @param {string} name */
 const normalise = (name) => name.toLowerCase();
 
+/**
+ * @param {string} text
+ * @returns {OwnersRule[]}
+ */
 export function parseOwnersFile(text) {
+    /** @type {OwnersRule[]} */
     const rules = [];
     for (const rawLine of text.split('\n')) {
         const line = rawLine.trim();
@@ -36,7 +56,13 @@ export function parseOwnersFile(text) {
 const OWNER_FORMAT = /^@[a-z0-9-]+(\/[a-z0-9_.-]+)?$/;
 
 // Problems GitHub would report for a CODEOWNERS file, plus patterns that match none of the given files.
+/**
+ * @param {string} text
+ * @param {string[]} files
+ * @returns {string[]}
+ */
 export function validateOwnersFile(text, files) {
+    /** @type {string[]} */
     const errors = [];
     text.split('\n').forEach((rawLine, index) => {
         const line = rawLine.trim();
@@ -58,6 +84,10 @@ export function validateOwnersFile(text, files) {
 
 // CODEOWNERS uses gitignore rules: a slash anywhere but the end anchors the pattern to the repo root,
 // `*` stays within one path segment, `**` crosses segments, and a matched directory covers everything under it.
+/**
+ * @param {string} pattern
+ * @returns {RegExp}
+ */
 export function patternToRegex(pattern) {
     const dirOnly = pattern.endsWith('/');
     let body = pattern.replace(/^\//, '').replace(/\/$/, '');
@@ -77,7 +107,13 @@ export function patternToRegex(pattern) {
     return new RegExp(prefix + body + suffix);
 }
 
+/**
+ * @param {OwnersRule[]} rules
+ * @param {string} file
+ * @returns {string[] | null}
+ */
 export function ownersFor(rules, file) {
+    /** @type {string[] | null} */
     let owners = null;
     for (const rule of rules) {
         if (rule.regex.test(file)) owners = rule.owners;
@@ -86,32 +122,63 @@ export function ownersFor(rules, file) {
 }
 
 // Files whose only code owner is dax need an approval from someone listed for them in APPROVERS.
+/**
+ * @param {OwnersRule[]} codeownersRules
+ * @param {string[]} files
+ */
 export function filesNeedingApprovers(codeownersRules, files) {
     return files.filter((file) => (ownersFor(codeownersRules, file) || []).includes(`@${DAX}`));
 }
 
 // Owners who can approve a file, without dax, which only stands for the auto-approval.
+/**
+ * @param {OwnersRule[]} approverRules
+ * @param {string} file
+ * @returns {string[]}
+ */
 export function humanOwnersFor(approverRules, file) {
     return (ownersFor(approverRules, file) || []).filter((owner) => owner !== `@${DAX}`);
 }
 
+/**
+ * @param {OwnersRule[]} approverRules
+ * @param {string[]} files
+ * @returns {string[]}
+ */
 export function ownersToResolve(approverRules, files) {
     return [
         ...new Set(files.flatMap((file) => humanOwnersFor(approverRules, file))),
     ];
 }
 
-// membersOf maps each owner (a team or a user, lower case with the @) to the lower case logins who belong to it.
+/**
+ * @param {OwnersRule[]} approverRules
+ * @param {MembersOf} membersOf
+ * @param {string} login
+ * @param {string} file
+ */
 function canApprove(approverRules, membersOf, login, file) {
     return humanOwnersFor(approverRules, file).some((owner) => (membersOf.get(owner) || []).includes(normalise(login)));
 }
 
+/**
+ * @param {OwnersRule[]} approverRules
+ * @param {MembersOf} membersOf
+ * @param {string[]} files
+ * @param {string[]} logins
+ * @returns {string[]}
+ */
 export function uncoveredFiles(approverRules, membersOf, files, logins) {
     return files.filter((file) => !logins.some((login) => canApprove(approverRules, membersOf, login, file)));
 }
 
 // Each user's latest approve or request-changes review. Comments do not replace an earlier verdict, as on GitHub.
+/**
+ * @param {Review[]} reviews
+ * @returns {Map<string, Review>}
+ */
 export function latestReviewStates(reviews) {
+    /** @type {Map<string, Review>} */
     const latest = new Map();
     for (const review of reviews) {
         if (
@@ -129,11 +196,18 @@ export function latestReviewStates(reviews) {
 }
 
 // Approvals of the head commit, leaving out the author and whoever wrote or pushed that commit, as GitHub does for code owners.
+/**
+ * @param {Review[]} reviews
+ * @param {string} headSha
+ * @param {string[]} excluded
+ * @returns {string[]}
+ */
 export function approversOfCommit(reviews, headSha, excluded) {
     const skip = new Set([
         ...excluded.map(normalise),
         DAX,
     ]);
+    /** @type {string[]} */
     const approvers = [];
     for (const [
         login,
@@ -146,18 +220,27 @@ export function approversOfCommit(reviews, headSha, excluded) {
 }
 
 // Files on a line with @daxtheduck, which the auto-approval in auto-respond-pr.yml may approve with no human.
+/**
+ * @param {OwnersRule[]} approverRules
+ * @param {string} file
+ */
 export function isAutoApprovable(approverRules, file) {
     return (ownersFor(approverRules, file) || []).includes(`@${DAX}`);
 }
 
 // Picks the fewest people to cover every file. Owners of a file other than the fallback teams come first,
 // then whoever covers the most files, then whoever has the fewest open review requests.
+/**
+ * @param {{ approverRules: OwnersRule[], membersOf: MembersOf, files: string[], excluded: string[], openRequests: Map<string, number> }} options
+ * @returns {{ reviewers: string[], unassignable: string[] }}
+ */
 export function pickReviewers({ approverRules, membersOf, files, excluded, openRequests }) {
     const skip = new Set(
         [
             ...excluded,
         ].map(normalise),
     );
+    /** @type {Set<string>} */
     const candidates = new Set();
     for (const file of files) {
         for (const owner of humanOwnersFor(approverRules, file)) {
@@ -167,11 +250,13 @@ export function pickReviewers({ approverRules, membersOf, files, excluded, openR
         }
     }
 
+    /** @type {string[]} */
     const picked = [];
     let remaining = [
         ...files,
     ];
     while (remaining.length) {
+        /** @type {Candidate | null} */
         let best = null;
         for (const login of candidates) {
             let covered = 0;
@@ -196,10 +281,19 @@ export function pickReviewers({ approverRules, membersOf, files, excluded, openR
     return { reviewers: picked, unassignable: remaining };
 }
 
+/**
+ * @typedef {{ login: string, specific: number, covered: number, load: number }} Candidate
+ * @param {Candidate} a
+ * @param {Candidate} b
+ */
 function compareCandidates(a, b) {
     return b.specific - a.specific || b.covered - a.covered || a.load - b.load || a.login.localeCompare(b.login);
 }
 
+/**
+ * @param {string | undefined} value
+ * @returns {string[]}
+ */
 export function parseDenyList(value) {
     return (value || '')
         .split(/[\s,]+/)

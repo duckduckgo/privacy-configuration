@@ -1,0 +1,331 @@
+import { expect } from 'chai';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import { run } from '../.github/scripts/approvers-workflow.mjs';
+import { ON_BEHALF_MARKER } from '../.github/scripts/approvers.mjs';
+import { FIXTURE_CODEOWNERS, FIXTURE_APPROVERS, fixtureMembers } from './approvers-fixtures.js';
+
+const HEAD = 'head-sha';
+
+function makeWorkspace() {
+    const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'approvers-'));
+    fs.mkdirSync(path.join(workspace, '.github'));
+    fs.writeFileSync(path.join(workspace, 'CODEOWNERS'), FIXTURE_CODEOWNERS);
+    fs.writeFileSync(path.join(workspace, '.github/APPROVERS'), FIXTURE_APPROVERS);
+    return workspace;
+}
+
+const review = (login, state, commitId = HEAD, id = 1, body = '') => ({ id, user: { login }, state, commit_id: commitId, body });
+
+// Runs the workflow against a fake GitHub API and returns the actions it took.
+async function simulate({
+    reviews = [],
+    requested = [],
+    files = [
+        'overrides/windows-override.json',
+    ],
+    author = 'pr-author',
+    headAuthor = 'pr-author',
+    hourly = false,
+    failFiles = false,
+    noWriteAccess = [
+        'outside-reviewer',
+    ],
+} = {}) {
+    const actions = [];
+    const members = fixtureMembers();
+    members.set('@duckduckgo/platform-windows', [
+        ...members.get('@duckduckgo/platform-windows'),
+        'outside-reviewer',
+    ]);
+    const pr = {
+        number: 7,
+        state: 'open',
+        draft: false,
+        head: { sha: HEAD },
+        user: { login: author },
+        requested_reviewers: requested.map((login) => ({ login })),
+        updated_at: '2026-01-01T00:00:00Z',
+    };
+    const github = {
+        rest: {
+            pulls: {
+                get: async () => ({ data: pr }),
+                listFiles: 'listFiles',
+                listReviews: 'listReviews',
+                list: 'list',
+                createReview: async (args) =>
+                    actions.push([
+                        'approve',
+                        args.body.includes(ON_BEHALF_MARKER) ? 'on behalf' : 'auto',
+                    ]),
+                dismissReview: async (args) =>
+                    actions.push([
+                        'dismiss',
+                        args.review_id,
+                    ]),
+                requestReviewers: async (args) =>
+                    actions.push([
+                        'request',
+                        args.reviewers,
+                    ]),
+            },
+            teams: { listMembersInOrg: 'listMembersInOrg' },
+            repos: {
+                listPullRequestsAssociatedWithCommit: async () => ({ data: [] }),
+                getCommit: async () => ({ data: { author: { login: headAuthor }, committer: { login: 'web-flow' } } }),
+                getCollaboratorPermissionLevel: async ({ username }) => ({
+                    data: { permission: noWriteAccess.includes(username) ? 'read' : 'write' },
+                }),
+            },
+        },
+        paginate: async (method, args) => {
+            if (method === 'listFiles') {
+                if (failFiles) throw new Error('API unavailable');
+                return files.map((filename) => ({ filename }));
+            }
+            if (method === 'listReviews') return reviews;
+            if (method === 'list')
+                return [
+                    {
+                        ...pr,
+                        requested_reviewers: [
+                            { login: 'windows-lead' },
+                        ],
+                    },
+                ];
+            if (method === 'listMembersInOrg') {
+                const team = members.get(`@${args.org}/${args.team_slug}`);
+                if (!team) throw Object.assign(new Error('Not Found'), { status: 404 });
+                return team.map((login) => ({ login }));
+            }
+            throw new Error(`Unexpected call ${method}`);
+        },
+    };
+    const core = {
+        warning: (message) =>
+            actions.push([
+                'warning',
+                message,
+            ]),
+        error: (message) =>
+            actions.push([
+                'error',
+                message,
+            ]),
+        setFailed: (message) =>
+            actions.push([
+                'failed',
+                message,
+            ]),
+    };
+    const context = {
+        repo: { owner: 'duckduckgo', repo: 'privacy-configuration' },
+        payload: hourly
+            ? {}
+            : {
+                  workflow_run: {
+                      head_sha: HEAD,
+                      pull_requests: [
+                          { number: 7 },
+                      ],
+                  },
+              },
+    };
+    const log = console.log;
+    console.log = () => {};
+    try {
+        await run({ github, context, core, workspace: makeWorkspace(), denyList: 'lead-one, windows-lead' });
+    } finally {
+        console.log = log;
+    }
+    return actions;
+}
+
+describe('approvers workflow', () => {
+    it('requests one specific owner, never someone on the deny list', async () => {
+        expect(await simulate()).to.deep.equal([
+            [
+                'request',
+                [
+                    'windows-one',
+                ],
+            ],
+        ]);
+    });
+
+    it('approves on behalf of an owner who approved the head', async () => {
+        expect(
+            await simulate({
+                reviews: [
+                    review('windows-two', 'APPROVED'),
+                ],
+            }),
+        ).to.deep.equal([
+            [
+                'approve',
+                'on behalf',
+            ],
+        ]);
+    });
+
+    it('ignores approvals from people without write access', async () => {
+        expect(
+            await simulate({
+                reviews: [
+                    review('outside-reviewer', 'APPROVED'),
+                ],
+            }),
+        ).to.deep.equal([
+            [
+                'request',
+                [
+                    'windows-one',
+                ],
+            ],
+        ]);
+    });
+
+    it('ignores an approval from whoever wrote the head commit', async () => {
+        expect(
+            await simulate({
+                reviews: [
+                    review('windows-two', 'APPROVED'),
+                ],
+                headAuthor: 'windows-two',
+            }),
+        ).to.deep.equal([
+            [
+                'request',
+                [
+                    'windows-one',
+                ],
+            ],
+        ]);
+    });
+
+    it('dismisses an on-behalf approval once the owner approval is gone', async () => {
+        const reviews = [
+            review('windows-two', 'DISMISSED'),
+            review('daxtheduck', 'APPROVED', HEAD, 9, ON_BEHALF_MARKER),
+        ];
+        expect(
+            await simulate({
+                reviews,
+                requested: [
+                    'windows-two',
+                ],
+            }),
+        ).to.deep.equal([
+            [
+                'dismiss',
+                9,
+            ],
+        ]);
+    });
+
+    it('keeps an auto-approval of files dax may approve alone', async () => {
+        expect(
+            await simulate({
+                reviews: [
+                    review('daxtheduck', 'APPROVED', HEAD, 9),
+                ],
+            }),
+        ).to.deep.equal([]);
+    });
+
+    it('dismisses an auto-approval that covers other files', async () => {
+        const actions = await simulate({
+            reviews: [
+                review('daxtheduck', 'APPROVED', HEAD, 9),
+            ],
+            files: [
+                'overrides/windows-override.json',
+                'schema/features/a.ts',
+            ],
+        });
+        expect(actions[0]).to.deep.equal([
+            'dismiss',
+            9,
+        ]);
+        expect(actions[1][0]).to.equal('request');
+    });
+
+    it('does not re-request someone who has reviewed the head', async () => {
+        const reviews = [
+            review('windows-two', 'APPROVED', 'old-sha'),
+            review('windows-two', 'COMMENTED'),
+        ];
+        expect(await simulate({ reviews })).to.deep.equal([]);
+    });
+
+    it('re-requests someone who approved an earlier commit', async () => {
+        expect(
+            await simulate({
+                reviews: [
+                    review('windows-two', 'APPROVED', 'old-sha'),
+                ],
+            }),
+        ).to.deep.equal([
+            [
+                'request',
+                [
+                    'windows-two',
+                ],
+            ],
+        ]);
+    });
+
+    it('still asks a person when only dax is requested', async () => {
+        expect(
+            await simulate({
+                requested: [
+                    'daxtheduck',
+                ],
+            }),
+        ).to.deep.equal([
+            [
+                'request',
+                [
+                    'windows-one',
+                ],
+            ],
+        ]);
+    });
+
+    it('never approves a PR dax opened', async () => {
+        const actions = await simulate({
+            author: 'daxtheduck',
+            reviews: [
+                review('windows-two', 'APPROVED'),
+            ],
+        });
+        expect(actions).to.have.lengthOf(1);
+        expect(actions[0][0]).to.equal('warning');
+    });
+
+    it('picks up PRs in the hourly run', async () => {
+        expect(await simulate({ hourly: true })).to.deep.equal([
+            [
+                'request',
+                [
+                    'windows-one',
+                ],
+            ],
+        ]);
+    });
+
+    it('reports a failing PR without throwing', async () => {
+        expect(await simulate({ failFiles: true })).to.deep.equal([
+            [
+                'error',
+                '#7: API unavailable',
+            ],
+            [
+                'failed',
+                'Could not process #7',
+            ],
+        ]);
+    });
+});
