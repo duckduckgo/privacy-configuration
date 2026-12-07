@@ -130,7 +130,8 @@ jobs:
               run: |
                   cd pr
                   # Get list of changed files
-                  changed_files=$(git diff --name-only origin/${{ github.event.pull_request.base.ref }}...HEAD)
+                  # --no-renames lists both paths of a rename, so a file moved into features/ cannot hide where it came from.
+                  changed_files=$(git diff --name-only --no-renames origin/${{ github.event.pull_request.base.ref }}...HEAD)
                   echo "Changed files:"
                   echo "$changed_files"
 
@@ -284,10 +285,11 @@ jobs:
               with:
                   github-token: ${{ secrets.GITHUB_TOKEN }}
                   script: |
-                      const { data: reviews } = await github.rest.pulls.listReviews({
+                      const reviews = await github.paginate(github.rest.pulls.listReviews, {
                           owner: context.repo.owner,
                           repo: context.repo.repo,
-                          pull_number: context.payload.pull_request.number
+                          pull_number: context.payload.pull_request.number,
+                          per_page: 100
                       });
 
                       // Only an approval of the head counts: approvers.yml dismisses dax approvals of older commits.

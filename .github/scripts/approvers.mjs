@@ -1,5 +1,8 @@
 export const DAX = 'daxtheduck';
 
+// Marks dax approvals given on behalf of an owner, so they can be told apart from auto-approvals.
+export const ON_BEHALF_MARKER = '<!-- approvers:on-behalf -->';
+
 // Accounts that are never requested, on top of the REVIEWER_DENY_LIST Actions variable.
 export const BOT_ACCOUNTS = [
     DAX,
@@ -125,16 +128,26 @@ export function latestReviewStates(reviews) {
     return latest;
 }
 
-export function approversOfCommit(reviews, headSha, author) {
+// Approvals of the head commit, leaving out the author and whoever wrote or pushed that commit, as GitHub does for code owners.
+export function approversOfCommit(reviews, headSha, excluded) {
+    const skip = new Set([
+        ...excluded.map(normalise),
+        DAX,
+    ]);
     const approvers = [];
     for (const [
         login,
         review,
     ] of latestReviewStates(reviews)) {
-        if (login === normalise(author) || login === DAX) continue;
+        if (skip.has(login)) continue;
         if (review.state === 'APPROVED' && review.commit_id === headSha) approvers.push(login);
     }
     return approvers;
+}
+
+// Files on a line with @daxtheduck, which the auto-approval in auto-respond-pr.yml may approve with no human.
+export function isAutoApprovable(approverRules, file) {
+    return (ownersFor(approverRules, file) || []).includes(`@${DAX}`);
 }
 
 // Picks the fewest people to cover every file. Owners of a file other than the fallback teams come first,

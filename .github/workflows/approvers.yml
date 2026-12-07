@@ -1,7 +1,8 @@
 # Approve as dax on behalf of the owners in .github/APPROVERS, or request one of them.
 #
 # Runs after "Auto Respond to PR", which runs on pushes and on reviews, so a PR that auto-approval passes is never sent to a person.
-# workflow_run always runs this file from the default branch and this job never checks out PR code,
+# The hourly run catches PRs that never trigger it, such as those opened with GITHUB_TOKEN by msp-filter-stale.yml.
+# workflow_run and schedule always run this file from the default branch and this job never checks out PR code,
 # so a PR cannot change what holds PRIVACY_CONFIG_PAT here.
 
 name: Approvers
@@ -12,6 +13,9 @@ on:
             - Auto Respond to PR
         types:
             - completed
+    schedule:
+        - cron: '17 * * * *'
+    workflow_dispatch:
 
 permissions:
     contents: read
@@ -19,7 +23,7 @@ permissions:
 jobs:
     approvers:
         runs-on: ubuntu-latest
-        concurrency: approvers-${{ github.event.workflow_run.head_sha }}
+        concurrency: approvers-${{ github.event.workflow_run.head_sha || 'all' }}
 
         steps:
             - name: Checkout rules and scripts
@@ -44,10 +48,12 @@ jobs:
                       const {
                           DAX,
                           BOT_ACCOUNTS,
+                          ON_BEHALF_MARKER,
                           parseOwnersFile,
                           filesNeedingApprovers,
                           ownersToResolve,
                           approversOfCommit,
+                          isAutoApprovable,
                           latestReviewStates,
                           uncoveredFiles,
                           pickReviewers,
@@ -57,14 +63,85 @@ jobs:
                       const { owner, repo } = context.repo;
                       const run = context.payload.workflow_run;
 
-                      let numbers = run.pull_requests.map((pr) => pr.number);
-                      if (!numbers.length) {
-                          const { data } = await github.rest.repos.listPullRequestsAssociatedWithCommit({ owner, repo, commit_sha: run.head_sha });
-                          numbers = data.filter((pr) => pr.state === 'open').map((pr) => pr.number);
+                      let numbers;
+                      if (run) {
+                          numbers = run.pull_requests.map((pr) => pr.number);
+                          if (!numbers.length) {
+                              const { data } = await github.rest.repos.listPullRequestsAssociatedWithCommit({ owner, repo, commit_sha: run.head_sha });
+                              numbers = data.filter((pr) => pr.state === 'open').map((pr) => pr.number);
+                          }
+                      } else {
+                          // Leave PRs updated in the last half hour to the run after Auto Respond to PR, which may still auto-approve them.
+                          const settled = Date.now() - 30 * 60 * 1000;
+                          const open = await github.paginate(github.rest.pulls.list, { owner, repo, state: 'open', per_page: 100 });
+                          numbers = open.filter((pr) => !pr.draft && Date.parse(pr.updated_at) < settled).map((pr) => pr.number);
                       }
 
                       const codeownersRules = parseOwnersFile(fs.readFileSync('CODEOWNERS', 'utf8'));
                       const approverRules = parseOwnersFile(fs.readFileSync('.github/APPROVERS', 'utf8'));
+                      const denyList = parseDenyList(process.env.REVIEWER_DENY_LIST);
+
+                      const teamMembers = new Map();
+                      async function membersOfOwners(owners) {
+                          const membersOf = new Map();
+                          for (const entry of owners) {
+                              const [org, team_slug] = entry.slice(1).split('/');
+                              if (!team_slug) {
+                                  membersOf.set(entry, [org]);
+                                  continue;
+                              }
+                              if (!teamMembers.has(entry)) {
+                                  try {
+                                      const members = await github.paginate(github.rest.teams.listMembersInOrg, { org, team_slug, per_page: 100 });
+                                      teamMembers.set(entry, members.map((m) => m.login.toLowerCase()));
+                                  } catch (error) {
+                                      if (error.status !== 404) throw error;
+                                      // A misspelt or deleted team in APPROVERS should not block the other owners.
+                                      core.warning(`${entry} in .github/APPROVERS was not found, fix or remove it`);
+                                      teamMembers.set(entry, []);
+                                  }
+                              }
+                              membersOf.set(entry, teamMembers.get(entry));
+                          }
+                          return membersOf;
+                      }
+
+                      // GitHub only counts code owner approvals from people with write access, so dax does the same.
+                      const writeAccess = new Map();
+                      async function canWrite(login) {
+                          if (!writeAccess.has(login)) {
+                              try {
+                                  const { data } = await github.rest.repos.getCollaboratorPermissionLevel({ owner, repo, username: login });
+                                  writeAccess.set(login, ['admin', 'write'].includes(data.permission));
+                              } catch (error) {
+                                  if (error.status !== 404) throw error;
+                                  writeAccess.set(login, false);
+                              }
+                          }
+                          return writeAccess.get(login);
+                      }
+                      async function withWriteAccess(logins) {
+                          const allowed = [];
+                          for (const login of logins) {
+                              if (await canWrite(login)) allowed.push(login);
+                          }
+                          return allowed;
+                      }
+
+                      let openRequests;
+                      async function openRequestCounts() {
+                          if (!openRequests) {
+                              openRequests = new Map();
+                              const openPulls = await github.paginate(github.rest.pulls.list, { owner, repo, state: 'open', per_page: 100 });
+                              for (const open of openPulls) {
+                                  for (const user of open.requested_reviewers || []) {
+                                      const login = user.login.toLowerCase();
+                                      openRequests.set(login, (openRequests.get(login) || 0) + 1);
+                                  }
+                              }
+                          }
+                          return openRequests;
+                      }
 
                       for (const pull_number of numbers) {
                           const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number });
@@ -73,7 +150,7 @@ jobs:
                               continue;
                           }
                           // A newer push has its own run, which decides for the new head.
-                          if (pr.head.sha !== run.head_sha) {
+                          if (run && pr.head.sha !== run.head_sha) {
                               console.log(`#${pull_number} head moved to ${pr.head.sha}, skipping`);
                               continue;
                           }
@@ -86,30 +163,24 @@ jobs:
                               continue;
                           }
 
-                          const membersOf = new Map();
-                          for (const entry of ownersToResolve(approverRules, files)) {
-                              const [org, team_slug] = entry.slice(1).split('/');
-                              if (!team_slug) {
-                                  membersOf.set(entry, [org]);
-                                  continue;
-                              }
-                              try {
-                                  const members = await github.paginate(github.rest.teams.listMembersInOrg, { org, team_slug, per_page: 100 });
-                                  membersOf.set(entry, members.map((m) => m.login.toLowerCase()));
-                              } catch (error) {
-                                  if (error.status !== 404) throw error;
-                                  // A misspelt or deleted team in APPROVERS should not block the other owners.
-                                  core.warning(`${entry} in .github/APPROVERS was not found, fix or remove it`);
-                                  membersOf.set(entry, []);
-                              }
-                          }
+                          const membersOf = await membersOfOwners(ownersToResolve(approverRules, files));
+
+                          // Whoever wrote or committed the head commit cannot approve it, like GitHub's rule for the most recent push.
+                          const { data: head } = await github.rest.repos.getCommit({ owner, repo, ref: pr.head.sha });
+                          const headPushers = [
+                              pr.user.login,
+                              head.author?.login,
+                              head.committer?.login,
+                          ].filter((login) => login && login !== 'web-flow');
 
                           const reviews = await github.paginate(github.rest.pulls.listReviews, { owner, repo, pull_number, per_page: 100 });
                           const daxReview = latestReviewStates(reviews).get(DAX);
                           const daxApprovedHead = daxReview?.state === 'APPROVED' && daxReview.commit_id === pr.head.sha;
-                          const approvers = approversOfCommit(reviews, pr.head.sha, pr.user.login);
+                          const onBehalf = daxReview?.body?.includes(ON_BEHALF_MARKER);
+                          const approvers = await withWriteAccess(approversOfCommit(reviews, pr.head.sha, headPushers));
+                          const covered = !uncoveredFiles(approverRules, membersOf, files, approvers).length;
 
-                          if (!uncoveredFiles(approverRules, membersOf, files, approvers).length) {
+                          if (covered) {
                               if (daxApprovedHead) {
                                   console.log(`#${pull_number} already approved by dax`);
                                   continue;
@@ -120,14 +191,14 @@ jobs:
                                   pull_number,
                                   commit_id: pr.head.sha,
                                   event: 'APPROVE',
-                                  body: `Approved on behalf of ${approvers.map((login) => `@${login}`).join(', ')}, owners in [APPROVERS](https://github.com/${owner}/${repo}/blob/main/.github/APPROVERS).`,
+                                  body: `Approved on behalf of ${approvers.map((login) => `@${login}`).join(', ')}, owners in [APPROVERS](https://github.com/${owner}/${repo}/blob/main/.github/APPROVERS).\n\n${ON_BEHALF_MARKER}`,
                               });
                               console.log(`#${pull_number} approved on behalf of ${approvers.join(', ')}`);
                               continue;
                           }
 
-                          // The auto-approval in auto-respond-pr.yml covers this commit.
-                          if (daxApprovedHead) {
+                          // An auto-approval of the head stands only for files APPROVERS lets dax approve alone.
+                          if (daxApprovedHead && !onBehalf && files.every((file) => isAutoApprovable(approverRules, file))) {
                               console.log(`#${pull_number} auto-approved by dax`);
                               continue;
                           }
@@ -137,54 +208,65 @@ jobs:
                                   repo,
                                   pull_number,
                                   review_id: daxReview.id,
-                                  message: 'New commits since this approval, and no owner in APPROVERS has approved them yet.',
+                                  message: 'No owner in APPROVERS has approved the current commit.',
                               });
                               console.log(`#${pull_number} dismissed dax approval of ${daxReview.commit_id}`);
                           }
 
-                          // Anyone already asked, or already engaged by requesting changes, counts before asking someone new.
-                          const engaged = [
-                              ...approvers,
-                              ...pr.requested_reviewers.map((u) => u.login.toLowerCase()),
-                              ...[...latestReviewStates(reviews)].filter(([, r]) => r.state === 'CHANGES_REQUESTED').map(([login]) => login),
-                          ];
-                          const remaining = uncoveredFiles(approverRules, membersOf, files, engaged);
+                          // Anyone already asked, or who has reviewed the head in any way, counts before asking someone new.
+                          const pushers = headPushers.map((login) => login.toLowerCase());
+                          const engaged = await withWriteAccess(
+                              [
+                                  ...pr.requested_reviewers.map((u) => u.login.toLowerCase()),
+                                  ...reviews.filter((r) => r.user && r.commit_id === pr.head.sha).map((r) => r.user.login.toLowerCase()),
+                              ].filter((login) => !pushers.includes(login)),
+                          );
+                          const remaining = uncoveredFiles(approverRules, membersOf, files, [...approvers, ...engaged]);
                           if (!remaining.length) {
                               console.log(`#${pull_number} already has a suitable reviewer requested`);
                               continue;
                           }
 
-                          const openPulls = await github.paginate(github.rest.pulls.list, { owner, repo, state: 'open', per_page: 100 });
-                          const openRequests = new Map();
-                          for (const open of openPulls) {
-                              for (const user of open.requested_reviewers || []) {
-                                  const login = user.login.toLowerCase();
-                                  openRequests.set(login, (openRequests.get(login) || 0) + 1);
+                          const excluded = [
+                              ...headPushers,
+                              ...BOT_ACCOUNTS,
+                              ...denyList,
+                          ].map((login) => login.toLowerCase());
+                          // Whoever reviewed an earlier commit already knows the PR, so ask them again first.
+                          const previous = await withWriteAccess(
+                              [...latestReviewStates(reviews)]
+                                  .filter(([login, r]) => r.commit_id !== pr.head.sha && !excluded.includes(login))
+                                  .map(([login]) => login)
+                                  .filter((login) => uncoveredFiles(approverRules, membersOf, remaining, [login]).length < remaining.length),
+                          );
+
+                          // Team membership does not prove write access here, so drop anyone without it and pick again.
+                          let picked;
+                          while (true) {
+                              picked = pickReviewers({
+                                  approverRules,
+                                  membersOf,
+                                  files: uncoveredFiles(approverRules, membersOf, remaining, previous),
+                                  excluded,
+                                  openRequests: await openRequestCounts(),
+                              });
+                              const withoutAccess = [];
+                              for (const login of picked.reviewers) {
+                                  if (!(await canWrite(login))) withoutAccess.push(login);
                               }
+                              if (!withoutAccess.length) break;
+                              excluded.push(...withoutAccess);
                           }
 
-                          const excluded = [
-                              pr.user.login,
-                              ...BOT_ACCOUNTS,
-                              ...parseDenyList(process.env.REVIEWER_DENY_LIST),
-                          ].map((login) => login.toLowerCase());
-                          // Whoever approved an earlier commit already knows the PR, so ask them again first.
-                          const previous = [...latestReviewStates(reviews).keys()].filter(
-                              (login) => !excluded.includes(login) && uncoveredFiles(approverRules, membersOf, remaining, [login]).length < remaining.length,
-                          );
-                          const { reviewers, unassignable } = pickReviewers({
-                              approverRules,
-                              membersOf,
-                              files: uncoveredFiles(approverRules, membersOf, remaining, previous),
-                              excluded,
-                              openRequests,
-                          });
-                          const requested = [...previous, ...reviewers];
+                          const requested = [...previous, ...picked.reviewers];
                           if (requested.length) {
                               await github.rest.pulls.requestReviewers({ owner, repo, pull_number, reviewers: requested });
                               console.log(`#${pull_number} requested ${requested.join(', ')}`);
                           }
-                          if (unassignable.length) {
-                              core.setFailed(`#${pull_number}: nobody outside the deny list can approve ${unassignable.join(', ')}, request a reviewer manually`);
+                          if (picked.unassignable.length) {
+                              // The hourly run only warns, so the same PR does not fail every run.
+                              (run ? core.setFailed : core.warning)(
+                                  `#${pull_number}: nobody outside the deny list with write access can approve ${picked.unassignable.join(', ')}, request a reviewer manually`,
+                              );
                           }
                       }

@@ -12,6 +12,7 @@ import {
     pickReviewers,
     parseDenyList,
     validateOwnersFile,
+    isAutoApprovable,
 } from '../.github/scripts/approvers.mjs';
 
 const codeownersRules = parseOwnersFile(fs.readFileSync('./CODEOWNERS', 'utf8'));
@@ -111,8 +112,9 @@ describe('approvers', () => {
         it('matches unanchored names at any depth', () => {
             expect(matches('index.js', 'index.js')).to.equal(true);
             expect(matches('index.js', 'tests/index.js')).to.equal(true);
-            // As on GitHub, so features/ in APPROVERS also covers schema/features/.
+            // As on GitHub, which is why APPROVERS writes /features/.
             expect(matches('features/', 'schema/features/autofill.ts')).to.equal(true);
+            expect(matches('/features/', 'schema/features/autofill.ts')).to.equal(false);
         });
 
         it('keeps * within one path segment', () => {
@@ -207,7 +209,9 @@ describe('approvers', () => {
                         review('win1', 'APPROVED', 'old'),
                     ],
                     'head',
-                    'author',
+                    [
+                        'author',
+                    ],
                 ),
             ).to.deep.equal([]);
             expect(
@@ -216,11 +220,28 @@ describe('approvers', () => {
                         review('win1', 'APPROVED'),
                     ],
                     'head',
-                    'author',
+                    [
+                        'author',
+                    ],
                 ),
             ).to.deep.equal([
                 'win1',
             ]);
+        });
+
+        it('ignores whoever wrote or committed the head commit', () => {
+            expect(
+                approversOfCommit(
+                    [
+                        review('pusher', 'APPROVED'),
+                    ],
+                    'head',
+                    [
+                        'author',
+                        'Pusher',
+                    ],
+                ),
+            ).to.deep.equal([]);
         });
 
         it('ignores the author and dax', () => {
@@ -228,7 +249,11 @@ describe('approvers', () => {
                 review('Author', 'APPROVED'),
                 review('daxtheduck', 'APPROVED'),
             ];
-            expect(approversOfCommit(reviews, 'head', 'author')).to.deep.equal([]);
+            expect(
+                approversOfCommit(reviews, 'head', [
+                    'author',
+                ]),
+            ).to.deep.equal([]);
         });
 
         it('uses the latest verdict, not later comments', () => {
@@ -239,7 +264,9 @@ describe('approvers', () => {
                         review('win1', 'COMMENTED'),
                     ],
                     'head',
-                    'author',
+                    [
+                        'author',
+                    ],
                 ),
             ).to.deep.equal([
                 'win1',
@@ -251,9 +278,20 @@ describe('approvers', () => {
                         review('win1', 'CHANGES_REQUESTED'),
                     ],
                     'head',
-                    'author',
+                    [
+                        'author',
+                    ],
                 ),
             ).to.deep.equal([]);
+        });
+    });
+
+    describe('isAutoApprovable', () => {
+        it('allows features and overrides but not schema', () => {
+            expect(isAutoApprovable(approverRules, 'features/autofill.json')).to.equal(true);
+            expect(isAutoApprovable(approverRules, 'overrides/windows-override.json')).to.equal(true);
+            expect(isAutoApprovable(approverRules, 'schema/features/autofill.ts')).to.equal(false);
+            expect(isAutoApprovable(approverRules, 'docs/readme.md')).to.equal(false);
         });
     });
 

@@ -5,6 +5,7 @@
 # dax approves on their behalf, and when nobody has, dax requests one reviewer.
 #
 # Same syntax as CODEOWNERS: the last matching line wins, and any one owner on that line can approve.
+# Start top-level directories with / so that features/ does not also match schema/features/.
 # @daxtheduck on a line means the auto-approval in auto-respond-pr.yml may approve those files with no human.
 # Never requested: anyone in the REVIEWER_DENY_LIST Actions variable. They can still approve through their teams.
 
@@ -13,8 +14,8 @@
 
 # Breakage triage and Content Scope Scripts AoR owners
 schema/features/ @duckduckgo/config-aor @duckduckgo/breakage-aor @duckduckgo/breakage @duckduckgo/content-scope-scripts-owners
-features/ @daxtheduck @duckduckgo/config-aor @duckduckgo/breakage-aor @duckduckgo/breakage @duckduckgo/content-scope-scripts-owners
-overrides/ @daxtheduck @duckduckgo/config-aor @duckduckgo/breakage-aor @duckduckgo/breakage @duckduckgo/content-scope-scripts-owners
+/features/ @daxtheduck @duckduckgo/config-aor @duckduckgo/breakage-aor @duckduckgo/breakage @duckduckgo/content-scope-scripts-owners
+/overrides/ @daxtheduck @duckduckgo/config-aor @duckduckgo/breakage-aor @duckduckgo/breakage @duckduckgo/content-scope-scripts-owners
 
 # Feature owners
 features/ad-click-attribution.json @daxtheduck @duckduckgo/config-aor @englehardt @duckduckgo/breakage-aor @duckduckgo/breakage @duckduckgo/content-scope-scripts-owners
