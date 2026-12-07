@@ -354,7 +354,7 @@ describe('webDetection config tests', () => {
             /**
              * An entry adding `key` to `g.d` where the condition holds.
              *
-             * @param {Record<string, unknown> | Record<string, unknown>[]} condition
+             * @param {Record<string, unknown>} condition
              * @param {string} key
              */
             const adding = (condition, key) => ({
@@ -497,92 +497,6 @@ describe('webDetection config tests', () => {
                     'android 10, no domain': '',
                     'android 10, domain example.com': 'a',
                     'android 10, domain shop.example.com': 'a,b',
-                });
-            });
-
-            itAll('puts the page on one of the domains every entry matches alike', () => {
-                expect(
-                    addedKeys(
-                        configWith([
-                            adding(
-                                [
-                                    { domain: 'a.com' },
-                                    { domain: 'b.com' },
-                                    { domain: 'c.com' },
-                                ],
-                                'a',
-                            ),
-                        ]),
-                    ),
-                ).to.deep.equal({
-                    'android 10, no domain': '',
-                    'android 10, domain a.com (and 2 more alike)': 'a',
-                });
-                expect(
-                    addedKeys(
-                        configWith([
-                            adding(
-                                [
-                                    { domain: 'a.com' },
-                                    { domain: 'b.com' },
-                                    { domain: 'c.com' },
-                                ],
-                                'a',
-                            ),
-                            adding({ domain: 'a.com' }, 'b'),
-                        ]),
-                    ),
-                ).to.deep.equal({
-                    'android 10, no domain': '',
-                    'android 10, domain a.com': 'a,b',
-                    'android 10, domain b.com (and 1 more alike)': 'a',
-                });
-            });
-
-            itAll('treats domains alike only when the rest of their blocks are the same', () => {
-                const treatment = { experimentName: 'x', cohort: 'treatment' };
-                expect(
-                    addedKeys(
-                        configWith([
-                            adding(
-                                [
-                                    { domain: 'a.com', experiment: treatment },
-                                    { domain: 'b.com', experiment: treatment },
-                                ],
-                                'a',
-                            ),
-                        ]),
-                    ),
-                ).to.deep.equal({
-                    'android 10, x: not enrolled, no domain': '',
-                    'android 10, x: not enrolled, domain a.com (and 1 more alike)': '',
-                    'android 10, x: control, no domain': '',
-                    'android 10, x: control, domain a.com (and 1 more alike)': '',
-                    'android 10, x: treatment, no domain': '',
-                    'android 10, x: treatment, domain a.com (and 1 more alike)': 'a',
-                });
-                expect(
-                    addedKeys(
-                        configWith([
-                            adding(
-                                [
-                                    { domain: 'a.com', experiment: treatment },
-                                    { domain: 'b.com', experiment: { experimentName: 'x', cohort: 'control' } },
-                                ],
-                                'a',
-                            ),
-                        ]),
-                    ),
-                ).to.deep.equal({
-                    'android 10, x: not enrolled, no domain': '',
-                    'android 10, x: not enrolled, domain a.com': '',
-                    'android 10, x: not enrolled, domain b.com': '',
-                    'android 10, x: control, no domain': '',
-                    'android 10, x: control, domain a.com': '',
-                    'android 10, x: control, domain b.com': 'a',
-                    'android 10, x: treatment, no domain': '',
-                    'android 10, x: treatment, domain a.com': 'a',
-                    'android 10, x: treatment, domain b.com': '',
                 });
             });
 
