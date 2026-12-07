@@ -45,6 +45,7 @@ import { DownloadManager } from './features/downloadManager';
 import { WebExtensionsConfig } from './features/web-extensions';
 import { AdBlockingExtensionConfig } from './features/ad-blocking-extension';
 import { TabSuspension } from './features/tab-suspension';
+import { SegmentSkipFeature } from './features/segment-skip';
 import { ExtensionManagementFeature } from './features/extension-management';
 import { ExtensionsCatalogFeature } from './features/extensions-catalog';
 import { ChromeWebstorePatchingFeature } from './features/chrome-webstore-patching';
@@ -124,6 +125,7 @@ export type ConfigV6<VersionType> = {
         macOSBrowserConfig?: MacOSBrowserConfig<VersionType>;
         iOSBrowserConfig?: IOSBrowserConfig<VersionType>;
         tabSuspension?: TabSuspension<VersionType>;
+        segmentSkip?: SegmentSkipFeature<VersionType>;
         webExtensions?: WebExtensionsConfig<VersionType>;
         extensionManagement?: ExtensionManagementFeature<VersionType>;
         extensionsCatalog?: ExtensionsCatalogFeature<VersionType>;

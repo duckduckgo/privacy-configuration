@@ -29,6 +29,10 @@
                 }
             }
         },
+        "ageSignal": {
+            "state": "internal",
+            "exceptions": []
+        },
         "apiManipulation": {
             "state": "enabled",
             "exceptions": [
@@ -1331,7 +1335,7 @@
                     "state": "enabled"
                 },
                 "askAboutLinkedPage": {
-                    "state": "disabled"
+                    "state": "internal"
                 },
                 "askAboutSerpPage": {
                     "state": "disabled"
@@ -1573,6 +1577,11 @@
                 },
                 "translatePageOffer": {
                     "state": "disabled"
+                },
+                "duckAiScreenshot": {
+                    "state": "enabled",
+                    "description": "Add Screenshot in the Duck.ai web app, captured natively through the captureScreenshot message",
+                    "minSupportedVersion": "0.184.0"
                 }
             },
             "minSupportedVersion": "0.100.0",
@@ -4369,6 +4378,10 @@
                 },
                 "loginNotification": {
                     "state": "internal"
+                },
+                "syncPairingUrl": {
+                    "state": "enabled",
+                    "minSupportedVersion": "0.184.0"
                 }
             }
         },
@@ -5309,7 +5322,7 @@
             "minSupportedVersion": "0.148.0",
             "exceptions": [],
             "settings": {
-                "extensionUrl": "https://staticcdn.duckduckgo.com/extensions/content-blocker/content-blocker-extension-2026.11.25.crx"
+                "extensionUrl": "https://staticcdn.duckduckgo.com/extensions/content-blocker/content-blocker-extension-2026.11.30.crx"
             },
             "features": {
                 "onboardingEnabled": {
@@ -5422,6 +5435,9 @@
                     "cohorts": [
                         { "name": "instructions", "weight": 1 }
                     ]
+                },
+                "oneClickDefaultBrowser": {
+                    "state": "enabled"
                 }
             }
         },
@@ -6052,7 +6068,8 @@
                     }
                 },
                 "onePassword": {
-                    "state": "preview",
+                    "state": "enabled",
+                    "minSupportedVersion": "0.176.0",
                     "settings": {
                         "id": "aeblfdkhhhdcdjpifhhbdiojplfjncoa",
                         "name": "1Password – Password Manager",
@@ -6594,12 +6611,123 @@
                                 "dataKey": "thresholdMs"
                             }
                         }
+                    },
+                    "webTelemetry_segmentSkip_errors_hour": {
+                        "state": "enabled",
+                        "trigger": {
+                            "period": {
+                                "hours": 1
+                            }
+                        },
+                        "parameters": {
+                            "buttonPlacementError": {
+                                "template": "counter",
+                                "source": "segmentSkip_buttonPlacementError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentHighlightError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentHighlightError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentSkipError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentSkipError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            }
+                        }
+                    },
+                    "webTelemetry_segmentSkip_errors_day": {
+                        "state": "enabled",
+                        "trigger": {
+                            "period": {
+                                "days": 1
+                            }
+                        },
+                        "parameters": {
+                            "buttonPlacementError": {
+                                "template": "counter",
+                                "source": "segmentSkip_buttonPlacementError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentHighlightError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentHighlightError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentSkipError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentSkipError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            }
+                        }
                     }
                 }
             }
         },
         "detectorPerf": {
-            "state": "disabled"
+            "state": "enabled",
+            "minSupportedVersion": "0.178.0",
+            // Settings replace the base wholesale: keep in sync with features/detector-perf.json.
+            // Measurement runs only for the contentScopeExperiment12 treatment cohort until Windows ships.
+            "settings": {
+                "defaults": {
+                    "singleRunThresholdsMs": [
+                        8,
+                        16,
+                        50,
+                        150
+                    ],
+                    "totalPerPageThresholdsMs": [
+                        50,
+                        100,
+                        250,
+                        500
+                    ]
+                },
+                "combinedThresholdsMs": [
+                    100,
+                    250,
+                    500
+                ],
+                "singleRunSevereThresholdMs": 150,
+                "totalPerPageSevereThresholdMs": 500,
+                "combinedSevereThresholdMs": 500,
+                "detectorOverrides": {},
+                "maxSeverePerPage": 100,
+                "additionalCheck": "disabled",
+                "conditionalChanges": [
+                    {
+                        "condition": [
+                            {
+                                "experiment": {
+                                    "experimentName": "contentScopeExperiment12",
+                                    "cohort": "treatment"
+                                }
+                            }
+                        ],
+                        "patchSettings": [
+                            {
+                                "op": "replace",
+                                "path": "/additionalCheck",
+                                "value": "enabled"
+                            }
+                        ]
+                    }
+                ]
+            }
         },
         "webDetection": {
             "state": "enabled",
@@ -6787,6 +6915,14 @@
                             "staticAd": true,
                             "buffering": true
                         }
+                    },
+                    "segmentSkip": {
+                        "state": "enabled",
+                        "fireDetectionEvents": {
+                            "buttonPlacementError": true,
+                            "segmentHighlightError": true,
+                            "segmentSkipError": true
+                        }
                     }
                 }
             }
@@ -6924,7 +7060,7 @@
             }
         },
         "reinstallDetection": {
-            "state": "internal",
+            "state": "enabled",
             "exceptions": []
         },
         "architectureX86Deprecation": {
@@ -7035,6 +7171,50 @@
                 }
             }
         },
+        "onboardingFavoritesStep": {
+            "state": "enabled",
+            "minSupportedVersion": "0.185.0",
+            "exceptions": [],
+            "features": {
+                "onboardingFavoritesStepExperiment": {
+                    "state": "enabled",
+                    "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 1
+                        },
+                        {
+                            "name": "treatment",
+                            "weight": 1
+                        }
+                    ]
+                },
+                "onboardingFavoritesStepSitePixels": {
+                    "state": "internal"
+                }
+            }
+        },
+        "onboardingInstallOptions": {
+            "state": "enabled",
+            "exceptions": [],
+            "features": {
+                "onboardingChromeExtension": {
+                    "state": "enabled"
+                },
+                "onboardingEdgeExtension": {
+                    "state": "enabled"
+                },
+                "onboardingFirefoxExtension": {
+                    "state": "enabled"
+                },
+                "onboardingFirefoxExtensionStore": {
+                    "state": "enabled"
+                },
+                "onboardingLaunchOnStartup": {
+                    "state": "enabled"
+                }
+            }
+        },
         "onboardingSubscriptionUpsell": {
             "state": "enabled",
             "minSupportedVersion": "0.171.2",
@@ -7052,12 +7232,20 @@
                 }
             }
         },
+        "segmentSkip": {
+            "state": "disabled",
+            "features": {
+                "softLaunchEnabled": {
+                    "state": "disabled"
+                }
+            }
+        },
         "contentScopeExperiments": {
             "state": "enabled",
             "exceptions": [],
             "features": {
                 "contentScopeExperiment11": {
-                    "state": "enabled",
+                    "state": "disabled",
                     "description": "Page load detectors: treatment also runs the first batch of slow, broken and empty page detectors (webDetection); control runs the live detectors",
                     "minSupportedVersion": "0.180.0",
                     "rollout": {
@@ -7070,6 +7258,28 @@
                             },
                             {
                                 "percent": 100
+                            }
+                        ]
+                    },
+                    "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 1
+                        },
+                        {
+                            "name": "treatment",
+                            "weight": 1
+                        }
+                    ]
+                },
+                "contentScopeExperiment12": {
+                    "state": "enabled",
+                    "description": "Detector performance monitoring on Windows: treatment measures Web Detection detector execution time (detectorPerf); control does not",
+                    "minSupportedVersion": "0.178.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 10
                             }
                         ]
                     },
