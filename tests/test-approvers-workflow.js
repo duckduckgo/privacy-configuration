@@ -28,6 +28,8 @@ async function simulate({
     author = 'pr-author',
     headAuthor = 'pr-author',
     hourly = false,
+    events = [],
+    pullCount = 1,
     fork = false,
     failFiles = false,
     noWriteAccess = [
@@ -75,6 +77,7 @@ async function simulate({
                     ]),
             },
             teams: { listMembersInOrg: 'listMembersInOrg' },
+            issues: { listEvents: 'listEvents' },
             repos: {
                 getCommit: async () => ({ data: { author: { login: headAuthor }, committer: { login: 'web-flow' } } }),
                 getCollaboratorPermissionLevel: async ({ username }) => ({
@@ -88,15 +91,15 @@ async function simulate({
                 return files.map((filename) => ({ filename }));
             }
             if (method === 'listReviews') return reviews;
+            if (method === 'listEvents') return events;
             if (method === 'list')
-                return [
-                    {
-                        ...pr,
-                        requested_reviewers: [
-                            { login: 'windows-lead' },
-                        ],
-                    },
-                ];
+                return Array.from({ length: pullCount }, (_, i) => ({
+                    ...pr,
+                    number: 7 + i,
+                    requested_reviewers: [
+                        { login: 'windows-lead' },
+                    ],
+                }));
             if (method === 'listMembersInOrg') {
                 const team = members.get(`@${args.org}/${args.team_slug}`);
                 if (!team) throw Object.assign(new Error('Not Found'), { status: 404 });
@@ -371,6 +374,44 @@ describe('approvers workflow', () => {
                 'request',
                 [
                     'windows-one',
+                ],
+            ],
+        ]);
+    });
+
+    it('does not re-request someone who removed their own request', async () => {
+        const events = [
+            { event: 'review_request_removed', actor: { login: 'windows-one' }, requested_reviewer: { login: 'windows-one' } },
+        ];
+        expect(await simulate({ events })).to.deep.equal([
+            [
+                'request',
+                [
+                    'windows-two',
+                ],
+            ],
+        ]);
+    });
+
+    it('leaves PRs dax already asked about to people in the hourly run', async () => {
+        const events = [
+            { event: 'review_requested', actor: { login: 'daxtheduck' }, requested_reviewer: { login: 'windows-one' } },
+        ];
+        expect(await simulate({ events, hourly: true })).to.deep.equal([]);
+    });
+
+    it('spreads one hourly sweep across reviewers', async () => {
+        expect(await simulate({ hourly: true, pullCount: 2 })).to.deep.equal([
+            [
+                'request',
+                [
+                    'windows-one',
+                ],
+            ],
+            [
+                'request',
+                [
+                    'windows-two',
                 ],
             ],
         ]);

@@ -236,10 +236,26 @@ export async function run({ github, context, core, workspace, denyList }) {
             return;
         }
 
+        const events = await github.paginate(github.rest.issues.listEvents, { owner, repo, issue_number: pullNumber, per_page: 100 });
+        // The hourly run only asks about PRs dax has not asked anyone about yet, so it never keeps asking new people.
+        if (!workflowRun && events.some((event) => event.event === 'review_requested' && event.actor?.login.toLowerCase() === DAX)) {
+            console.log(`#${pullNumber} already had a reviewer requested by dax`);
+            return;
+        }
+        // Someone who removed their own review request has declined it, so dax does not ask them again on this PR.
+        /** @type {string[]} */
+        const declined = [];
+        for (const event of events) {
+            if (event.event !== 'review_request_removed' || !('requested_reviewer' in event)) continue;
+            const actor = event.actor?.login.toLowerCase();
+            if (actor && event.requested_reviewer?.login.toLowerCase() === actor) declined.push(actor);
+        }
+
         const excluded = [
             ...headPushers,
             ...BOT_ACCOUNTS,
             ...denied,
+            ...declined,
         ];
         // Whoever reviewed an earlier commit already knows the PR, so ask them again first.
         const previous = await withWriteAccess(
@@ -290,6 +306,9 @@ export async function run({ github, context, core, workspace, denyList }) {
         if (requested.length) {
             await github.rest.pulls.requestReviewers({ owner, repo, pull_number: pullNumber, reviewers: requested });
             console.log(`#${pullNumber} requested ${requested.join(', ')}`);
+            // Count these straight away, so the rest of an hourly sweep spreads its requests.
+            const counts = await openRequestCounts();
+            for (const login of requested) counts.set(login, (counts.get(login) || 0) + 1);
         }
         if (picked.unassignable.length) {
             // The hourly run only warns, so the same PR does not fail every run.

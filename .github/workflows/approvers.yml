@@ -14,6 +14,8 @@ on:
             - Auto Respond to PR
         types:
             - completed
+    # Hourly, for PRs that never trigger Auto Respond to PR: events created with GITHUB_TOKEN do not start workflows,
+    # and msp-filter-stale.yml opens its daily PR with it. Such a PR gets a reviewer within about 75 minutes.
     schedule:
         - cron: '17 * * * *'
     workflow_dispatch:
