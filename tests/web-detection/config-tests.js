@@ -12,7 +12,7 @@ import {
 } from './clients.js';
 import { detectorNameErrors, detectorViews, forEachWebDetectionConfig, latestConfigs, viewErrors } from './configs.js';
 import { ACTION_KEYS, BRANCH_KEYS } from './validator/grammar.js';
-import { PAGE_WRITE_DETECTORS } from './validator/page-writes.js';
+import { RESTRICTED_API_DETECTORS } from './validator/restricted-apis.js';
 import { validateDetector } from './validator/validate.js';
 import { bucketWarnings, itemWalkWarnings, repeatedEventWarnings } from './validator/warnings.js';
 
@@ -106,7 +106,7 @@ describe('webDetection config tests', () => {
             ]);
         });
 
-        it('registers only detectors in config for page writes', () => {
+        it('registers only detectors in config for restricted APIs', () => {
             const detectors = new Set(
                 latestConfigs.flatMap((config) =>
                     detectorViews(config).flatMap(({ detectors: groups }) =>
@@ -119,7 +119,7 @@ describe('webDetection config tests', () => {
                     ),
                 ),
             );
-            expect(Object.keys(PAGE_WRITE_DETECTORS).filter((key) => !detectors.has(key))).to.deep.equal([]);
+            expect(Object.keys(RESTRICTED_API_DETECTORS).filter((key) => !detectors.has(key))).to.deep.equal([]);
         });
 
         it('exercises every generated config (sanity)', () => {

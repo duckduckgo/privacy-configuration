@@ -76,46 +76,41 @@ export const ACTION_KEYS = [
  * Every name an `api` may read: each prefix of the `path`, and the path joined by `.` to each
  * name a `field` path or a predicate reads from its items or values. A `method` is called
  * through `args`, as the last name of a path, or read as a function before `apply`, `call` or
- * `bind`, or as the last name of an `args` entry; a `property` is read.
+ * `bind`, or as the last name of an `args` entry; a `property` is read; a `namespace` is read only
+ * before another name, so a constructor such as `Function` is never a value config can pass on.
  *
  * C-S-S reads any name config gives, so this list is the review point. A detector reading a name
  * not listed adds it here in the same change. Names reading user data or URLs, such as
- * `document.cookie` and `.name` on `resource` entries, stay off the list, and names that change
- * the page go on PAGE_WRITE_APIS in page-writes.js.
+ * `document.cookie` and `.name` on `resource` entries, stay off the list, and names that let a
+ * detector do more than read the page go on RESTRICTED_APIS in restricted-apis.js.
  *
- * @type {Record<string, 'method' | 'property'>}
+ * @type {Record<string, 'method' | 'property' | 'namespace'>}
  */
 export const API_ALLOWLIST = {
-    Array: 'property',
-    'Array.prototype': 'property',
+    Array: 'namespace',
+    'Array.prototype': 'namespace',
     'Array.prototype.at': 'method',
-    'Array.prototype.at.bind': 'method',
     'Array.prototype.forEach': 'method',
-    'Array.prototype.forEach.bind': 'method',
-    Function: 'property',
+    Function: 'namespace',
     'Function.prototype': 'method',
     'Function.prototype.bind': 'method',
-    'Function.prototype.bind.call': 'method',
     'Function.prototype.call': 'method',
-    'Function.prototype.call.bind': 'method',
-    JSON: 'property',
+    JSON: 'namespace',
     'JSON.parse': 'method',
-    Math: 'property',
+    Math: 'namespace',
     'Math.max': 'method',
     'Math.max.apply': 'method',
-    Number: 'property',
+    Number: 'namespace',
     'Number.isFinite': 'method',
     'Number.isNaN': 'method',
-    Object: 'property',
+    Object: 'namespace',
     'Object.fromEntries': 'method',
     PerformanceObserver: 'property',
     'PerformanceObserver.supportedEntryTypes': 'property',
     'PerformanceObserver.supportedEntryTypes.includes': 'method',
     PerformanceResourceTiming: 'property',
     'PerformanceResourceTiming.prototype': 'property',
-    Proxy: 'method',
-    Reflect: 'property',
-    'Reflect.construct': 'method',
+    Reflect: 'namespace',
     'Reflect.has': 'method',
     document: 'property',
     'document.fonts': 'property',
@@ -142,7 +137,6 @@ export const API_ALLOWLIST = {
     'performance.getEntriesByType.startTime': 'property',
     'performance.getEntriesByType.type': 'property',
     'performance.now': 'method',
-    window: 'property',
 };
 
 /**
