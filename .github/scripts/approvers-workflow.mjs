@@ -137,6 +137,11 @@ export async function run({ github, context, core, workspace, denyList }) {
             console.log(`#${pullNumber} is closed or a draft, skipping`);
             return;
         }
+        // PRs from forks are not supported: dax never approves them or requests reviewers for them.
+        if (pr.head.repo?.full_name !== `${owner}/${repo}`) {
+            console.log(`#${pullNumber} comes from a fork, skipping`);
+            return;
+        }
         // A newer push has its own run, which decides for the new head.
         if (workflowRun && pr.head.sha !== workflowRun.head_sha) {
             console.log(`#${pullNumber} head moved to ${pr.head.sha}, skipping`);
@@ -312,15 +317,8 @@ export async function run({ github, context, core, workspace, denyList }) {
     /** @type {number[]} */
     let numbers;
     if (workflowRun) {
+        // Empty for PRs from forks, which are not supported.
         numbers = workflowRun.pull_requests.map((pr) => pr.number);
-        if (!numbers.length) {
-            const { data } = await github.rest.repos.listPullRequestsAssociatedWithCommit({
-                owner,
-                repo,
-                commit_sha: workflowRun.head_sha,
-            });
-            numbers = data.filter((pr) => pr.state === 'open').map((pr) => pr.number);
-        }
     } else {
         // Leave PRs updated in the last half hour to the run after Auto Respond to PR, which may still auto-approve them.
         const settled = Date.now() - 30 * 60 * 1000;

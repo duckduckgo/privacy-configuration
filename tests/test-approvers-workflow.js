@@ -28,6 +28,7 @@ async function simulate({
     author = 'pr-author',
     headAuthor = 'pr-author',
     hourly = false,
+    fork = false,
     failFiles = false,
     noWriteAccess = [
         'outside-reviewer',
@@ -44,7 +45,7 @@ async function simulate({
         number: 7,
         state: 'open',
         draft: false,
-        head: { sha: HEAD },
+        head: { sha: HEAD, repo: { full_name: fork ? 'someone/privacy-configuration' : 'duckduckgo/privacy-configuration' } },
         user: { login: author },
         requested_reviewers: requested.map((login) => ({ login })),
         updated_at: '2026-01-01T00:00:00Z',
@@ -75,7 +76,6 @@ async function simulate({
             },
             teams: { listMembersInOrg: 'listMembersInOrg' },
             repos: {
-                listPullRequestsAssociatedWithCommit: async () => ({ data: [] }),
                 getCommit: async () => ({ data: { author: { login: headAuthor }, committer: { login: 'web-flow' } } }),
                 getCollaboratorPermissionLevel: async ({ username }) => ({
                     data: { permission: noWriteAccess.includes(username) ? 'read' : 'write' },
@@ -351,6 +351,18 @@ describe('approvers workflow', () => {
                 ]) => action === 'approve',
             ),
         ).to.equal(false);
+    });
+
+    it('ignores PRs from forks', async () => {
+        expect(
+            await simulate({
+                fork: true,
+                reviews: [
+                    review('windows-two', 'APPROVED'),
+                ],
+            }),
+        ).to.deep.equal([]);
+        expect(await simulate({ fork: true, hourly: true })).to.deep.equal([]);
     });
 
     it('picks up PRs in the hourly run', async () => {
