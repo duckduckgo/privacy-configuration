@@ -208,19 +208,6 @@ jobs:
                   body: ${{ steps.create_diff_body.outputs.comment_body }}
                   edit-mode: replace
 
-            # Uses PAT (not GITHUB_TOKEN) so this comment triggers issue_comment
-            # events for downstream workflows (e.g., auto-notify-mattermost.yml).
-            # See: https://docs.github.com/en/actions/using-workflows/triggering-a-workflow#triggering-a-workflow-from-a-workflow
-            - name: Create, or Update the Approval Comment
-              uses: peter-evans/create-or-update-comment@v5
-              continue-on-error: true
-              with:
-                  token: ${{ secrets.PRIVACY_CONFIG_PAT }}
-                  issue-number: ${{ github.event.pull_request.number }}
-                  comment-id: ${{ steps.find_approval_comment.outputs.comment-id }}
-                  body: ${{ steps.create_approval_body.outputs.comment_body }}
-                  edit-mode: replace
-
             - name: Wait for Claude Code Review
               uses: fountainhead/action-wait-for-check@v1.2.0
               id: wait-for-review
@@ -261,6 +248,31 @@ jobs:
                       echo "No completed Claude Code Review (conclusion: ${CONCLUSION:-none})"
                   fi
                   echo "passed=$passed" >> $GITHUB_OUTPUT
+
+            # Uses PAT (not GITHUB_TOKEN) so this comment triggers issue_comment
+            # events for downstream workflows (e.g., auto-notify-mattermost.yml).
+            # See: https://docs.github.com/en/actions/using-workflows/triggering-a-workflow#triggering-a-workflow-from-a-workflow
+            # Only say AUTO-APPROVED when dax will really approve. A manual review analysis is always posted,
+            # because auto-notify-mattermost.yml notifies platform teams from its Manual Review Required section.
+            - name: Create, or Update the Approval Comment
+              if: steps.approval.outputs.approved != 'true' || (steps.claude_review.outputs.passed == 'true' && steps.check_files.outputs.files_valid == 'true')
+              uses: peter-evans/create-or-update-comment@v5
+              continue-on-error: true
+              with:
+                  token: ${{ secrets.PRIVACY_CONFIG_PAT }}
+                  issue-number: ${{ github.event.pull_request.number }}
+                  comment-id: ${{ steps.find_approval_comment.outputs.comment-id }}
+                  body: ${{ steps.create_approval_body.outputs.comment_body }}
+                  edit-mode: replace
+
+            - name: Remove an AUTO-APPROVED analysis dax will not act on
+              if: steps.approval.outputs.approved == 'true' && !(steps.claude_review.outputs.passed == 'true' && steps.check_files.outputs.files_valid == 'true') && steps.find_approval_comment.outputs.comment-id != ''
+              continue-on-error: true
+              run: gh api -X DELETE "repos/$REPO/issues/comments/$COMMENT_ID"
+              env:
+                  REPO: ${{ github.repository }}
+                  COMMENT_ID: ${{ steps.find_approval_comment.outputs.comment-id }}
+                  GH_TOKEN: ${{ secrets.PRIVACY_CONFIG_PAT }}
 
             - name: Check for existing approved reviews
               uses: actions/github-script@v9
