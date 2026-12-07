@@ -15,11 +15,10 @@
         "additionalCheck": "enabled",
         // Turns navigatorInterface off on sites whose Admiral ad-block wall detects navigator.duckduckgo. We use
         // patches here because exceptions can't change per cohort, and the contentScopeExperiment13 treatmentNavOn
-        // cohort turns it back on. C-S-S older than 15.14.0 ignores additionalCheck, so iOS, macOS, the extension and
-        // Windows list the same domains as exceptions in their overrides, and Android requires 5.289.0.
+        // cohort turns it back on. C-S-S reads additionalCheck from 11.7.0, so older releases still run
+        // navigatorInterface on these sites.
         //
-        // Ensure the domains here match the ad-block wall exceptions in those overrides, and the Admiral stub's
-        // runConditions in web-detection.json.
+        // Ensure the domains here match the Admiral stub's runConditions in web-detection.json.
         "conditionalChanges": [
             // Ad-block wall sites from https://github.com/duckduckgo/privacy-configuration/pull/6607
             // prettier-ignore
