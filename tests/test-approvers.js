@@ -223,6 +223,7 @@ describe('approvers', () => {
             expect(isAutoApprovable(approverRules, 'overrides/windows-override.json')).to.equal(true);
             expect(isAutoApprovable(approverRules, 'schema/features/a.ts')).to.equal(false);
             expect(isAutoApprovable(approverRules, 'docs/readme.md')).to.equal(false);
+            expect(isAutoApprovable(approverRules, 'features/notes.md')).to.equal(false);
         });
     });
 

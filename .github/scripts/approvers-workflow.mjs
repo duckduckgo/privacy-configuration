@@ -15,6 +15,7 @@ import {
     pickReviewers,
     parseDenyList,
 } from './approvers.mjs';
+import { listPullFiles } from './auto-approval.mjs';
 
 /**
  * @typedef {import('@octokit/rest').Octokit} Octokit
@@ -148,23 +149,8 @@ export async function run({ github, context, core, workspace, denyList }) {
             return;
         }
 
-        const changed = await github.paginate(github.rest.pulls.listFiles, { owner, repo, pull_number: pullNumber, per_page: 100 });
-        const paths = [
-            ...new Set(
-                changed.flatMap((f) =>
-                    f.previous_filename
-                        ? [
-                              f.filename,
-                              f.previous_filename,
-                          ]
-                        : [
-                              f.filename,
-                          ],
-                ),
-            ),
-        ];
-        // The files API stops at 3000 files, so a longer list may hide files dax must not approve.
-        const complete = changed.length === pr.changed_files && changed.length < 3000;
+        const { paths, complete } = await listPullFiles(github, { owner, repo, pullNumber, changedFiles: pr.changed_files });
+        // The files API has a limit, so a partial list may hide files dax must not approve.
         if (!complete) core.warning(`#${pullNumber} has more files than the API lists, so dax will not approve it`);
 
         const files = filesNeedingApprovers(codeownersRules, paths);

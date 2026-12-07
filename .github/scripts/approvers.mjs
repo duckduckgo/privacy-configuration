@@ -219,13 +219,13 @@ export function approversOfCommit(reviews, headSha, excluded) {
     return approvers;
 }
 
-// Files on a line with @daxtheduck, which the auto-approval in auto-respond-pr.yml may approve with no human.
+// JSON files on a line with @daxtheduck, which dax may approve with no human. Nothing else is ever auto-approved.
 /**
  * @param {OwnersRule[]} approverRules
  * @param {string} file
  */
 export function isAutoApprovable(approverRules, file) {
-    return (ownersFor(approverRules, file) || []).includes(`@${DAX}`);
+    return file.endsWith('.json') && (ownersFor(approverRules, file) || []).includes(`@${DAX}`);
 }
 
 // Picks the fewest people to cover every file. Owners of a file other than the fallback teams come first,
