@@ -143,16 +143,28 @@ jobs:
                           return openRequests;
                       }
 
+                      // One failing PR must not stop the rest, especially in the hourly run.
+                      const failed = [];
                       for (const pull_number of numbers) {
+                          try {
+                              await handlePull(pull_number);
+                          } catch (error) {
+                              core.error(`#${pull_number}: ${error.message}`);
+                              failed.push(pull_number);
+                          }
+                      }
+                      if (failed.length) core.setFailed(`Could not process ${failed.map((n) => `#${n}`).join(', ')}`);
+
+                      async function handlePull(pull_number) {
                           const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number });
                           if (pr.state !== 'open' || pr.draft) {
                               console.log(`#${pull_number} is closed or a draft, skipping`);
-                              continue;
+                              return;
                           }
                           // A newer push has its own run, which decides for the new head.
                           if (run && pr.head.sha !== run.head_sha) {
                               console.log(`#${pull_number} head moved to ${pr.head.sha}, skipping`);
-                              continue;
+                              return;
                           }
 
                           const changed = await github.paginate(github.rest.pulls.listFiles, { owner, repo, pull_number, per_page: 100 });
@@ -160,7 +172,7 @@ jobs:
                           const files = filesNeedingApprovers(codeownersRules, paths);
                           if (!files.length) {
                               console.log(`#${pull_number} only touches human owned files, GitHub requests their owners`);
-                              continue;
+                              return;
                           }
 
                           const membersOf = await membersOfOwners(ownersToResolve(approverRules, files));
@@ -181,9 +193,14 @@ jobs:
                           const covered = !uncoveredFiles(approverRules, membersOf, files, approvers).length;
 
                           if (covered) {
+                              // GitHub does not let dax approve its own PR, and dax is the only code owner of these files.
+                              if (pr.user.login.toLowerCase() === DAX) {
+                                  core.warning(`#${pull_number} was opened by dax, so dax cannot approve it on behalf of ${approvers.join(', ')}`);
+                                  return;
+                              }
                               if (daxApprovedHead) {
                                   console.log(`#${pull_number} already approved by dax`);
-                                  continue;
+                                  return;
                               }
                               await github.rest.pulls.createReview({
                                   owner,
@@ -194,13 +211,13 @@ jobs:
                                   body: `Approved on behalf of ${approvers.map((login) => `@${login}`).join(', ')}, owners in [APPROVERS](https://github.com/${owner}/${repo}/blob/main/.github/APPROVERS).\n\n${ON_BEHALF_MARKER}`,
                               });
                               console.log(`#${pull_number} approved on behalf of ${approvers.join(', ')}`);
-                              continue;
+                              return;
                           }
 
                           // An auto-approval of the head stands only for files APPROVERS lets dax approve alone.
                           if (daxApprovedHead && !onBehalf && files.every((file) => isAutoApprovable(approverRules, file))) {
                               console.log(`#${pull_number} auto-approved by dax`);
-                              continue;
+                              return;
                           }
                           if (daxReview?.state === 'APPROVED') {
                               await github.rest.pulls.dismissReview({
@@ -213,18 +230,19 @@ jobs:
                               console.log(`#${pull_number} dismissed dax approval of ${daxReview.commit_id}`);
                           }
 
-                          // Anyone already asked, or who has reviewed the head in any way, counts before asking someone new.
+                          // Any person already asked, or who has reviewed the head in any way, counts before asking someone new.
+                          // Bots are left out: CODEOWNERS makes GitHub request dax on every PR.
                           const pushers = headPushers.map((login) => login.toLowerCase());
                           const engaged = await withWriteAccess(
                               [
                                   ...pr.requested_reviewers.map((u) => u.login.toLowerCase()),
                                   ...reviews.filter((r) => r.user && r.commit_id === pr.head.sha).map((r) => r.user.login.toLowerCase()),
-                              ].filter((login) => !pushers.includes(login)),
+                              ].filter((login) => !pushers.includes(login) && !BOT_ACCOUNTS.includes(login) && !login.endsWith('[bot]')),
                           );
                           const remaining = uncoveredFiles(approverRules, membersOf, files, [...approvers, ...engaged]);
                           if (!remaining.length) {
                               console.log(`#${pull_number} already has a suitable reviewer requested`);
-                              continue;
+                              return;
                           }
 
                           const excluded = [

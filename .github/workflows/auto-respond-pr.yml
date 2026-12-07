@@ -127,11 +127,14 @@ jobs:
 
             - name: Check changed files
               id: check_files
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  REPO: ${{ github.repository }}
+                  PR_NUMBER: ${{ github.event.pull_request.number }}
               run: |
-                  cd pr
-                  # Get list of changed files
-                  # --no-renames lists both paths of a rename, so a file moved into features/ cannot hide where it came from.
-                  changed_files=$(git diff --name-only --no-renames origin/${{ github.event.pull_request.base.ref }}...HEAD)
+                  # Use the PR's own file list, as approvers.yml does, so both agree on what dax approved.
+                  # It includes the old path of a rename, so a file moved into features/ cannot hide where it came from.
+                  changed_files=$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" --jq '.[] | .filename, (.previous_filename // empty)')
                   echo "Changed files:"
                   echo "$changed_files"
 
@@ -293,8 +296,9 @@ jobs:
                       });
 
                       // Only an approval of the head counts: approvers.yml dismisses dax approvals of older commits.
+                      // A dismissed dax review of the head also counts, so dax never re-approves what approvers.yml dismissed.
                       const hasApprovedReview = reviews.some(review =>
-                          review.state === 'APPROVED' &&
+                          ['APPROVED', 'DISMISSED'].includes(review.state) &&
                           review.user.login === 'daxtheduck' &&
                           review.commit_id === context.payload.pull_request.head.sha
                       );
