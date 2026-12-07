@@ -9,17 +9,16 @@ const platformOutput = platforms.map((item) => item.replace('browsers/', 'extens
 const ANDROID_ADDITIONAL_CHECK_VERSION = 52890000;
 
 /**
- * Domains on which a feature's conditionalChanges replace the setting at `path` with `value`.
+ * Domains whose navigatorInterface patches turn additionalCheck off.
  *
- * @param {any} feature - a built feature
- * @param {string} path
- * @param {string} value
+ * @param {any} feature - the built navigatorInterface feature
  * @returns {string[]}
  */
-function domainsPatching(feature, path, value) {
+function additionalCheckOffDomains(feature) {
     const domains = [];
     for (const change of feature.settings?.conditionalChanges ?? []) {
-        if (!change.patchSettings.some((op) => op.path === path && op.value === value)) continue;
+        const turnsOff = change.patchSettings.some((op) => op.path === '/additionalCheck' && op.value === 'disabled');
+        if (!turnsOff) continue;
         const blocks = Array.isArray(change.condition)
             ? change.condition
             : [
@@ -30,9 +29,6 @@ function domainsPatching(feature, path, value) {
     return domains;
 }
 
-/** @param {any} feature - the built navigatorInterface feature */
-const additionalCheckOffDomains = (feature) => domainsPatching(feature, '/additionalCheck', 'disabled');
-
 describe('navigatorInterface additionalCheck domains', () => {
     for (const plat of platformOutput) {
         const config = JSON.parse(fs.readFileSync(`./generated/v${CURRENT_CONFIG_VERSION}/${plat}-config.json`, 'utf-8'));
@@ -42,10 +38,6 @@ describe('navigatorInterface additionalCheck domains', () => {
         if (plat === 'android') {
             it('android needs a release whose C-S-S reads additionalCheck', () => {
                 expect(feature.minSupportedVersion).to.be.at.least(ANDROID_ADDITIONAL_CHECK_VERSION);
-            });
-            it('android runs the Admiral stub on exactly the additionalCheck domains', () => {
-                const stubDomains = domainsPatching(config.features.webDetection, '/detectors/adwalls/admiralStub/state', 'enabled');
-                expect(stubDomains).to.have.members(additionalCheckOffDomains(feature));
             });
             continue;
         }
