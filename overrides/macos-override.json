@@ -273,30 +273,8 @@
                         }
                     ]
                 },
-                "contentScopeExperiment9": {
-                    "state": "enabled",
-                    "minSupportedVersion": "1.210.0",
-                    "description": "Detector performance monitoring: treatment measures Web Detection detector execution time (detectorPerf); control does not",
-                    "rollout": {
-                        "steps": [
-                            {
-                                "percent": 10
-                            }
-                        ]
-                    },
-                    "cohorts": [
-                        {
-                            "name": "control",
-                            "weight": 1
-                        },
-                        {
-                            "name": "treatment",
-                            "weight": 1
-                        }
-                    ]
-                },
                 "contentScopeExperiment11": {
-                    "state": "enabled",
+                    "state": "disabled",
                     "description": "Page load detectors: treatment also runs the first batch of slow, broken and empty page detectors (webDetection); control runs the live detectors",
                     "minSupportedVersion": "1.216.0",
                     "rollout": {
@@ -604,6 +582,32 @@
                         "order": 4
                     }
                 },
+                "protonPass": {
+                    "state": "internal",
+                    "settings": {
+                        "id": "ghmbeldphafepmbegfdlkpapadhbakde",
+                        "name": "[Testing] Proton Pass: Free Password Manager",
+                        "publisher": "Proton AG",
+                        "publisherUri": "https://proton.me/pass",
+                        "iconUri": "https://staticcdn.duckduckgo.com/d5c04536-5379-4709-8d19-d13fdd456ff6/extensions/protonpass-80.png",
+                        "cwsUri": "https://chromewebstore.google.com/detail/proton-pass-free-password/ghmbeldphafepmbegfdlkpapadhbakde",
+                        "categoryId": "password-manager",
+                        "order": 5
+                    }
+                },
+                "dashlane": {
+                    "state": "internal",
+                    "settings": {
+                        "id": "fdjamakpfbbddfjaooikfcpapjohcfmg",
+                        "name": "[Testing] Dashlane — Password Manager",
+                        "publisher": "Dashlane SAS",
+                        "publisherUri": "https://www.dashlane.com/",
+                        "iconUri": "https://staticcdn.duckduckgo.com/d5c04536-5379-4709-8d19-d13fdd456ff6/extensions/dashlane-80.png",
+                        "cwsUri": "https://chromewebstore.google.com/detail/dashlane-%E2%80%94-password-manag/fdjamakpfbbddfjaooikfcpapjohcfmg",
+                        "categoryId": "password-manager",
+                        "order": 6
+                    }
+                },
                 "darkReader": {
                     "state": "internal",
                     "settings": {
@@ -614,7 +618,7 @@
                         "iconUri": "https://staticcdn.duckduckgo.com/d5c04536-5379-4709-8d19-d13fdd456ff6/extensions/darkreader-80.png",
                         "cwsUri": "https://chromewebstore.google.com/detail/dark-reader/eimadpbcbfnmbkopoojfekhnkhdbieeh",
                         "categoryId": "accessibility",
-                        "order": 5
+                        "order": 7
                     }
                 }
             }
@@ -887,6 +891,16 @@
                     "state": "enabled",
                     "description": "Promo in the Duck.ai omnibar suggesting the Prompt Bar shortcut and menu bar icon to users with 3+ chats",
                     "minSupportedVersion": "1.212.0"
+                },
+                "newChatDefaultModel": {
+                    "state": "enabled",
+                    "description": "New Duck.ai chats start on the user's default model from Duck.ai settings, else the /models default, instead of the last pick",
+                    "minSupportedVersion": "1.218.0"
+                },
+                "duckAiScreenshot": {
+                    "state": "enabled",
+                    "description": "Add Screenshot in the Duck.ai web app, captured natively through the captureScreenshot message",
+                    "minSupportedVersion": "1.220.0"
                 }
             },
             "settings": {
@@ -1034,10 +1048,22 @@
                     },
                     "settings": {
                         "enabledBrokers": [
-                            "clustal.org",
                             "usa-people-search.com",
-                            "fastbackgroundcheck.com",
-                            "truepeoplesearch.com"
+                            "truepeoplesearch.com",
+                            "advancedbackgroundchecks.com",
+                            "fastpeoplesearch.com",
+                            "searchpeoplefree.com",
+                            "peoplefinders.com",
+                            "spyfly.com",
+                            "kidslivesafe.com",
+                            "americaphonebook.com",
+                            "unitedstatesphonebook.com",
+                            "mylife.com",
+                            "nationalpublicdata.com",
+                            "nictusa.com",
+                            "menstoppingviolence.org",
+                            "peoplesearchnow.com",
+                            "smartbackgroundchecks.com"
                         ],
                         "autoPassWaitSeconds": 5,
                         "checkboxOffsetPoints": 20,
@@ -1310,7 +1336,7 @@
                     ]
                 },
                 "tdsNextExperiment019": {
-                    "state": "enabled",
+                    "state": "disabled",
                     "rollout": {
                         "steps": [
                             {
@@ -1566,6 +1592,20 @@
                             },
                             {
                                 "percent": 100
+                            }
+                        ]
+                    }
+                },
+                "heuristicHitTest": {
+                    "state": "enabled",
+                    "minSupportedVersion": "1.217.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 20
+                            },
+                            {
+                                "percent": 50
                             }
                         ]
                     }
@@ -2234,6 +2274,10 @@
                 {
                     "domain": "publicmediasignin.org",
                     "reason": "https://github.com/duckduckgo/privacy-configuration/pull/2312"
+                },
+                {
+                    "domain": "app.ramp.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6573"
                 }
             ]
         },
@@ -3410,6 +3454,17 @@
                     "state": "enabled",
                     "minSupportedVersion": "1.219.0"
                 },
+                "appStoreBothDefaultBrowserAndDockCTA": {
+                    "state": "enabled",
+                    "minSupportedVersion": "1.219.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 50
+                            }
+                        ]
+                    }
+                },
                 "semaphoreAlwaysVisible": {
                     "state": "enabled"
                 },
@@ -3829,6 +3884,14 @@
                             "staticAd": true,
                             "buffering": true
                         }
+                    },
+                    "segmentSkip": {
+                        "state": "enabled",
+                        "fireDetectionEvents": {
+                            "buttonPlacementError": true,
+                            "segmentHighlightError": true,
+                            "segmentSkipError": true
+                        }
                     }
                 }
             }
@@ -3940,6 +4003,9 @@
             "features": {
                 "mvpEnabled": {
                     "state": "internal"
+                },
+                "softLaunchEnabled": {
+                    "state": "internal"
                 }
             }
         },
@@ -3947,7 +4013,12 @@
             "state": "enabled"
         },
         "trackerProtection": {
-            "state": "enabled"
+            "state": "enabled",
+            "features": {
+                "appleSurrogateRedirection": {
+                    "state": "disabled"
+                }
+            }
         },
         "webDetection": {
             "state": "enabled",
@@ -4266,6 +4337,68 @@
                             "thresholdMs": {
                                 "template": "data",
                                 "dataKey": "thresholdMs"
+                            }
+                        }
+                    },
+                    "webTelemetry_segmentSkip_errors_hour": {
+                        "state": "enabled",
+                        "trigger": {
+                            "period": {
+                                "hours": 1
+                            }
+                        },
+                        "parameters": {
+                            "buttonPlacementError": {
+                                "template": "counter",
+                                "source": "segmentSkip_buttonPlacementError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentHighlightError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentHighlightError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentSkipError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentSkipError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            }
+                        }
+                    },
+                    "webTelemetry_segmentSkip_errors_day": {
+                        "state": "enabled",
+                        "trigger": {
+                            "period": {
+                                "days": 1
+                            }
+                        },
+                        "parameters": {
+                            "buttonPlacementError": {
+                                "template": "counter",
+                                "source": "segmentSkip_buttonPlacementError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentHighlightError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentHighlightError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentSkipError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentSkipError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
                             }
                         }
                     }

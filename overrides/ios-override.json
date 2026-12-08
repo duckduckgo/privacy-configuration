@@ -93,7 +93,7 @@
             "state": "enabled",
             "minSupportedVersion": "7.146.0",
             "settings": {
-                "includeToken": true
+                "includeToken": false
             }
         },
         "additionalCampaignPixelParams": {
@@ -534,6 +534,37 @@
                             },
                             {
                                 "percent": 25
+                            },
+                            {
+                                "percent": 100
+                            }
+                        ]
+                    }
+                },
+                "unifiedToggleInputSimplifiedPromptBox": {
+                    "state": "enabled",
+                    "description": "Simplifies the Duck.ai prompt box on iPhone: one attach menu holds attachments and tools, and Customize Responses moves to Duck.ai settings",
+                    "minSupportedVersion": "7.249.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 5
+                            }
+                        ]
+                    }
+                },
+                "newChatDefaultModel": {
+                    "state": "enabled",
+                    "description": "New Duck.ai chats start on the user's default model from Duck.ai settings, else the /models default, instead of the last pick",
+                    "minSupportedVersion": "7.248.0"
+                },
+                "swipeChromeRefinements": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.246.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 100
                             }
                         ]
                     }
@@ -991,7 +1022,7 @@
                     ]
                 },
                 "tdsNextExperiment019": {
-                    "state": "enabled",
+                    "state": "disabled",
                     "rollout": {
                         "steps": [
                             {
@@ -1296,30 +1327,8 @@
                         }
                     ]
                 },
-                "contentScopeExperiment9": {
-                    "state": "enabled",
-                    "minSupportedVersion": "7.240.0",
-                    "description": "Detector performance monitoring: treatment measures Web Detection detector execution time (detectorPerf); control does not",
-                    "rollout": {
-                        "steps": [
-                            {
-                                "percent": 10
-                            }
-                        ]
-                    },
-                    "cohorts": [
-                        {
-                            "name": "control",
-                            "weight": 1
-                        },
-                        {
-                            "name": "treatment",
-                            "weight": 1
-                        }
-                    ]
-                },
                 "contentScopeExperiment11": {
-                    "state": "enabled",
+                    "state": "disabled",
                     "description": "Page load detectors: treatment also runs the first batch of slow, broken and empty page detectors (webDetection); control runs the live detectors",
                     "minSupportedVersion": "7.246.0",
                     "rollout": {
@@ -1474,6 +1483,10 @@
                 {
                     "domain": "mumsnet.com",
                     "reason": "https://github.com/duckduckgo/privacy-configuration/pull/5119"
+                },
+                {
+                    "domain": "reddit.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6655"
                 }
             ],
             "features": {
@@ -3751,6 +3764,26 @@
                     ],
                     "minSupportedVersion": "7.246.0"
                 },
+                "onboardingVPNDownloadReasonExperiment": {
+                    "state": "enabled",
+                    "targets": [
+                        {
+                            "localeLanguage": "en",
+                            "localeCountry": "US"
+                        }
+                    ],
+                    "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 1
+                        },
+                        {
+                            "name": "treatment",
+                            "weight": 1
+                        }
+                    ],
+                    "minSupportedVersion": "7.249.0"
+                },
                 "subscriptionConcurrentExperiments": {
                     "state": "enabled"
                 },
@@ -3938,6 +3971,10 @@
                 "contextualOnboardingTimeLimit": {
                     "state": "enabled",
                     "minSupportedVersion": "7.247.0"
+                },
+                "searchSubmitPageCover": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.248.0"
                 },
                 "floatingUIiOS26": {
                     "state": "enabled",
@@ -4278,6 +4315,26 @@
                 "idleReturnNewTabPageAtLaunch": {
                     "state": "enabled",
                     "minSupportedVersion": "7.246.0"
+                },
+                "blankFrameOptimizations": {
+                    "state": "internal",
+                    "cohorts": [
+                        {
+                            "name": "treatment",
+                            "weight": 1
+                        }
+                    ]
+                },
+                "newTabTransition": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.247.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 100
+                            }
+                        ]
+                    }
                 }
             }
         },
@@ -4666,6 +4723,14 @@
                             "staticAd": true,
                             "buffering": true
                         }
+                    },
+                    "segmentSkip": {
+                        "state": "enabled",
+                        "fireDetectionEvents": {
+                            "buttonPlacementError": true,
+                            "segmentHighlightError": true,
+                            "segmentSkipError": true
+                        }
                     }
                 },
                 "conditionalChanges": [
@@ -4797,6 +4862,9 @@
             "features": {
                 "mvpEnabled": {
                     "state": "internal"
+                },
+                "softLaunchEnabled": {
+                    "state": "internal"
                 }
             }
         },
@@ -4804,7 +4872,12 @@
             "state": "enabled"
         },
         "trackerProtection": {
-            "state": "enabled"
+            "state": "enabled",
+            "features": {
+                "appleSurrogateRedirection": {
+                    "state": "disabled"
+                }
+            }
         },
         "webDetection": {
             "state": "enabled",
@@ -5123,6 +5196,68 @@
                             "thresholdMs": {
                                 "template": "data",
                                 "dataKey": "thresholdMs"
+                            }
+                        }
+                    },
+                    "webTelemetry_segmentSkip_errors_hour": {
+                        "state": "enabled",
+                        "trigger": {
+                            "period": {
+                                "hours": 1
+                            }
+                        },
+                        "parameters": {
+                            "buttonPlacementError": {
+                                "template": "counter",
+                                "source": "segmentSkip_buttonPlacementError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentHighlightError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentHighlightError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentSkipError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentSkipError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            }
+                        }
+                    },
+                    "webTelemetry_segmentSkip_errors_day": {
+                        "state": "enabled",
+                        "trigger": {
+                            "period": {
+                                "days": 1
+                            }
+                        },
+                        "parameters": {
+                            "buttonPlacementError": {
+                                "template": "counter",
+                                "source": "segmentSkip_buttonPlacementError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentHighlightError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentHighlightError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentSkipError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentSkipError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
                             }
                         }
                     }

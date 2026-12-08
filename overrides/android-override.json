@@ -173,9 +173,16 @@
                             },
                             {
                                 "percent": 50
+                            },
+                            {
+                                "percent": 100
                             }
                         ]
                     }
+                },
+                "keepExclusionsInNullTunnel": {
+                    "state": "enabled",
+                    "minSupportedVersion": 53060000
                 }
             }
         },
@@ -528,7 +535,7 @@
                     ]
                 },
                 "tdsNextExperiment019": {
-                    "state": "enabled",
+                    "state": "disabled",
                     "minSupportedVersion": 52361000,
                     "rollout": {
                         "steps": [
@@ -1225,6 +1232,22 @@
                             }
                         ]
                     }
+                },
+                "userDefaultModel": {
+                    "state": "enabled",
+                    "minSupportedVersion": 53060000
+                },
+                "resetModelForNewChats": {
+                    "state": "enabled",
+                    "minSupportedVersion": 53060000
+                },
+                "duckAiWidget": {
+                    "state": "enabled",
+                    "minSupportedVersion": 53060000
+                },
+                "nativeInputPasteAttachments": {
+                    "state": "enabled",
+                    "minSupportedVersion": 53070000
                 }
             }
         },
@@ -1306,6 +1329,14 @@
                 {
                     "domain": "dailymotion.com",
                     "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6538"
+                },
+                {
+                    "domain": "formula1.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6566"
+                },
+                {
+                    "domain": "reddit.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6655"
                 }
             ],
             "features": {
@@ -2102,22 +2133,14 @@
                                                     ]
                                                 },
                                                 {
-                                                    "id": "bookmark-deselect-all-button-click",
+                                                    "id": "bookmark-deselect-others-click",
                                                     "actionType": "click",
                                                     "elements": [
                                                         {
                                                             "type": "element",
-                                                            "selector": "fieldset.rcetic div:nth-child(2) button:nth-of-type(2), fieldset.rcetic button[aria-label=\"Deselect all\"]"
-                                                        }
-                                                    ]
-                                                },
-                                                {
-                                                    "id": "bookmark-checkbox-expectation",
-                                                    "actionType": "expectation",
-                                                    "expectations": [
-                                                        {
-                                                            "type": "element",
-                                                            "selector": "fieldset.rcetic input[value=\"bookmarks\"]:not(:checked)"
+                                                            "selector": "fieldset.rcetic input:checked:not([value=\"bookmarks\"])",
+                                                            "multiple": true,
+                                                            "failSilently": true
                                                         }
                                                     ]
                                                 },
@@ -2127,23 +2150,18 @@
                                                     "elements": [
                                                         {
                                                             "type": "element",
-                                                            "selector": "fieldset.rcetic input[value=\"bookmarks\"]:not(:checked)"
+                                                            "selector": "fieldset.rcetic input[value=\"bookmarks\"]:not(:checked)",
+                                                            "failSilently": true
                                                         }
                                                     ]
                                                 },
                                                 {
                                                     "id": "ok-button-expectation",
                                                     "actionType": "expectation",
-                                                    "elements": [
-                                                        {
-                                                            "type": "element",
-                                                            "selector": "div[isfullscreen] div:nth-child(3) div:last-child[aria-disabled=\"false\"]"
-                                                        }
-                                                    ],
                                                     "expectations": [
                                                         {
                                                             "type": "element",
-                                                            "selector": "div[isfullscreen] div:nth-child(3) > div[role=\"button\"]:not([aria-disabled]):nth-of-type(2)"
+                                                            "selector": "div[role=\"dialog\"] button[data-mdc-dialog-action=\"ok\"], div[isfullscreen] div:nth-child(3) > div[role=\"button\"]:not([aria-disabled]):nth-of-type(2)"
                                                         },
                                                         {
                                                             "type": "element",
@@ -2157,7 +2175,7 @@
                                                     "elements": [
                                                         {
                                                             "type": "element",
-                                                            "selector": "div[isfullscreen] div:nth-child(3) > div[role=\"button\"]:not([aria-disabled]):nth-of-type(2)"
+                                                            "selector": "div[role=\"dialog\"] button[data-mdc-dialog-action=\"ok\"], div[isfullscreen] div:nth-child(3) > div[role=\"button\"]:not([aria-disabled]):nth-of-type(2)"
                                                         }
                                                     ]
                                                 },
@@ -2403,7 +2421,8 @@
                     }
                 },
                 "featuresRequestHeader": {
-                    "state": "disabled"
+                    "state": "enabled",
+                    "minSupportedVersion": 53050000
                 },
                 "webLocalStorage": {
                     "state": "enabled",
@@ -2498,26 +2517,6 @@
                             },
                             {
                                 "percent": 10
-                            },
-                            {
-                                "percent": 20
-                            },
-                            {
-                                "percent": 50
-                            },
-                            {
-                                "percent": 100
-                            }
-                        ]
-                    }
-                },
-                "handleAboutBlank": {
-                    "state": "enabled",
-                    "minSupportedVersion": 52603000,
-                    "rollout": {
-                        "steps": [
-                            {
-                                "percent": 5
                             },
                             {
                                 "percent": 20
@@ -3633,6 +3632,9 @@
                         "steps": [
                             {
                                 "percent": 25
+                            },
+                            {
+                                "percent": 50
                             }
                         ]
                     }
@@ -3644,12 +3646,26 @@
                         "steps": [
                             {
                                 "percent": 50
+                            },
+                            {
+                                "percent": 100
                             }
                         ]
                     }
                 },
                 "notificationPermissionPrompt": {
                     "state": "enabled"
+                },
+                "scanWebViewSize": {
+                    "state": "enabled",
+                    "minSupportedVersion": 53060000,
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 50
+                            }
+                        ]
+                    }
                 }
             }
         },
@@ -4154,7 +4170,7 @@
                     "state": "enabled"
                 },
                 "optimizeContentScopeMessaging": {
-                    "minSupportedVersion": 52920000,
+                    "minSupportedVersion": 53050000,
                     "state": "disabled"
                 },
                 "cacheContentScopeExperiments": {
@@ -4748,11 +4764,8 @@
                 },
                 "performanceOptimizedPaywalls": {
                     "state": "disabled",
+                    "minSupportedVersion": 52980000,
                     "cohorts": [
-                        {
-                            "name": "control",
-                            "weight": 1
-                        },
                         {
                             "name": "treatment",
                             "weight": 1
@@ -4833,7 +4846,30 @@
                     "state": "enabled"
                 },
                 "backupRefreshToken": {
-                    "state": "internal"
+                    "state": "enabled",
+                    "minSupportedVersion": 53050000,
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 5
+                            },
+                            {
+                                "percent": 25
+                            },
+                            {
+                                "percent": 100
+                            }
+                        ]
+                    }
+                },
+                "subscriptionCancellationFlow": {
+                    "state": "enabled",
+                    "targets": [
+                        {
+                            "localeLanguage": "en",
+                            "localeCountry": "us"
+                        }
+                    ]
                 }
             }
         },
@@ -5078,6 +5114,12 @@
                         "steps": [
                             {
                                 "percent": 10
+                            },
+                            {
+                                "percent": 50
+                            },
+                            {
+                                "percent": 100
                             }
                         ]
                     }
@@ -5338,6 +5380,22 @@
                                         "type": "boolean",
                                         "value": true
                                     }
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "condition": [
+                            {
+                                "domain": "asnbank.nl"
+                            }
+                        ],
+                        "patchSettings": [
+                            {
+                                "op": "add",
+                                "path": "/apiChanges/android",
+                                "value": {
+                                    "type": "remove"
                                 }
                             }
                         ]
@@ -5630,28 +5688,6 @@
                         }
                     ]
                 },
-                "contentScopeExperiment9": {
-                    "state": "enabled",
-                    "minSupportedVersion": 53000000,
-                    "description": "Detector performance monitoring: treatment measures Web Detection detector execution time (detectorPerf); control does not",
-                    "rollout": {
-                        "steps": [
-                            {
-                                "percent": 10
-                            }
-                        ]
-                    },
-                    "cohorts": [
-                        {
-                            "name": "control",
-                            "weight": 1
-                        },
-                        {
-                            "name": "treatment",
-                            "weight": 1
-                        }
-                    ]
-                },
                 "contentScopeExperiment10": {
                     "state": "enabled",
                     "minSupportedVersion": 53000000,
@@ -5666,6 +5702,9 @@
                             },
                             {
                                 "percent": 50
+                            },
+                            {
+                                "percent": 100
                             }
                         ]
                     },
@@ -5681,7 +5720,7 @@
                     ]
                 },
                 "contentScopeExperiment11": {
-                    "state": "enabled",
+                    "state": "disabled",
                     "description": "Page load detectors: treatment also runs the first batch of slow, broken and empty page detectors (webDetection); control runs the live detectors",
                     "minSupportedVersion": 53020000,
                     "rollout": {
@@ -6197,6 +6236,68 @@
                                 }
                             }
                         }
+                    },
+                    "webTelemetry_segmentSkip_errors_hour": {
+                        "state": "enabled",
+                        "trigger": {
+                            "period": {
+                                "hours": 1
+                            }
+                        },
+                        "parameters": {
+                            "buttonPlacementError": {
+                                "template": "counter",
+                                "source": "segmentSkip_buttonPlacementError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentHighlightError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentHighlightError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentSkipError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentSkipError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            }
+                        }
+                    },
+                    "webTelemetry_segmentSkip_errors_day": {
+                        "state": "enabled",
+                        "trigger": {
+                            "period": {
+                                "days": 1
+                            }
+                        },
+                        "parameters": {
+                            "buttonPlacementError": {
+                                "template": "counter",
+                                "source": "segmentSkip_buttonPlacementError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentHighlightError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentHighlightError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentSkipError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentSkipError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -6288,6 +6389,14 @@
                             "videoAd": true,
                             "staticAd": true,
                             "buffering": true
+                        }
+                    },
+                    "segmentSkip": {
+                        "state": "enabled",
+                        "fireDetectionEvents": {
+                            "buttonPlacementError": true,
+                            "segmentHighlightError": true,
+                            "segmentSkipError": true
                         }
                     }
                 },
@@ -6399,6 +6508,50 @@
                         {
                             "name": "treatment",
                             "weight": 0
+                        }
+                    ]
+                }
+            }
+        },
+        "onboardingPasswordImport": {
+            "state": "enabled",
+            "exceptions": [],
+            "features": {
+                "passwordImportExperimentAug25": {
+                    "state": "enabled",
+                    "minSupportedVersion": 53070000,
+                    "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 1
+                        },
+                        {
+                            "name": "treatment",
+                            "weight": 1
+                        }
+                    ]
+                }
+            }
+        },
+        "nextStepsItems": {
+            "state": "enabled",
+            "exceptions": [],
+            "features": {
+                "nextStepsItemsExperiment": {
+                    "state": "enabled",
+                    "minSupportedVersion": 53070000,
+                    "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 1
+                        },
+                        {
+                            "name": "stackedCards",
+                            "weight": 1
+                        },
+                        {
+                            "name": "checkList",
+                            "weight": 1
                         }
                     ]
                 }
@@ -6551,6 +6704,9 @@
             "state": "internal",
             "features": {
                 "mvpEnabled": {
+                    "state": "internal"
+                },
+                "softLaunchEnabled": {
                     "state": "internal"
                 }
             }
