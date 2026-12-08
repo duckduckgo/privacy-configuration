@@ -15,24 +15,34 @@ function builtFeature(version, plat) {
 }
 
 /**
+ * The condition blocks of each navigatorInterface patch that turns additionalCheck off.
+ *
+ * @param {any} feature - the built navigatorInterface feature
+ * @returns {any[][]}
+ */
+function additionalCheckOffConditions(feature) {
+    return (feature.settings?.conditionalChanges ?? [])
+        .filter((change) => change.patchSettings.some((op) => op.path === '/additionalCheck' && op.value === 'disabled'))
+        .map((change) =>
+            Array.isArray(change.condition)
+                ? change.condition
+                : [
+                      change.condition,
+                  ],
+        );
+}
+
+/**
  * Domains whose navigatorInterface patches turn additionalCheck off.
  *
  * @param {any} feature - the built navigatorInterface feature
  * @returns {string[]}
  */
 function additionalCheckOffDomains(feature) {
-    const domains = [];
-    for (const change of feature.settings?.conditionalChanges ?? []) {
-        const turnsOff = change.patchSettings.some((op) => op.path === '/additionalCheck' && op.value === 'disabled');
-        if (!turnsOff) continue;
-        const blocks = Array.isArray(change.condition)
-            ? change.condition
-            : [
-                  change.condition,
-              ];
-        domains.push(...blocks.map((block) => block.domain).filter((domain) => domain !== undefined));
-    }
-    return domains;
+    return additionalCheckOffConditions(feature)
+        .flat()
+        .map((block) => block?.domain)
+        .filter((domain) => domain !== undefined);
 }
 
 /**
@@ -61,6 +71,18 @@ describe('navigatorInterface additionalCheck domains', () => {
             // Android fetches v5 before 5.299.0, and older releases there only read the exceptions.
             it('android v5 lists every one as an exception', () => {
                 expect(missingExceptions(builtFeature(5, plat), domains)).to.deep.equal([]);
+            });
+
+            // The build only turns domain-only conditions into Android's v5 exceptions, because an exception can't
+            // express anything narrower.
+            it('android patches that turn additionalCheck off only name domains', () => {
+                const narrower = additionalCheckOffConditions(feature).filter(
+                    (blocks) => !blocks.every((block) => block && Object.keys(block).length === 1 && typeof block.domain === 'string'),
+                );
+                expect(
+                    narrower,
+                    'Android before 5.246.0 only reads navigatorInterface exceptions, so these conditions have no effect there',
+                ).to.deep.equal([]);
             });
             continue;
         }
