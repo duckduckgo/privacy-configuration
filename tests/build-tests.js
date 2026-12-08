@@ -869,4 +869,11 @@ describe('arrayWebDetectionBuckets', () => {
             }),
         ).to.throw('by name');
     });
+
+    it('rewrites the buckets of every Web Detection feature', () => {
+        const settings = { detectors: { g: { d: { actions: { fireEvent: { type: 'a', data: { n: { value: 1, buckets: ranges } } } } } } } };
+        const config = { features: { webDetectionMainWorld: { settings } } };
+        arrayWebDetectionBuckets(config);
+        expect(config.features.webDetectionMainWorld.settings.detectors.g.d.actions.fireEvent.data.n.buckets).to.deep.equal(rangeArray);
+    });
 });

@@ -23,6 +23,12 @@ export const TDS_PATH_FOR_PLATFORM = {
     windows: 'v5/current/windows-tds.json',
 };
 
+// The C-S-S features that run Web Detection detectors, each from its own `settings.detectors`.
+export const WEB_DETECTION_FEATURES = [
+    'webDetection',
+    'webDetectionMainWorld',
+];
+
 // The only features whose subfeatures may carry experiment metrics. The TDS experiment parent is
 // `blockList` on Android and `contentBlocking` on every other platform; content scope experiments use
 // one name everywhere.
