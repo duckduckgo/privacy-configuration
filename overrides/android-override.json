@@ -2133,22 +2133,14 @@
                                                     ]
                                                 },
                                                 {
-                                                    "id": "bookmark-deselect-all-button-click",
+                                                    "id": "bookmark-deselect-others-click",
                                                     "actionType": "click",
                                                     "elements": [
                                                         {
                                                             "type": "element",
-                                                            "selector": "fieldset.rcetic div:nth-child(2) button:nth-of-type(2), fieldset.rcetic button[aria-label=\"Deselect all\"]"
-                                                        }
-                                                    ]
-                                                },
-                                                {
-                                                    "id": "bookmark-checkbox-expectation",
-                                                    "actionType": "expectation",
-                                                    "expectations": [
-                                                        {
-                                                            "type": "element",
-                                                            "selector": "fieldset.rcetic input[value=\"bookmarks\"]:not(:checked)"
+                                                            "selector": "fieldset.rcetic input:checked:not([value=\"bookmarks\"])",
+                                                            "multiple": true,
+                                                            "failSilently": true
                                                         }
                                                     ]
                                                 },
@@ -2158,23 +2150,18 @@
                                                     "elements": [
                                                         {
                                                             "type": "element",
-                                                            "selector": "fieldset.rcetic input[value=\"bookmarks\"]:not(:checked)"
+                                                            "selector": "fieldset.rcetic input[value=\"bookmarks\"]:not(:checked)",
+                                                            "failSilently": true
                                                         }
                                                     ]
                                                 },
                                                 {
                                                     "id": "ok-button-expectation",
                                                     "actionType": "expectation",
-                                                    "elements": [
-                                                        {
-                                                            "type": "element",
-                                                            "selector": "div[isfullscreen] div:nth-child(3) div:last-child[aria-disabled=\"false\"]"
-                                                        }
-                                                    ],
                                                     "expectations": [
                                                         {
                                                             "type": "element",
-                                                            "selector": "div[isfullscreen] div:nth-child(3) > div[role=\"button\"]:not([aria-disabled]):nth-of-type(2)"
+                                                            "selector": "div[role=\"dialog\"] button[data-mdc-dialog-action=\"ok\"], div[isfullscreen] div:nth-child(3) > div[role=\"button\"]:not([aria-disabled]):nth-of-type(2)"
                                                         },
                                                         {
                                                             "type": "element",
@@ -2188,7 +2175,7 @@
                                                     "elements": [
                                                         {
                                                             "type": "element",
-                                                            "selector": "div[isfullscreen] div:nth-child(3) > div[role=\"button\"]:not([aria-disabled]):nth-of-type(2)"
+                                                            "selector": "div[role=\"dialog\"] button[data-mdc-dialog-action=\"ok\"], div[isfullscreen] div:nth-child(3) > div[role=\"button\"]:not([aria-disabled]):nth-of-type(2)"
                                                         }
                                                     ]
                                                 },
