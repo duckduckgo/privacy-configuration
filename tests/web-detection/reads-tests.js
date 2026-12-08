@@ -1,3 +1,4 @@
+import { expect } from 'chai';
 import {
     expectActionsError,
     expectActionsValid,
@@ -12,6 +13,30 @@ import {
     fontsStatus,
     itAll,
 } from './fixtures.js';
+import { API_ALLOWLIST } from './validator/grammar.js';
+import { RESTRICTED_API_DETECTORS, RESTRICTED_API_LIST, RESTRICTED_APIS } from './validator/restricted-apis.js';
+import { validateDetector } from './validator/validate.js';
+
+/**
+ * A detector whose actions call each name on a fresh array.
+ *
+ * @param {string[]} names
+ */
+const writer = (names) => ({
+    actions: names.map((name, index) => ({
+        define: {
+            [`write${index}`]: {
+                api: {
+                    path: name,
+                    args: [
+                        { expr: [] },
+                        'x',
+                    ],
+                },
+            },
+        },
+    })),
+});
 
 describe('webDetection config tests', () => {
     describe('validateDetector (self-test)', () => {
@@ -137,6 +162,183 @@ describe('webDetection config tests', () => {
                     api: { path: 'performance', field: 'getEntriesByType.length' },
                     is: {},
                 });
+            });
+
+            it('admits a restricted name only in a detector registered for it', () => {
+                const registry = {
+                    'g.writer': [
+                        'Reflect.set',
+                    ],
+                };
+                expect(
+                    validateDetector(
+                        writer([
+                            'Reflect.set',
+                        ]),
+                        'detectors.g.writer',
+                        registry,
+                    ),
+                ).to.deep.equal([]);
+                const unregistered = [
+                    validateDetector(
+                        writer([
+                            'Reflect.set',
+                        ]),
+                        'detectors.g.other',
+                        registry,
+                    ),
+                    validateDetector(
+                        writer([
+                            'Reflect.set',
+                        ]),
+                        '$',
+                        registry,
+                    ),
+                    validateDetector(
+                        writer([
+                            'Object.defineProperty',
+                        ]),
+                        'detectors.g.writer',
+                        registry,
+                    ),
+                ];
+                for (const errors of unregistered) {
+                    expect(errors.join('\n')).to.include(
+                        "which writes to the page, and RESTRICTED_API_DETECTORS doesn't register this detector for it",
+                    );
+                }
+            });
+
+            it('checks a registered restricted name is called', () => {
+                const errors = validateDetector({ actions: { define: { set: { api: 'Reflect.set' } } } }, 'detectors.g.writer', {
+                    'g.writer': [
+                        'Reflect.set',
+                    ],
+                });
+                expect(errors.join('\n')).to.include('reads the method "Reflect.set" without calling it');
+            });
+
+            it('keeps restricted names off API_ALLOWLIST, and registers detectors only for them', () => {
+                expect(RESTRICTED_API_LIST.length).to.equal(Object.keys(RESTRICTED_APIS).length, 'RESTRICTED_API_LIST repeats a name');
+                expect(Object.keys(RESTRICTED_APIS).filter((name) => Object.hasOwn(API_ALLOWLIST, name))).to.deep.equal([]);
+                const unknown = Object.entries(RESTRICTED_API_DETECTORS).flatMap(
+                    ([
+                        key,
+                        names,
+                    ]) => names.filter((name) => !Object.hasOwn(RESTRICTED_APIS, name)).map((name) => `${key}: ${name}`),
+                );
+                expect(unknown).to.deep.equal([]);
+            });
+
+            it('restricts the names that make or call functions, and the global object', () => {
+                for (const name of [
+                    'Proxy',
+                    'Reflect.construct',
+                    'Function.prototype.call.bind',
+                ]) {
+                    expectActionsError(`"${name}", which ${RESTRICTED_APIS[name].reason}, and RESTRICTED_API_DETECTORS`, {
+                        define: {
+                            made: {
+                                api: {
+                                    path: name,
+                                    args: [
+                                        { api: 'Function.prototype' },
+                                    ],
+                                },
+                            },
+                        },
+                    });
+                }
+                expectActionsError(`"window", which ${RESTRICTED_APIS.window.reason}`, {
+                    define: {
+                        has: {
+                            api: {
+                                path: 'Reflect.has',
+                                args: [
+                                    { api: 'window' },
+                                    'admiral',
+                                ],
+                            },
+                        },
+                    },
+                });
+            });
+
+            itAll('reads a namespace only before another name', () => {
+                expectValid({
+                    api: {
+                        path: 'Number.isNaN',
+                        args: [
+                            1,
+                        ],
+                    },
+                    is: false,
+                });
+                expectError('reads the namespace "Function" as a value', {
+                    api: {
+                        path: 'Reflect.has',
+                        args: [
+                            { api: 'Function' },
+                            'prototype',
+                        ],
+                    },
+                    is: true,
+                });
+                expectError('reads the namespace "Math" as a value', { api: 'Math', is: {} });
+                expectError('calls "Object", which API_ALLOWLIST records as a namespace', {
+                    api: {
+                        path: 'Object',
+                        args: [],
+                    },
+                    is: {},
+                });
+            });
+
+            it('rejects building and calling a function from a string', () => {
+                const errors = validateDetector(
+                    {
+                        actions: [
+                            {
+                                define: {
+                                    made: {
+                                        api: {
+                                            path: 'Reflect.construct',
+                                            args: [
+                                                { api: 'Function' },
+                                                {
+                                                    expr: [
+                                                        'return 1',
+                                                    ],
+                                                },
+                                            ],
+                                        },
+                                    },
+                                },
+                            },
+                            {
+                                define: {
+                                    called: {
+                                        api: {
+                                            path: 'JSON.parse',
+                                            args: [
+                                                '0',
+                                                { ref: 'made' },
+                                            ],
+                                        },
+                                    },
+                                },
+                            },
+                        ],
+                    },
+                    'detectors.g.maker',
+                    {
+                        'g.maker': [
+                            'Reflect.construct',
+                        ],
+                    },
+                ).join('\n');
+                expect(errors).to.include('reads the namespace "Function" as a value');
+                expect(errors).to.include('`JSON.parse` takes one argument');
             });
 
             itAll('reads `length` and indexes on strings', () => {
