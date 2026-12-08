@@ -1,4 +1,5 @@
 import { isPlainObject } from './util.js';
+import { WEB_DETECTION_FEATURES } from './constants.js';
 
 const WEB_DETECTION_PAYLOAD_ACTIONS = [
     'fireEvent',
@@ -78,7 +79,7 @@ function arrayBucketsUnder(node, path, key) {
 }
 
 /**
- * Rewrite each webDetection payload field's `buckets` into an array of `{name, is}` in config order:
+ * Rewrite each Web Detection payload field's `buckets` into an array of `{name, is}` in config order:
  * in the detectors, and in the values `conditionalChanges` patches add or replace under `/detectors`.
  * Authored config may write `buckets` as an object of names to predicates; clients test the array
  * in its order. Throws on an integer-like name in an object, and on a patch addressing a bucket by
@@ -89,10 +90,16 @@ function arrayBucketsUnder(node, path, key) {
  * @param {object} config - a fully-merged platform config
  */
 export function arrayWebDetectionBuckets(config) {
-    const settings = config?.features?.webDetection?.settings;
-    if (!settings) {
-        return;
+    for (const feature of WEB_DETECTION_FEATURES) {
+        const settings = config?.features?.[feature]?.settings;
+        if (settings) arraySettingsBuckets(settings);
     }
+}
+
+/**
+ * @param {Record<string, any>} settings - one Web Detection feature's settings
+ */
+function arraySettingsBuckets(settings) {
     arrayBucketsUnder(settings.detectors, 'detectors');
     for (const entry of settings.conditionalChanges ?? []) {
         for (const operation of entry.patchSettings ?? []) {

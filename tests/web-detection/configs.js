@@ -2,7 +2,7 @@
 import fs from 'fs';
 import { immutableJSONPatch } from 'immutable-json-patch';
 import platforms from '../../platforms.js';
-import { CURRENT_CONFIG_VERSION } from '../../constants.js';
+import { CURRENT_CONFIG_VERSION, WEB_DETECTION_FEATURES } from '../../constants.js';
 import { NAME_PATTERN } from './validator/grammar.js';
 import { CLIENT_RELEASES, clientViews } from './clients.js';
 
@@ -51,21 +51,24 @@ export const latestConfigs = platformOutput.map((plat) => {
 });
 
 /**
- * Iterate every generated config that has a webDetection feature with detectors.
+ * Iterate every Web Detection feature with detectors in every generated config.
  *
  * @param {(ctx: {
  *   configName: string,
+ *   feature: string,
  *   webDetection: import('../../schema/features/web-detection').WebDetectionFeature<number>,
  *   detectors: NonNullable<import('../../schema/features/web-detection').WebDetectionSettings['detectors']>,
  * }) => void} cb
  */
 export function forEachWebDetectionConfig(cb) {
     for (const config of latestConfigs) {
-        const webDetection = /** @type {import('../../schema/features/web-detection').WebDetectionFeature<number> | undefined} */ (
-            config.body.features?.webDetection
-        );
-        if (!webDetection?.settings?.detectors) continue;
-        cb({ configName: config.name, webDetection, detectors: webDetection.settings.detectors });
+        for (const feature of WEB_DETECTION_FEATURES) {
+            const webDetection = /** @type {import('../../schema/features/web-detection').WebDetectionFeature<number> | undefined} */ (
+                config.body.features?.[feature]
+            );
+            if (!webDetection?.settings?.detectors) continue;
+            cb({ configName: config.name, feature, webDetection, detectors: webDetection.settings.detectors });
+        }
     }
 }
 
@@ -135,22 +138,72 @@ export function patchedViews(webDetection) {
 }
 
 /**
- * Every view of a generated config's detectors a client can see: the literal detectors, those each
- * patch list touches, and each platform client's at this release in each state of the page, frame,
- * build and cohorts that decides a condition.
+ * Every view of a generated config's detectors in one Web Detection feature a client can see: the
+ * literal detectors, those each patch list touches, and each platform client's at this release in
+ * each state of the page, frame, build and cohorts that decides a condition.
  *
  * @param {{ name: string, body: Record<string, any> }} config
+ * @param {string} [feature]
  * @returns {DetectorView[]}
  */
-export function detectorViews(config) {
-    const webDetection = config.body.features?.webDetection;
+export function detectorViews(config, feature = 'webDetection') {
+    const webDetection = config.body.features?.[feature];
     if (!webDetection?.settings?.detectors) return [];
     const release = CLIENT_RELEASES.find((entry) => entry.configs.test(config.name));
     return [
         { label: 'detectors', detectors: webDetection.settings.detectors },
         ...patchedViews(webDetection),
-        ...(release ? distinctViews(clientViews(config.body, release.platform, release.version)) : []),
+        ...(release ? distinctViews(clientViews(config.body, release.platform, release.version, feature)) : []),
     ];
+}
+
+/**
+ * The full IDs (`group.detector`) that more than one Web Detection feature of a config uses, in any
+ * view a client can see, sorted.
+ *
+ * @param {{ name: string, body: Record<string, any> }} config
+ * @returns {string[]}
+ */
+export function sharedDetectorIds(config) {
+    /** @type {Map<string, number>} */
+    const counts = new Map();
+    for (const feature of WEB_DETECTION_FEATURES) {
+        for (const id of detectorIds(detectorViews(config, feature))) counts.set(id, (counts.get(id) ?? 0) + 1);
+    }
+    return [
+        ...counts,
+    ]
+        .filter(
+            ([
+                ,
+                count,
+            ]) => count > 1,
+        )
+        .map(
+            ([
+                id,
+            ]) => id,
+        )
+        .sort();
+}
+
+/**
+ * The full IDs (`group.detector`) of the detectors in any of the views.
+ *
+ * @param {DetectorView[]} views
+ * @returns {Set<string>}
+ */
+export function detectorIds(views) {
+    return new Set(
+        views.flatMap(({ detectors }) =>
+            Object.entries(detectors).flatMap(
+                ([
+                    group,
+                    entries,
+                ]) => Object.keys(entries).map((id) => `${group}.${id}`),
+            ),
+        ),
+    );
 }
 
 /**
