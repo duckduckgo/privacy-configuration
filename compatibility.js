@@ -30,6 +30,28 @@ export function removeEolFeatures(config, version) {
 }
 
 /**
+ * Domains that a feature's conditionalChanges patch additionalCheck to disabled on, from entries whose conditions only
+ * name domains.
+ *
+ * @param {any} settings - the feature's settings
+ * @returns {string[]}
+ */
+function additionalCheckDisabledDomains(settings) {
+    const domains = [];
+    for (const change of settings?.conditionalChanges ?? []) {
+        const disables = change.patchSettings?.some((op) => op.path === '/additionalCheck' && op.value === 'disabled');
+        const blocks = [
+            change.condition,
+        ].flat();
+        const onlyDomains = blocks.every((block) => block && Object.keys(block).length === 1 && typeof block.domain === 'string');
+        if (disables && onlyDomains) {
+            domains.push(...blocks.map((block) => block.domain));
+        }
+    }
+    return domains;
+}
+
+/**
  * The compat functions are used to convert a config object to a previous version.
  * Each previous version of the config should have an entry which modifies the config
  * to be compatible with that version.
@@ -157,10 +179,25 @@ export const compatFunctions = {
         }
         return v4Config;
     },
-    v5: (config) => {
+    v5: (config, unmodifiedConfig, platform) => {
         // Breaking changes: maxSupportedVersion key in features and sub-features
 
         const v5Config = JSON.parse(JSON.stringify(config));
+
+        // Android fetches v5 before 5.299.0, and its C-S-S ignores additionalCheck before 5.246.0 (C-S-S 11.7.0), so
+        // we list the domains whose navigatorInterface patches turn additionalCheck off as exceptions too.
+        const navigatorInterface = v5Config.features.navigatorInterface;
+        if (platform === 'android' && navigatorInterface) {
+            const exceptions = (navigatorInterface.exceptions ??= []);
+            const excepted = new Set(exceptions.map((exception) => exception.domain));
+            for (const domain of additionalCheckDisabledDomains(navigatorInterface.settings)) {
+                if (!excepted.has(domain)) {
+                    exceptions.push({ domain });
+                    excepted.add(domain);
+                }
+            }
+        }
+
         for (const feature of Object.values(v5Config.features)) {
             if ('maxSupportedVersion' in feature) {
                 delete feature.maxSupportedVersion;
