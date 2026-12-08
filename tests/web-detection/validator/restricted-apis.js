@@ -48,19 +48,4 @@ export const RESTRICTED_APIS = Object.fromEntries(
  *
  * @type {Record<string, string[]>}
  */
-export const RESTRICTED_API_DETECTORS = {
-    // Defines a stub `window.admiral`
-    'adwalls.admiralStub': [
-        'Array.prototype.at.bind',
-        'Array.prototype.forEach.bind',
-        'Function.prototype.bind.call',
-        'Function.prototype.call.bind',
-        'Object.assign',
-        'Object.defineProperty',
-        'Proxy',
-        'Reflect.construct',
-        'Reflect.deleteProperty',
-        'Reflect.set',
-        'window',
-    ],
-};
+export const RESTRICTED_API_DETECTORS = {};
