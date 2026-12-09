@@ -45,6 +45,7 @@ import { IOSBrowserConfig } from './features/ios-browser-config';
 import { DownloadManager } from './features/downloadManager';
 import { WebExtensionsConfig } from './features/web-extensions';
 import { AdBlockingExtensionConfig } from './features/ad-blocking-extension';
+import { WebScriptletsFeature } from './features/web-scriptlets';
 import { TabSuspension } from './features/tab-suspension';
 import { SegmentSkipFeature } from './features/segment-skip';
 import { ExtensionManagementFeature } from './features/extension-management';
@@ -107,6 +108,7 @@ export type ConfigV6<VersionType> = {
         scriptlets?: ScriptletsFeature<VersionType>;
         webDetection?: WebDetectionFeature<VersionType>;
         webEvents?: WebEventsFeature<VersionType>;
+        webScriptlets?: WebScriptletsFeature<VersionType>;
         windowsWebviewFailures?: WindowsWebViewFailures<VersionType>;
         webview?: WebViewConfig<VersionType>;
         customUserAgent?: CustomUserAgentFeature<VersionType>;
