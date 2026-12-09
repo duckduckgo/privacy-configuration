@@ -22,9 +22,7 @@ const review = (login, state, commitId = HEAD, id = 1, body = '') => ({ id, user
 async function simulate({
     reviews = [],
     requested = [],
-    files = [
-        'overrides/windows-override.json',
-    ],
+    files = ['overrides/windows-override.json'],
     author = 'pr-author',
     headAuthor = 'pr-author',
     hourly = false,
@@ -32,17 +30,12 @@ async function simulate({
     pullCount = 1,
     fork = false,
     failFiles = false,
-    noWriteAccess = [
-        'outside-reviewer',
-    ],
+    noWriteAccess = ['outside-reviewer'],
     changedFiles = files.length,
 } = {}) {
     const actions = [];
     const members = fixtureMembers();
-    members.set('@duckduckgo/platform-windows', [
-        ...members.get('@duckduckgo/platform-windows'),
-        'outside-reviewer',
-    ]);
+    members.set('@duckduckgo/platform-windows', [...members.get('@duckduckgo/platform-windows'), 'outside-reviewer']);
     const pr = {
         number: 7,
         state: 'open',
@@ -60,21 +53,9 @@ async function simulate({
                 listFiles: 'listFiles',
                 listReviews: 'listReviews',
                 list: 'list',
-                createReview: async (args) =>
-                    actions.push([
-                        'approve',
-                        args.body.includes(ON_BEHALF_MARKER) ? 'on behalf' : 'auto',
-                    ]),
-                dismissReview: async (args) =>
-                    actions.push([
-                        'dismiss',
-                        args.review_id,
-                    ]),
-                requestReviewers: async (args) =>
-                    actions.push([
-                        'request',
-                        args.reviewers,
-                    ]),
+                createReview: async (args) => actions.push(['approve', args.body.includes(ON_BEHALF_MARKER) ? 'on behalf' : 'auto']),
+                dismissReview: async (args) => actions.push(['dismiss', args.review_id]),
+                requestReviewers: async (args) => actions.push(['request', args.reviewers]),
             },
             teams: { listMembersInOrg: 'listMembersInOrg' },
             issues: { listEvents: 'listEvents' },
@@ -96,9 +77,7 @@ async function simulate({
                 return Array.from({ length: pullCount }, (_, i) => ({
                     ...pr,
                     number: 7 + i,
-                    requested_reviewers: [
-                        { login: 'windows-lead' },
-                    ],
+                    requested_reviewers: [{ login: 'windows-lead' }],
                 }));
             if (method === 'listMembersInOrg') {
                 const team = members.get(`@${args.org}/${args.team_slug}`);
@@ -109,21 +88,9 @@ async function simulate({
         },
     };
     const core = {
-        warning: (message) =>
-            actions.push([
-                'warning',
-                message,
-            ]),
-        error: (message) =>
-            actions.push([
-                'error',
-                message,
-            ]),
-        setFailed: (message) =>
-            actions.push([
-                'failed',
-                message,
-            ]),
+        warning: (message) => actions.push(['warning', message]),
+        error: (message) => actions.push(['error', message]),
+        setFailed: (message) => actions.push(['failed', message]),
     };
     const context = {
         repo: { owner: 'duckduckgo', repo: 'privacy-configuration' },
@@ -132,9 +99,7 @@ async function simulate({
             : {
                   workflow_run: {
                       head_sha: HEAD,
-                      pull_requests: [
-                          { number: 7 },
-                      ],
+                      pull_requests: [{ number: 7 }],
                   },
               },
     };
@@ -150,283 +115,146 @@ async function simulate({
 
 describe('approvers workflow', () => {
     it('requests one specific owner, never someone on the deny list', async () => {
-        expect(await simulate()).to.deep.equal([
-            [
-                'request',
-                [
-                    'windows-one',
-                ],
-            ],
-        ]);
+        expect(await simulate()).to.deep.equal([['request', ['windows-one']]]);
     });
 
     it('approves on behalf of an owner who approved the head', async () => {
         expect(
             await simulate({
-                reviews: [
-                    review('windows-two', 'APPROVED'),
-                ],
+                reviews: [review('windows-two', 'APPROVED')],
             }),
-        ).to.deep.equal([
-            [
-                'approve',
-                'on behalf',
-            ],
-        ]);
+        ).to.deep.equal([['approve', 'on behalf']]);
     });
 
     it('ignores approvals from people without write access', async () => {
         expect(
             await simulate({
-                reviews: [
-                    review('outside-reviewer', 'APPROVED'),
-                ],
+                reviews: [review('outside-reviewer', 'APPROVED')],
             }),
-        ).to.deep.equal([
-            [
-                'request',
-                [
-                    'windows-one',
-                ],
-            ],
-        ]);
+        ).to.deep.equal([['request', ['windows-one']]]);
     });
 
     it('ignores an approval from whoever wrote the head commit', async () => {
         expect(
             await simulate({
-                reviews: [
-                    review('windows-two', 'APPROVED'),
-                ],
+                reviews: [review('windows-two', 'APPROVED')],
                 headAuthor: 'windows-two',
             }),
-        ).to.deep.equal([
-            [
-                'request',
-                [
-                    'windows-one',
-                ],
-            ],
-        ]);
+        ).to.deep.equal([['request', ['windows-one']]]);
     });
 
     it('dismisses an on-behalf approval once the owner approval is gone', async () => {
-        const reviews = [
-            review('windows-two', 'DISMISSED'),
-            review('daxtheduck', 'APPROVED', HEAD, 9, ON_BEHALF_MARKER),
-        ];
+        const reviews = [review('windows-two', 'DISMISSED'), review('daxtheduck', 'APPROVED', HEAD, 9, ON_BEHALF_MARKER)];
         expect(
             await simulate({
                 reviews,
-                requested: [
-                    'windows-two',
-                ],
+                requested: ['windows-two'],
             }),
-        ).to.deep.equal([
-            [
-                'dismiss',
-                9,
-            ],
-        ]);
+        ).to.deep.equal([['dismiss', 9]]);
     });
 
     it('keeps an auto-approval of files dax may approve alone', async () => {
         expect(
             await simulate({
-                reviews: [
-                    review('daxtheduck', 'APPROVED', HEAD, 9),
-                ],
+                reviews: [review('daxtheduck', 'APPROVED', HEAD, 9)],
             }),
         ).to.deep.equal([]);
     });
 
     it('dismisses an auto-approval that covers other files', async () => {
         const actions = await simulate({
-            reviews: [
-                review('daxtheduck', 'APPROVED', HEAD, 9),
-            ],
-            files: [
-                'overrides/windows-override.json',
-                'schema/features/a.ts',
-            ],
+            reviews: [review('daxtheduck', 'APPROVED', HEAD, 9)],
+            files: ['overrides/windows-override.json', 'schema/features/a.ts'],
         });
-        expect(actions[0]).to.deep.equal([
-            'dismiss',
-            9,
-        ]);
+        expect(actions[0]).to.deep.equal(['dismiss', 9]);
         expect(actions[1][0]).to.equal('request');
     });
 
     it('does not re-request someone who has reviewed the head', async () => {
-        const reviews = [
-            review('windows-two', 'APPROVED', 'old-sha'),
-            review('windows-two', 'COMMENTED'),
-        ];
+        const reviews = [review('windows-two', 'APPROVED', 'old-sha'), review('windows-two', 'COMMENTED')];
         expect(await simulate({ reviews })).to.deep.equal([]);
     });
 
     it('re-requests someone who approved an earlier commit', async () => {
         expect(
             await simulate({
-                reviews: [
-                    review('windows-two', 'APPROVED', 'old-sha'),
-                ],
+                reviews: [review('windows-two', 'APPROVED', 'old-sha')],
             }),
-        ).to.deep.equal([
-            [
-                'request',
-                [
-                    'windows-two',
-                ],
-            ],
-        ]);
+        ).to.deep.equal([['request', ['windows-two']]]);
     });
 
     it('still asks a person when only dax is requested', async () => {
         expect(
             await simulate({
-                requested: [
-                    'daxtheduck',
-                ],
+                requested: ['daxtheduck'],
             }),
-        ).to.deep.equal([
-            [
-                'request',
-                [
-                    'windows-one',
-                ],
-            ],
-        ]);
+        ).to.deep.equal([['request', ['windows-one']]]);
     });
 
     it('leaves a PR dax opened to the people CODEOWNERS names', async () => {
-        const files = [
-            'features/dax-updates.json',
-        ];
-        expect(await simulate({ author: 'daxtheduck', files })).to.deep.equal([
-            [
-                'request',
-                [
-                    'owner-alpha',
-                ],
-            ],
-        ]);
+        const files = ['features/dax-updates.json'];
+        expect(await simulate({ author: 'daxtheduck', files })).to.deep.equal([['request', ['owner-alpha']]]);
         // A team member's approval is not a code owner approval on dax's own PR, so dax neither approves nor stops asking.
         expect(
             await simulate({
                 author: 'daxtheduck',
                 files,
-                reviews: [
-                    review('config-one', 'APPROVED'),
-                ],
+                reviews: [review('config-one', 'APPROVED')],
             }),
-        ).to.deep.equal([
-            [
-                'request',
-                [
-                    'owner-alpha',
-                ],
-            ],
-        ]);
+        ).to.deep.equal([['request', ['owner-alpha']]]);
         expect(
             await simulate({
                 author: 'daxtheduck',
                 files,
-                reviews: [
-                    review('owner-alpha', 'APPROVED'),
-                ],
+                reviews: [review('owner-alpha', 'APPROVED')],
             }),
         ).to.deep.equal([]);
     });
 
     it('never approves when the API cannot list every file', async () => {
         const actions = await simulate({
-            reviews: [
-                review('windows-two', 'APPROVED'),
-            ],
+            reviews: [review('windows-two', 'APPROVED')],
             changedFiles: 3001,
         });
         expect(actions[0][0]).to.equal('warning');
-        expect(
-            actions.some(
-                ([
-                    action,
-                ]) => action === 'approve',
-            ),
-        ).to.equal(false);
+        expect(actions.some(([action]) => action === 'approve')).to.equal(false);
     });
 
     it('ignores PRs from forks', async () => {
         expect(
             await simulate({
                 fork: true,
-                reviews: [
-                    review('windows-two', 'APPROVED'),
-                ],
+                reviews: [review('windows-two', 'APPROVED')],
             }),
         ).to.deep.equal([]);
         expect(await simulate({ fork: true, hourly: true })).to.deep.equal([]);
     });
 
     it('picks up PRs in the hourly run', async () => {
-        expect(await simulate({ hourly: true })).to.deep.equal([
-            [
-                'request',
-                [
-                    'windows-one',
-                ],
-            ],
-        ]);
+        expect(await simulate({ hourly: true })).to.deep.equal([['request', ['windows-one']]]);
     });
 
     it('does not re-request someone who removed their own request', async () => {
-        const events = [
-            { event: 'review_request_removed', actor: { login: 'windows-one' }, requested_reviewer: { login: 'windows-one' } },
-        ];
-        expect(await simulate({ events })).to.deep.equal([
-            [
-                'request',
-                [
-                    'windows-two',
-                ],
-            ],
-        ]);
+        const events = [{ event: 'review_request_removed', actor: { login: 'windows-one' }, requested_reviewer: { login: 'windows-one' } }];
+        expect(await simulate({ events })).to.deep.equal([['request', ['windows-two']]]);
     });
 
     it('leaves PRs dax already asked about to people in the hourly run', async () => {
-        const events = [
-            { event: 'review_requested', actor: { login: 'daxtheduck' }, requested_reviewer: { login: 'windows-one' } },
-        ];
+        const events = [{ event: 'review_requested', actor: { login: 'daxtheduck' }, requested_reviewer: { login: 'windows-one' } }];
         expect(await simulate({ events, hourly: true })).to.deep.equal([]);
     });
 
     it('spreads one hourly sweep across reviewers', async () => {
         expect(await simulate({ hourly: true, pullCount: 2 })).to.deep.equal([
-            [
-                'request',
-                [
-                    'windows-one',
-                ],
-            ],
-            [
-                'request',
-                [
-                    'windows-two',
-                ],
-            ],
+            ['request', ['windows-one']],
+            ['request', ['windows-two']],
         ]);
     });
 
     it('reports a failing PR without throwing', async () => {
         expect(await simulate({ failFiles: true })).to.deep.equal([
-            [
-                'error',
-                '#7: API unavailable',
-            ],
-            [
-                'failed',
-                'Could not process #7',
-            ],
+            ['error', '#7: API unavailable'],
+            ['failed', 'Could not process #7'],
         ]);
     });
 });

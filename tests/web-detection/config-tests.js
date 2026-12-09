@@ -108,12 +108,7 @@ describe('webDetection config tests', () => {
             const detectors = new Set(
                 latestConfigs.flatMap((config) =>
                     detectorViews(config).flatMap(({ detectors: groups }) =>
-                        Object.entries(groups).flatMap(
-                            ([
-                                group,
-                                entries,
-                            ]) => Object.keys(entries).map((id) => `${group}.${id}`),
-                        ),
+                        Object.entries(groups).flatMap(([group, entries]) => Object.keys(entries).map((id) => `${group}.${id}`)),
                     ),
                 ),
             );

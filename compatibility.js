@@ -40,9 +40,7 @@ function additionalCheckDisabledDomains(settings) {
     const domains = [];
     for (const change of settings?.conditionalChanges ?? []) {
         const disables = change.patchSettings?.some((op) => op.path === '/additionalCheck' && op.value === 'disabled');
-        const blocks = [
-            change.condition,
-        ].flat();
+        const blocks = [change.condition].flat();
         const onlyDomains = blocks.every((block) => block && Object.keys(block).length === 1 && typeof block.domain === 'string');
         if (disables && onlyDomains) {
             domains.push(...blocks.map((block) => block.domain));

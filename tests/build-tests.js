@@ -612,32 +612,23 @@ describe('compatFunctions.v5', () => {
     });
 
     describe('navigatorInterface additionalCheck domains', () => {
-        const turnOff = [
-            { op: 'replace', path: '/additionalCheck', value: 'disabled' },
-        ];
+        const turnOff = [{ op: 'replace', path: '/additionalCheck', value: 'disabled' }];
         const settings = {
             additionalCheck: 'enabled',
             conditionalChanges: [
                 {
-                    condition: [
-                        { domain: 'a.com' },
-                        { domain: 'b.com' },
-                    ],
+                    condition: [{ domain: 'a.com' }, { domain: 'b.com' }],
                     patchSettings: turnOff,
                 },
                 { condition: { domain: 'c.com' }, patchSettings: turnOff },
                 { condition: { domain: 'd.com', context: { top: true } }, patchSettings: turnOff },
                 {
                     condition: { domain: 'e.com' },
-                    patchSettings: [
-                        { op: 'replace', path: '/other', value: 'disabled' },
-                    ],
+                    patchSettings: [{ op: 'replace', path: '/other', value: 'disabled' }],
                 },
                 {
                     condition: { experiment: { experimentName: 'exp', cohort: 'treatment' } },
-                    patchSettings: [
-                        { op: 'replace', path: '/additionalCheck', value: 'enabled' },
-                    ],
+                    patchSettings: [{ op: 'replace', path: '/additionalCheck', value: 'enabled' }],
                 },
             ],
         };
@@ -645,10 +636,7 @@ describe('compatFunctions.v5', () => {
             features: {
                 navigatorInterface: {
                     state: 'enabled',
-                    exceptions: [
-                        { domain: 'b.com' },
-                        { domain: 'z.com' },
-                    ],
+                    exceptions: [{ domain: 'b.com' }, { domain: 'z.com' }],
                     settings,
                 },
                 otherFeature: { state: 'enabled', exceptions: [], settings },

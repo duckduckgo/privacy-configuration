@@ -35,12 +35,7 @@ export const RESTRICTED_API_LIST = [
 ];
 
 /** @type {Record<string, Omit<RestrictedApi, 'name'>>} */
-export const RESTRICTED_APIS = Object.fromEntries(
-    RESTRICTED_API_LIST.map(({ name, ...api }) => [
-        name,
-        api,
-    ]),
-);
+export const RESTRICTED_APIS = Object.fromEntries(RESTRICTED_API_LIST.map(({ name, ...api }) => [name, api]));
 
 /**
  * The RESTRICTED_APIS names each detector may use, keyed `group.detector`. A detector is registered

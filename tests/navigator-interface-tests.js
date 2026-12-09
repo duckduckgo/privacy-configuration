@@ -23,13 +23,7 @@ function builtFeature(version, plat) {
 function additionalCheckOffConditions(feature) {
     return (feature.settings?.conditionalChanges ?? [])
         .filter((change) => change.patchSettings.some((op) => op.path === '/additionalCheck' && op.value === 'disabled'))
-        .map((change) =>
-            Array.isArray(change.condition)
-                ? change.condition
-                : [
-                      change.condition,
-                  ],
-        );
+        .map((change) => (Array.isArray(change.condition) ? change.condition : [change.condition]));
 }
 
 /**
