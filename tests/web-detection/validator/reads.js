@@ -2,6 +2,7 @@
 import { child, expectPosition, fail } from './context.js';
 import { bindItem, checkExpr, sourceType } from './expressions.js';
 import { API_ALLOWLIST, BUILTIN_RETURN_TYPES, FUNCTION_READS, LIST_CONDITION, apiBody } from './grammar.js';
+import { RESTRICTED_APIS } from './restricted-apis.js';
 import { checkPredicate } from './predicates.js';
 import {
     UNKNOWN,
@@ -104,7 +105,8 @@ export function checkApi(body, position, scope, ctx, path, root, asFunction = fa
 /**
  * Check one name an `api` reads: listed, and called exactly when it is a method. A method is also
  * read as a function before `apply` or `call`, and as the last name of an `args` entry, where its
- * listing as a method names the function the receiving method may call.
+ * listing as a method names the function the receiving method may call. A namespace is read only
+ * before another name.
  *
  * @param {string} name
  * @param {boolean} isCall
@@ -114,11 +116,20 @@ export function checkApi(body, position, scope, ctx, path, root, asFunction = fa
  * @param {boolean} [asArgument] - whether the value is an `args` entry
  */
 function checkApiName(name, isCall, ctx, path, next, asArgument = false) {
-    const kind = Object.hasOwn(API_ALLOWLIST, name) ? API_ALLOWLIST[name] : undefined;
-    if (!kind) {
+    const restricted = Object.hasOwn(RESTRICTED_APIS, name) ? RESTRICTED_APIS[name] : undefined;
+    const kind = Object.hasOwn(API_ALLOWLIST, name) ? API_ALLOWLIST[name] : restricted?.kind;
+    if (restricted && !ctx.restrictedApis.has(name)) {
+        fail(
+            ctx,
+            path,
+            `\`api\` reads "${name}", which ${restricted.reason}, and RESTRICTED_API_DETECTORS doesn't register this detector for it`,
+        );
+    } else if (!kind) {
         fail(ctx, path, `\`api\` reads "${name}", which is not in API_ALLOWLIST`);
     } else if (isCall && kind !== 'method') {
         fail(ctx, path, `calls "${name}", which API_ALLOWLIST records as a ${kind}`);
+    } else if (kind === 'namespace' && next === undefined) {
+        fail(ctx, path, `reads the namespace "${name}" as a value; a namespace is read only before another name`);
     } else if (!isCall && kind === 'method' && !asArgument && !(next !== undefined && FUNCTION_READS.includes(next))) {
         fail(
             ctx,
@@ -174,6 +185,8 @@ function checkCallArgs(apiPath, args, argTypes, ctx, path) {
         fail(ctx, `${path}[1]`, '`apply` takes its arguments as a selected list or `{"expr": [...]}`');
     }
     const method = isApply ? apiPath.slice(0, -'.apply'.length) : apiPath;
+    // A reviver would call a function config gives it
+    if (method === 'JSON.parse' && args.length > 1) fail(ctx, `${path}[1]`, '`JSON.parse` takes one argument');
     if (method !== 'Math.max') return;
     const numbers = isApply ? argTypes.slice(1, 2).map(itemOf) : argTypes;
     numbers.forEach((type, index) => {

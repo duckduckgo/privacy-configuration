@@ -10,7 +10,7 @@
     "check-revoked-bundle-signing-keys": "node scripts/check-revoked-bundle-signing-keys.mjs",
     "lint": "npm run check-lockfile && eslint . && oxfmt --check && node scripts/format-json.mjs --check",
     "lint-fix": "npm run check-lockfile && eslint . --fix && oxfmt && node scripts/format-json.mjs",
-    "tsc": "tsc && tsc -p tests/web-detection",
+    "tsc": "tsc && tsc -p tests/web-detection && tsc -p .github/scripts",
     "tsc-watch": "tsc --watch",
     "unit-tests": "mocha './tests/**/*.js'",
     "build": "node index.js",

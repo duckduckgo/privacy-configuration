@@ -1,0 +1,46 @@
+# Who can approve which files.
+#
+# CODEOWNERS makes @daxtheduck the only code owner for these paths, so GitHub never requests a whole team.
+# .github/workflows/approvers.yml reads this file instead: when someone listed here approves the head commit,
+# dax approves on their behalf, and when nobody has, dax requests one reviewer.
+#
+# Same syntax as CODEOWNERS: the last matching line wins, and any one owner on that line can approve.
+# Start top-level directories with / so that features/ does not also match schema/features/.
+# @daxtheduck on a line means the auto-approval in auto-respond-pr.yml may approve those files with no human.
+# Never requested: anyone in the REVIEWER_DENY_LIST Actions variable. They can still approve through their teams.
+# PRs from forks are not supported: dax never approves or requests reviewers for them.
+#
+# Keep in step with /CODEOWNERS, which still decides two things here:
+# - paths with human code owners (build code, package files, .github/) never reach this file, so lines for them do nothing
+# - on files dax opens PRs for, only the people CODEOWNERS names next to dax can approve dax's own PRs
+
+# Config AoR & Breakage owners
+* @duckduckgo/config-aor @duckduckgo/breakage-aor @duckduckgo/breakage
+
+# Breakage triage and Content Scope Scripts AoR owners
+schema/features/ @duckduckgo/config-aor @duckduckgo/breakage-aor @duckduckgo/breakage @duckduckgo/content-scope-scripts-owners
+/features/ @daxtheduck @duckduckgo/config-aor @duckduckgo/breakage-aor @duckduckgo/breakage @duckduckgo/content-scope-scripts-owners
+/overrides/ @daxtheduck @duckduckgo/config-aor @duckduckgo/breakage-aor @duckduckgo/breakage @duckduckgo/content-scope-scripts-owners
+
+# Feature owners
+features/ad-click-attribution.json @daxtheduck @duckduckgo/config-aor @englehardt @duckduckgo/breakage-aor @duckduckgo/breakage @duckduckgo/content-scope-scripts-owners
+features/amp-links.json @daxtheduck @duckduckgo/config-aor @joshliebe @duckduckgo/breakage-aor @duckduckgo/breakage @duckduckgo/content-scope-scripts-owners
+features/app-tracker-protection.json @daxtheduck @duckduckgo/config-aor @aitorvs @nshuba @duckduckgo/breakage-aor @duckduckgo/breakage @duckduckgo/content-scope-scripts-owners
+features/autofill.json @daxtheduck @duckduckgo/config-aor @GioSensation @duckduckgo/breakage-aor @duckduckgo/breakage @duckduckgo/content-scope-scripts-owners
+features/autoconsent.json @daxtheduck @duckduckgo/config-aor @muodov @sammacbeth @duckduckgo/breakage-aor @duckduckgo/breakage @duckduckgo/content-scope-scripts-owners
+features/fingerprinting-* @daxtheduck @duckduckgo/config-aor @englehardt @duckduckgo/breakage-aor @duckduckgo/breakage @duckduckgo/content-scope-scripts-owners
+features/element-hiding.json @daxtheduck @duckduckgo/config-aor @jonathanKingston @dharb @duckduckgo/breakage-aor @duckduckgo/breakage @duckduckgo/content-scope-scripts-owners
+features/click-to-load.json @daxtheduck @duckduckgo/config-aor @ladamski @duckduckgo/breakage-aor @duckduckgo/breakage @duckduckgo/content-scope-scripts-owners
+features/click-to-play.json @daxtheduck @duckduckgo/config-aor @ladamski @duckduckgo/breakage-aor @duckduckgo/breakage @duckduckgo/content-scope-scripts-owners
+features/tracker-allowlist.json @daxtheduck @duckduckgo/config-aor @duckduckgo/breakage-aor @duckduckgo/breakage @duckduckgo/content-scope-scripts-owners
+features/incontext-signup.json @daxtheduck @duckduckgo/config-aor @duckduckgo/breakage-aor @duckduckgo/breakage @duckduckgo/content-scope-scripts-owners
+features/web-detection.json @daxtheduck @duckduckgo/config-aor @jdorweiler @GuiltyDolphin @duckduckgo/breakage-aor @duckduckgo/breakage @duckduckgo/content-scope-scripts-owners
+features/web-interference-detection.json @daxtheduck @duckduckgo/config-aor @jdorweiler @GuiltyDolphin @duckduckgo/breakage-aor @duckduckgo/breakage @duckduckgo/content-scope-scripts-owners
+
+# Platform owners
+overrides/browsers/ @daxtheduck @duckduckgo/config-aor @duckduckgo/extension-owners @duckduckgo/breakage-aor @duckduckgo/breakage @duckduckgo/content-scope-scripts-owners
+overrides/android-override.json @daxtheduck @duckduckgo/config-aor @duckduckgo/android-devs @duckduckgo/breakage-aor @duckduckgo/breakage @duckduckgo/content-scope-scripts-owners
+overrides/extension-override.json @daxtheduck @duckduckgo/config-aor @duckduckgo/extension-owners @duckduckgo/breakage-aor @duckduckgo/breakage @duckduckgo/content-scope-scripts-owners
+overrides/ios-override.json @daxtheduck @duckduckgo/config-aor @duckduckgo/apple-devs @duckduckgo/breakage-aor @duckduckgo/breakage @duckduckgo/content-scope-scripts-owners
+overrides/macos-override.json @daxtheduck @duckduckgo/config-aor @duckduckgo/apple-devs @duckduckgo/breakage-aor @duckduckgo/breakage @duckduckgo/content-scope-scripts-owners
+overrides/windows-override.json @daxtheduck @duckduckgo/config-aor @duckduckgo/team-windows-development @duckduckgo/breakage-aor @duckduckgo/breakage @duckduckgo/content-scope-scripts-owners
