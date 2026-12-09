@@ -1,0 +1,51 @@
+# Approve as dax on behalf of the owners in .github/APPROVERS, or request one of them.
+#
+# Runs after "Auto Respond to PR", which runs on pushes and on reviews, so a PR that auto-approval passes is never sent to a person.
+# The hourly run catches PRs that never trigger it, such as those opened with GITHUB_TOKEN by msp-filter-stale.yml.
+# workflow_run and schedule always run this file from the default branch and this job never checks out PR code,
+# so a PR cannot change what holds PRIVACY_CONFIG_PAT here.
+# PRs from forks are not supported and are skipped.
+
+name: Approvers
+
+on:
+    workflow_run:
+        workflows:
+            - Auto Respond to PR
+        types:
+            - completed
+    # Hourly, for PRs that never trigger Auto Respond to PR: events created with GITHUB_TOKEN do not start workflows,
+    # and msp-filter-stale.yml opens its daily PR with it. Such a PR gets a reviewer within about 75 minutes.
+    schedule:
+        - cron: '17 * * * *'
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    approvers:
+        runs-on: ubuntu-latest
+        concurrency: approvers-${{ github.event.workflow_run.head_sha || 'all' }}
+
+        steps:
+            - name: Checkout rules and scripts
+              uses: actions/checkout@v6
+              with:
+                  sparse-checkout: |
+                      .github/scripts
+                      .github/APPROVERS
+                      CODEOWNERS
+                  sparse-checkout-cone-mode: false
+
+            - name: Approve or request a reviewer
+              uses: actions/github-script@v9
+              env:
+                  # Logins never requested for review, separated by commas or spaces. Kept out of the public repo.
+                  REVIEWER_DENY_LIST: ${{ vars.REVIEWER_DENY_LIST }}
+              with:
+                  # Must be able to read team membership (read:org) as well as review and request reviews.
+                  github-token: ${{ secrets.PRIVACY_CONFIG_PAT }}
+                  script: |
+                      const { run } = await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/approvers-workflow.mjs`);
+                      await run({ github, context, core, workspace: process.env.GITHUB_WORKSPACE, denyList: process.env.REVIEWER_DENY_LIST });
