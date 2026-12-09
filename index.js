@@ -28,7 +28,7 @@ import {
 } from './constants.js';
 
 import platforms from './platforms.js';
-import { compatFunctions, removeEolFeatures } from './compatibility.js';
+import { additionalCheckDisabledDomains, compatFunctions, removeEolFeatures } from './compatibility.js';
 
 const defaultConfig = {
     readme: 'https://github.com/duckduckgo/privacy-configuration',
@@ -347,6 +347,16 @@ async function buildPlatforms() {
                     } else {
                         platformConfig.features[key][platformKey] = platformOverride.features[key][platformKey];
                     }
+                }
+
+                // C-S-S ignores additionalCheck before 11.7.0, so we list the domains whose navigatorInterface patches turn
+                // it off as exceptions too. Android's v6 config leaves them out so the contentScopeExperiment13 cohorts
+                // determine whether navigatorInterface runs there, and compatibility.js adds them to its v5 config.
+                if (key === 'navigatorInterface' && platform !== 'android') {
+                    const adBlockWallExceptions = additionalCheckDisabledDomains(platformConfig.features[key].settings)
+                        .sort()
+                        .map((domain) => ({ domain }));
+                    platformConfig.features[key].exceptions = platformConfig.features[key].exceptions.concat(adBlockWallExceptions);
                 }
 
                 if (platformOverride.features[key].exceptions) {

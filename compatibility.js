@@ -36,7 +36,7 @@ export function removeEolFeatures(config, version) {
  * @param {any} settings - the feature's settings
  * @returns {string[]}
  */
-function additionalCheckDisabledDomains(settings) {
+export function additionalCheckDisabledDomains(settings) {
     const domains = [];
     for (const change of settings?.conditionalChanges ?? []) {
         const disables = change.patchSettings?.some((op) => op.path === '/additionalCheck' && op.value === 'disabled');
