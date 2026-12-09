@@ -32,15 +32,52 @@ const statusOf = (error) => (error && typeof error === 'object' && 'status' in e
 const messageOf = (error) => (error instanceof Error ? error.message : String(error));
 
 /**
- * @param {{ github: Octokit, context: Context, core: Core, workspace: string, denyList: string | undefined }} options
+ * Reads team members to use when the token cannot list a team, as JSON: { "@org/team": ["login", ...] }.
+ * A stopgap until the token can read team membership; the live list wins whenever it can be read.
+ * @param {string | undefined} value
+ * @param {Core} core
+ * @returns {Map<string, string[]>}
  */
-export async function run({ github, context, core, workspace, denyList }) {
+export function parseTeamFallback(value, core) {
+    /** @type {Map<string, string[]>} */
+    const fallback = new Map();
+    if (!value || !value.trim()) return fallback;
+    let parsed;
+    try {
+        parsed = JSON.parse(value);
+    } catch {
+        // The message would quote the secret, so it is left out.
+        core.warning('The team fallback is not valid JSON, so it is ignored');
+        return fallback;
+    }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        core.warning('The team fallback is not a JSON object, so it is ignored');
+        return fallback;
+    }
+    for (const [
+        team,
+        logins,
+    ] of Object.entries(parsed)) {
+        if (!Array.isArray(logins)) continue;
+        fallback.set(
+            team.toLowerCase(),
+            logins.filter((login) => typeof login === 'string' && login).map((login) => login.toLowerCase()),
+        );
+    }
+    return fallback;
+}
+
+/**
+ * @param {{ github: Octokit, context: Context, core: Core, workspace: string, denyList: string | undefined, teamFallback?: string }} options
+ */
+export async function run({ github, context, core, workspace, denyList, teamFallback }) {
     const { owner, repo } = context.repo;
     const workflowRun = context.payload.workflow_run;
 
     const codeownersRules = parseOwnersFile(fs.readFileSync(path.join(workspace, 'CODEOWNERS'), 'utf8'));
     const approverRules = parseOwnersFile(fs.readFileSync(path.join(workspace, '.github/APPROVERS'), 'utf8'));
     const denied = parseDenyList(denyList);
+    const fallbackMembers = parseTeamFallback(teamFallback, core);
 
     /** @type {Map<string, string[]>} */
     const teamMembers = new Map();
@@ -75,10 +112,17 @@ export async function run({ github, context, core, workspace, denyList }) {
                         members.map((m) => m.login.toLowerCase()),
                     );
                 } catch (error) {
-                    if (statusOf(error) !== 404) throw error;
-                    // A misspelt or deleted team in APPROVERS should not block the other owners.
-                    core.warning(`${entry} in .github/APPROVERS was not found, fix or remove it`);
-                    teamMembers.set(entry, []);
+                    const fallback = fallbackMembers.get(entry.toLowerCase());
+                    if (statusOf(error) === 403 && fallback) {
+                        // The token cannot read team membership, so use the list kept in the APPROVERS_TEAM_FALLBACK secret.
+                        core.warning(`Cannot list ${entry}, using its ${fallback.length} members from the team fallback`);
+                        teamMembers.set(entry, fallback);
+                    } else {
+                        if (statusOf(error) !== 404) throw error;
+                        // A misspelt or deleted team in APPROVERS should not block the other owners.
+                        core.warning(`${entry} in .github/APPROVERS was not found, fix or remove it`);
+                        teamMembers.set(entry, []);
+                    }
                 }
             }
             membersOf.set(entry, teamMembers.get(entry) || []);

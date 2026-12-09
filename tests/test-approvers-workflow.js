@@ -36,6 +36,8 @@ async function simulate({
         'outside-reviewer',
     ],
     changedFiles = files.length,
+    forbiddenTeams = false,
+    teamFallback,
 } = {}) {
     const actions = [];
     const members = fixtureMembers();
@@ -101,6 +103,7 @@ async function simulate({
                     ],
                 }));
             if (method === 'listMembersInOrg') {
+                if (forbiddenTeams) throw Object.assign(new Error('Resource not accessible by personal access token'), { status: 403 });
                 const team = members.get(`@${args.org}/${args.team_slug}`);
                 if (!team) throw Object.assign(new Error('Not Found'), { status: 404 });
                 return team.map((login) => ({ login }));
@@ -141,7 +144,7 @@ async function simulate({
     const log = console.log;
     console.log = () => {};
     try {
-        await run({ github, context, core, workspace: makeWorkspace(), denyList: 'lead-one, windows-lead' });
+        await run({ github, context, core, workspace: makeWorkspace(), denyList: 'lead-one, windows-lead', teamFallback });
     } finally {
         console.log = log;
     }
@@ -428,5 +431,92 @@ describe('approvers workflow', () => {
                 'Could not process #7',
             ],
         ]);
+    });
+    describe('when the token cannot list teams', () => {
+        const fallback = JSON.stringify({
+            '@duckduckgo/config-aor': [
+                'Config-One',
+            ],
+            '@duckduckgo/breakage': [
+                'breakage-one',
+            ],
+            '@duckduckgo/platform-windows': [
+                'windows-one',
+                'windows-two',
+            ],
+        });
+        const usingFallback = (team, count) => [
+            'warning',
+            `Cannot list ${team}, using its ${count} members from the team fallback`,
+        ];
+
+        it('approves on behalf of an owner listed in the team fallback', async () => {
+            const actions = await simulate({
+                forbiddenTeams: true,
+                teamFallback: fallback,
+                reviews: [
+                    review('windows-two', 'APPROVED'),
+                ],
+            });
+            expect(actions).to.deep.include([
+                'approve',
+                'on behalf',
+            ]);
+            expect(actions).to.deep.include(usingFallback('@duckduckgo/platform-windows', 2));
+        });
+
+        it('requests a reviewer from the team fallback', async () => {
+            const actions = await simulate({ forbiddenTeams: true, teamFallback: fallback });
+            expect(
+                actions.filter(
+                    ([
+                        kind,
+                    ]) => kind === 'request',
+                ),
+            ).to.deep.equal([
+                [
+                    'request',
+                    [
+                        'windows-one',
+                    ],
+                ],
+            ]);
+        });
+
+        it('fails the PR when a team is missing from the fallback', async () => {
+            const actions = await simulate({
+                forbiddenTeams: true,
+                teamFallback: JSON.stringify({ '@duckduckgo/config-aor': [] }),
+            });
+            expect(
+                actions.filter(
+                    ([
+                        kind,
+                    ]) => kind !== 'warning',
+                ),
+            ).to.deep.equal([
+                [
+                    'error',
+                    '#7: Resource not accessible by personal access token',
+                ],
+                [
+                    'failed',
+                    'Could not process #7',
+                ],
+            ]);
+        });
+
+        it('ignores a fallback that is not JSON without printing it', async () => {
+            const actions = await simulate({ forbiddenTeams: true, teamFallback: 'secret-login' });
+            expect(actions[0]).to.deep.equal([
+                'warning',
+                'The team fallback is not valid JSON, so it is ignored',
+            ]);
+            expect(JSON.stringify(actions)).not.to.include('secret-login');
+            expect(actions.at(-1)).to.deep.equal([
+                'failed',
+                'Could not process #7',
+            ]);
+        });
     });
 });
