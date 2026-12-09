@@ -13,7 +13,6 @@ type SettingsType = CSSInjectFeatureSettings<{
 }>;
 
 type SubFeatures<VersionType> = {
-    mvpEnabled?: SubFeature<VersionType>;
     softLaunchEnabled?: SubFeature<VersionType>;
 };
 
