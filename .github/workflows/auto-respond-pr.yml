@@ -95,7 +95,10 @@ jobs:
                   ref: ${{ github.event.pull_request.head.ref }}
                   repository: ${{ github.event.pull_request.head.repo.full_name }}
                   path: pr
+                  # Full history so the PR can be rebased onto the base branch below, but without old file contents,
+                  # which made this step take over a minute. Git fetches the contents the rebase needs on demand.
                   fetch-depth: 0
+                  filter: blob:none
 
             - name: Use Node.js
               uses: actions/setup-node@v6
