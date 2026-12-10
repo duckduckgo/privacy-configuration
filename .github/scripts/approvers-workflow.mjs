@@ -54,10 +54,7 @@ export function parseTeamFallback(value, core) {
         core.warning('The team fallback is not a JSON object, so it is ignored');
         return fallback;
     }
-    for (const [
-        team,
-        logins,
-    ] of Object.entries(parsed)) {
+    for (const [team, logins] of Object.entries(parsed)) {
         if (!Array.isArray(logins)) continue;
         fallback.set(
             team.toLowerCase(),
