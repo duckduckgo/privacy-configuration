@@ -51,6 +51,7 @@ import { ExtensionManagementFeature } from './features/extension-management';
 import { ExtensionsCatalogFeature } from './features/extensions-catalog';
 import { ChromeWebstorePatchingFeature } from './features/chrome-webstore-patching';
 import { PrivacyProFeature } from './features/privacy-pro';
+import { AdmiralStubFeature } from './features/admiral-stub';
 
 export { WebCompatSettings } from './features/webcompat';
 export { DuckPlayerSettings } from './features/duckplayer';
@@ -133,6 +134,7 @@ export type ConfigV6<VersionType> = {
         extensionsCatalog?: ExtensionsCatalogFeature<VersionType>;
         chromeWebstorePatching?: ChromeWebstorePatchingFeature<VersionType>;
         privacyPro?: PrivacyProFeature<VersionType>;
+        admiralStub?: AdmiralStubFeature<VersionType>;
     };
     unprotectedTemporary: SiteException[];
 };
