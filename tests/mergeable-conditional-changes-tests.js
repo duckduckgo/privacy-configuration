@@ -113,6 +113,67 @@ describe('findMergeableConditionalChanges', () => {
         expect(findMergeableConditionalChanges(settings)).to.deep.equal([]);
     });
 
+    it('skips removing an array index, which takes the next element when run twice', () => {
+        const removeFirst = [
+            { op: 'remove', path: '/list/0' },
+        ];
+        const settings = {
+            list: [
+                'a',
+                'b',
+            ],
+            conditionalChanges: [
+                {
+                    condition: [
+                        { domain: 'a.test' },
+                    ],
+                    patchSettings: removeFirst,
+                },
+                {
+                    condition: [
+                        { domain: 'b.test' },
+                    ],
+                    patchSettings: removeFirst,
+                },
+            ],
+        };
+        expect(findMergeableConditionalChanges(settings)).to.deep.equal([]);
+    });
+
+    it('groups removing a named key', () => {
+        const removeKey = [
+            { op: 'remove', path: '/key' },
+        ];
+        const settings = {
+            key: 'a',
+            conditionalChanges: [
+                {
+                    condition: [
+                        { domain: 'a.test' },
+                    ],
+                    patchSettings: removeKey,
+                },
+                {
+                    condition: [
+                        { domain: 'b.test' },
+                    ],
+                    patchSettings: removeKey,
+                },
+            ],
+        };
+        expect(findMergeableConditionalChanges(settings)).to.deep.equal([
+            {
+                indexes: [
+                    0,
+                    1,
+                ],
+                blocks: 2,
+            },
+        ]);
+        const client = { injectName: 'android', version: undefined, cohorts: {}, domain: 'a.test' };
+        expect(applyConditionalChanges(mergeConditionalChanges(settings), client).settings.key).to.equal(undefined);
+    });
+
     it('folds legacy domain entries into condition blocks with the same result', () => {
         const patch = [
             { op: 'replace', path: '/state', value: 'enabled' },

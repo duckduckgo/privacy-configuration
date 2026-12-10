@@ -4,7 +4,7 @@
  *
  * Merging B into A is the same config for every client when:
  * - A and B have deep-equal `patchSettings`;
- * - the patch is idempotent (only `add`/`replace` of a fixed object key, or `remove`), so a client that
+ * - the patch is idempotent (only `add`, `replace` or `remove` of a named object key), so a client that
  *   matched both and ran it twice gets what one run gives; and
  * - every entry between A and B writes paths disjoint from the patch's, so moving B up to A
  *   cannot reorder writes to the same value; and
@@ -28,8 +28,9 @@ function canonical(value) {
 /** @param {any[]} patch */
 function isIdempotent(patch) {
     return patch.every((op) => {
-        if (op.op === 'remove') return true;
-        if (op.op !== 'add' && op.op !== 'replace') return false;
+        // Run twice, `remove` of a named key fails and skips the second run, but `remove` of an array
+        // index takes the next element.
+        if (op.op !== 'add' && op.op !== 'replace' && op.op !== 'remove') return false;
         const last = op.path.split('/').pop();
         return last !== '-' && !/^\d+$/.test(last);
     });
