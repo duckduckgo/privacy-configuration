@@ -2859,7 +2859,10 @@
                 },
                 "domains": [
                     {
-                        "domain": "www.youtube.com",
+                        "domain": [
+                            "www.youtube.com",
+                            "m.youtube.com"
+                        ],
                         "patchSettings": [
                             {
                                 "op": "replace",
@@ -2877,16 +2880,6 @@
                             {
                                 "op": "replace",
                                 "path": "/overlays/serpProxy/state",
-                                "value": "enabled"
-                            }
-                        ]
-                    },
-                    {
-                        "domain": "m.youtube.com",
-                        "patchSettings": [
-                            {
-                                "op": "replace",
-                                "path": "/overlays/youtube/state",
                                 "value": "enabled"
                             }
                         ]
@@ -3396,32 +3389,10 @@
                         "condition": [
                             {
                                 "urlPattern": "https://www.nytimes.com/games/*"
-                            }
-                        ],
-                        "patchSettings": [
-                            {
-                                "op": "add",
-                                "path": "/isLockedPage",
-                                "value": "enabled"
-                            }
-                        ]
-                    },
-                    {
-                        "condition": [
+                            },
                             {
                                 "urlPattern": "https://www.merriam-webster.com/games/*"
-                            }
-                        ],
-                        "patchSettings": [
-                            {
-                                "op": "add",
-                                "path": "/isLockedPage",
-                                "value": "enabled"
-                            }
-                        ]
-                    },
-                    {
-                        "condition": [
+                            },
                             {
                                 "urlPattern": "https://squigdle.com/*"
                             }
