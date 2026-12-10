@@ -551,6 +551,71 @@
             3250,
             5250
         ],
+        "conditionalChanges": [
+            {
+                "condition": [
+                    {
+                        "injectName": "android",
+                        "internal": true
+                    },
+                    {
+                        "injectName": "android",
+                        "experiment": {
+                            "experimentName": "contentScopeExperiment10",
+                            "cohort": "treatment"
+                        }
+                    }
+                ],
+                "patchSettings": [
+                    {
+                        "op": "replace",
+                        "path": "/hideTimeouts",
+                        "value": [
+                            0,
+                            100,
+                            500,
+                            1000,
+                            2000
+                        ]
+                    },
+                    {
+                        "op": "replace",
+                        "path": "/unhideTimeouts",
+                        "value": [
+                            3250
+                        ]
+                    }
+                ]
+            },
+            {
+                "condition": {
+                    "injectName": "android",
+                    "internal": true
+                },
+                "patchSettings": [
+                    {
+                        "op": "add",
+                        "path": "/emptyCheck",
+                        "value": "walk"
+                    }
+                ]
+            },
+            {
+                "condition": {
+                    "experiment": {
+                        "experimentName": "contentScopeExperiment14",
+                        "cohort": "treatment"
+                    }
+                },
+                "patchSettings": [
+                    {
+                        "op": "add",
+                        "path": "/emptyCheck",
+                        "value": "walk"
+                    }
+                ]
+            }
+        ],
         "mediaAndFormSelectors": "video,canvas,embed,object,audio,map,form,input,textarea,select,option",
         "adLabelStrings": [
             "ad",
@@ -2108,6 +2173,15 @@
                 ]
             },
             {
+                "domain": "goducks.com",
+                "rules": [
+                    {
+                        "selector": ".ad",
+                        "type": "override"
+                    }
+                ]
+            },
+            {
                 "domain": [
                     "google.ca",
                     "google.com",
@@ -2164,19 +2238,19 @@
                 ]
             },
             {
-                "domain": "gute-garne.de",
+                "domain": "guard.io",
                 "rules": [
                     {
-                        "selector": ".ad",
+                        "selector": "#credential_picker_container",
                         "type": "override"
                     }
                 ]
             },
             {
-                "domain": "guard.io",
+                "domain": "gute-garne.de",
                 "rules": [
                     {
-                        "selector": "#credential_picker_container",
+                        "selector": ".ad",
                         "type": "override"
                     }
                 ]
@@ -2237,18 +2311,6 @@
                 ]
             },
             {
-                "domain": "houstonchronicle.com",
-                "rules": [
-                    {
-                        "type": "disable-default"
-                    },
-                    {
-                        "selector": "[id*='google_ads_iframe']",
-                        "type": "hide-empty"
-                    }
-                ]
-            },
-            {
                 "domain": "hindustantimes.com",
                 "rules": [
                     {
@@ -2274,6 +2336,18 @@
                     {
                         "selector": "[id^='div-gpt-ad-']",
                         "type": "closest-empty"
+                    }
+                ]
+            },
+            {
+                "domain": "houstonchronicle.com",
+                "rules": [
+                    {
+                        "type": "disable-default"
+                    },
+                    {
+                        "selector": "[id*='google_ads_iframe']",
+                        "type": "hide-empty"
                     }
                 ]
             },
@@ -2694,6 +2768,15 @@
                     {
                         "selector": "#zdn-adblock-overlay",
                         "type": "hide"
+                    }
+                ]
+            },
+            {
+                "domain": "linkvertise.com",
+                "rules": [
+                    {
+                        "selector": ".ad-wrapper",
+                        "type": "override"
                     }
                 ]
             },
@@ -3582,7 +3665,7 @@
                         "type": "hide"
                     },
                     {
-                        "selector": "shreddit-experience-tree[active-experiences*=\"app_selector\"], .XPromoBlockingModal, .XPromoInFeed, .xPromoAppStoreFooter, #configured-xpromo-blocking_xpromo_nsfw_blocking, #configured-xpromo-unrated_block, .configured-xpromo-full-screen, .configured-xpromo-bottom-sheet, #xpromo-bottom-sheet[aria-label*=\"See Reddit in...\"], #xpromo-bottom-sheet[aria-label*=\"See this post in...\"], .AppSelectorModal__body, .XPromoBottomBar, [bundlename=\"bottom_bar_xpromo\"], [data-testid=\"bottom-sheet-upsell-wrapper\"], [slot=\"use-app\"], bottom-bar[app-link-params], xpromo-app-selector, .mobile-web-redirect-bar, .upsell_banner",
+                        "selector": "shreddit-experience-tree[active-experiences*=\"app_selector\"], .XPromoBlockingModal, .XPromoInFeed, .xPromoAppStoreFooter, #configured-xpromo-blocking_xpromo_nsfw_blocking, #configured-xpromo-unrated_block, .configured-xpromo-full-screen, .configured-xpromo-bottom-sheet, .configured-xpromo, #xpromo-bottom-sheet[aria-label*=\"See Reddit in...\"], #xpromo-bottom-sheet[aria-label*=\"See this post in...\"], .AppSelectorModal__body, .XPromoBottomBar, [bundlename=\"bottom_bar_xpromo\"], [data-testid=\"bottom-sheet-upsell-wrapper\"], [slot=\"use-app\"], bottom-bar[app-link-params], xpromo-app-selector, .mobile-web-redirect-bar, .upsell_banner",
                         "type": "hide"
                     },
                     {
@@ -3763,6 +3846,17 @@
                 "domain": "sfchronicle.com",
                 "rules": [
                     {
+                        "type": "disable-default"
+                    },
+                    {
+                        "selector": "[class*='belowMastheadWrapper']",
+                        "type": "hide-empty"
+                    },
+                    {
+                        "selector": "[data-block-type='ad']",
+                        "type": "hide-empty"
+                    },
+                    {
                         "selector": "[class*='belowMastheadWrapper']",
                         "type": "hide-empty"
                     }
@@ -3821,6 +3915,15 @@
                     {
                         "selector": ".top-ad",
                         "type": "hide"
+                    }
+                ]
+            },
+            {
+                "domain": "smithsonianmag.com",
+                "rules": [
+                    {
+                        "selector": ".harzsgqwhvxtyit3fqb0yixss3ng",
+                        "type": "hide-empty"
                     }
                 ]
             },
@@ -4513,11 +4616,11 @@
                         "type": "hide-empty"
                     },
                     {
-                        "selector": "[data-pw='top-center-ad']",
+                        "selector": "[data-pw='top-center-ad'], .cls-ad-top-center",
                         "type": "hide"
                     },
                     {
-                        "selector": "[id^='sda-WFPAD-'], .native-ad-item, .stream-ad",
+                        "selector": "[id^='sda-WFPAD-'], .native-ad-item, .stream-ad, .native-ad, .ad-item",
                         "type": "hide-empty"
                     }
                 ]
@@ -4664,6 +4767,10 @@
                     },
                     {
                         "selector": "#toast:has(> #text-container > yt-formatted-string#text.yt-notification-action-renderer)",
+                        "type": "hide"
+                    },
+                    {
+                        "selector": ".ytSnackbarContainerOpened:has(.snackbarViewModelEngagementBarWrapper .snackbarViewModelTitle > .ytAttributedStringWhiteSpacePreWrap[style]):not(:has(button))",
                         "type": "hide"
                     }
                 ]
@@ -4843,22 +4950,6 @@
                     },
                     {
                         "selector": "ins.adsbygoogle",
-                        "type": "hide-empty"
-                    }
-                ]
-            },
-            {
-                "domain": "sfchronicle.com",
-                "rules": [
-                    {
-                        "type": "disable-default"
-                    },
-                    {
-                        "selector": "[data-block-type='ad']",
-                        "type": "hide-empty"
-                    },
-                    {
-                        "selector": "[class*='belowMastheadWrapper']",
                         "type": "hide-empty"
                     }
                 ]

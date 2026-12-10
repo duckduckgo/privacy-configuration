@@ -33,6 +33,7 @@ import { EventHubFeature } from './features/event-hub';
 import { ContentScopeExperimentsFeature, TdsExperimentsFeature } from './features/experiment-metrics';
 import { RequestBlocklistFeature } from './features/request-blocklist';
 import { UaChBrandsFeature } from './features/ua-ch-brands';
+import { NavigatorInterfaceFeature } from './features/navigator-interface';
 import { TrackerProtectionFeature } from './features/tracker-protection';
 import { UrlPredictorFeature } from './features/url-predictor';
 import { WebDetectionFeature } from './features/web-detection';
@@ -45,6 +46,7 @@ import { DownloadManager } from './features/downloadManager';
 import { WebExtensionsConfig } from './features/web-extensions';
 import { AdBlockingExtensionConfig } from './features/ad-blocking-extension';
 import { TabSuspension } from './features/tab-suspension';
+import { SegmentSkipFeature } from './features/segment-skip';
 import { ExtensionManagementFeature } from './features/extension-management';
 import { ExtensionsCatalogFeature } from './features/extensions-catalog';
 import { ChromeWebstorePatchingFeature } from './features/chrome-webstore-patching';
@@ -54,6 +56,7 @@ export { WebCompatSettings } from './features/webcompat';
 export { DuckPlayerSettings } from './features/duckplayer';
 export { EventHubSettings } from './features/event-hub';
 export { ExperimentMetricsSettings } from './features/experiment-metrics';
+export { DetectorConfig } from './features/web-detection';
 
 export type ExportedSchemas =
     | 'CurrentGenericConfig'
@@ -65,6 +68,7 @@ export type ExportedSchemas =
     | 'DuckPlayerNativeSettings'
     | 'EventHubSettings'
     | 'ExperimentMetricsSettings'
+    | 'DetectorConfig'
     | 'AttributedMetricsFeature';
 
 /**
@@ -114,6 +118,7 @@ export type ConfigV6<VersionType> = {
         elementHiding?: ElementHidingFeature<VersionType>;
         eventHub?: EventHubFeature<VersionType>;
         requestBlocklist?: RequestBlocklistFeature<VersionType>;
+        navigatorInterface?: NavigatorInterfaceFeature<VersionType>;
         trackerProtection?: TrackerProtectionFeature<VersionType>;
         uaChBrands?: UaChBrandsFeature<VersionType>;
         urlPredictor?: UrlPredictorFeature<VersionType>;
@@ -122,6 +127,7 @@ export type ConfigV6<VersionType> = {
         macOSBrowserConfig?: MacOSBrowserConfig<VersionType>;
         iOSBrowserConfig?: IOSBrowserConfig<VersionType>;
         tabSuspension?: TabSuspension<VersionType>;
+        segmentSkip?: SegmentSkipFeature<VersionType>;
         webExtensions?: WebExtensionsConfig<VersionType>;
         extensionManagement?: ExtensionManagementFeature<VersionType>;
         extensionsCatalog?: ExtensionsCatalogFeature<VersionType>;
