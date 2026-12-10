@@ -15,13 +15,14 @@ name: Auto Respond to PR
 
 on:
     pull_request_review:
-    pull_request_target:
+    pull_request:
         types:
             - opened
             - edited
             - closed
             - reopened
             - synchronize
+            - ready_for_review
             - review_requested
 
 jobs:
@@ -29,10 +30,10 @@ jobs:
     # Closes tasks for both merged PRs and abandoned PRs to clean up dead tasks
     # Runs independently of the main workflow
     sync_asana_on_close:
-        if: github.event.action == 'closed' && !github.event.pull_request.head.repo.fork
+        if: github.event.action == 'closed'
         runs-on: ubuntu-latest
         steps:
-            - uses: duckduckgo/action-asana-sync@v11
+            - uses: duckduckgo/action-asana-sync@v17
               with:
                   ASANA_ACCESS_TOKEN: ${{ secrets.ASANA_ACCESS_TOKEN }}
                   ASANA_WORKSPACE_ID: ${{ secrets.ASANA_WORKSPACE_ID }}
@@ -42,7 +43,7 @@ jobs:
                   ASSIGN_PR_AUTHOR: 'true'
 
     auto_respond:
-        if: github.event.action != 'closed' && !github.event.pull_request.head.repo.fork && github.event.pull_request.user.login != 'dependabot[bot]'
+        if: github.event.action != 'closed' && github.event.pull_request.user.login != 'dependabot[bot]'
         runs-on: ubuntu-latest
         concurrency: auto-respond-${{ github.event.pull_request.number }}
 
@@ -94,7 +95,15 @@ jobs:
                   ref: ${{ github.event.pull_request.head.ref }}
                   repository: ${{ github.event.pull_request.head.repo.full_name }}
                   path: pr
+                  # Full history so the PR can be rebased onto the base branch below, but without old file contents,
+                  # which made this step take over a minute. Git fetches the contents the rebase needs on demand.
                   fetch-depth: 0
+                  filter: blob:none
+
+            - name: Use Node.js
+              uses: actions/setup-node@v6
+              with:
+                  node-version-file: pr/.nvmrc
 
             - name: Run build script on base branch
               run: |
@@ -121,29 +130,13 @@ jobs:
 
             - name: Check changed files
               id: check_files
-              run: |
-                  cd pr
-                  # Get list of changed files
-                  changed_files=$(git diff --name-only origin/${{ github.event.pull_request.base.ref }}...HEAD)
-                  echo "Changed files:"
-                  echo "$changed_files"
-
-                  # Check if all changed files are JSON files in overrides/ or features/
-                  valid_changes=true
-                  while IFS= read -r file; do
-                      if [[ ! "$file" =~ ^(overrides|features)/.+\.json$ ]]; then
-                          echo "❌ Invalid file change detected: $file"
-                          echo "Only JSON files in overrides/ and features/ directories are allowed for auto-approval"
-                          valid_changes=false
-                      fi
-                  done <<< "$changed_files"
-
-                  if [ "$valid_changes" = true ]; then
-                      echo "✅ All changed files are valid JSON files in allowed directories"
-                      echo "files_valid=true" >> $GITHUB_OUTPUT
-                  else
-                      echo "files_valid=false" >> $GITHUB_OUTPUT
-                  fi
+              uses: actions/github-script@v9
+              with:
+                  github-token: ${{ secrets.GITHUB_TOKEN }}
+                  # Same rules approvers.yml applies, from .github/scripts/auto-approval.mjs: only JSON files on a @daxtheduck line in APPROVERS.
+                  script: |
+                      const { checkAutoApprovalFiles } = await import(`${process.env.GITHUB_WORKSPACE}/pr/.github/scripts/auto-approval.mjs`);
+                      core.setOutput('files_valid', await checkAutoApprovalFiles({ github, context, workspace: `${process.env.GITHUB_WORKSPACE}/pr` }));
 
             - name: Parse approval output
               id: approval
@@ -190,79 +183,6 @@ jobs:
                       }
                       core.setOutput('comment_body', commentBody);
 
-            - name: Wait for Cursor Bugbot
-              uses: fountainhead/action-wait-for-check@v1.2.0
-              id: wait-for-build
-              with:
-                  token: ${{ secrets.GITHUB_TOKEN }}
-                  checkName: Cursor Bugbot
-                  ref: ${{ github.event.pull_request.head.sha }}
-                  timeoutSeconds: 600
-
-            - name: Check for existing approved reviews
-              uses: actions/github-script@v9
-              id: check_reviews
-              with:
-                  github-token: ${{ secrets.GITHUB_TOKEN }}
-                  script: |
-                      const { data: reviews } = await github.rest.pulls.listReviews({
-                          owner: context.repo.owner,
-                          repo: context.repo.repo,
-                          pull_number: context.payload.pull_request.number
-                      });
-
-                      const hasApprovedReview = reviews.some(review => 
-                          review.state === 'APPROVED' && 
-                          review.user.login === 'daxtheduck'
-                      );
-
-                      console.log(`Found approved review from daxtheduck: ${hasApprovedReview}`);
-                      core.setOutput('has_approved_review', hasApprovedReview);
-
-            - name: Auto approve
-              if: steps.wait-for-build.outputs.conclusion == 'success' && steps.approval.outputs.approved == 'true' && steps.check_files.outputs.files_valid == 'true' && steps.check_reviews.outputs.has_approved_review == 'false'
-              run: |
-                  gh pr review --approve "$PR_URL"
-              env:
-                  PR_URL: ${{ github.event.pull_request.html_url }}
-                  GITHUB_TOKEN: ${{ secrets.PRIVACY_CONFIG_PAT }}
-
-            # Sync Asana tasks for PRs that need manual review (non-auto-approved)
-            # Task closure on merge is handled by the dedicated close_asana_on_merge job
-            - uses: duckduckgo/action-asana-sync@v11
-              if: |
-                  github.event.action != 'closed' &&
-                  ((steps.wait-for-build.outputs.conclusion == 'success' && steps.approval.outputs.approved == 'true' && steps.check_files.outputs.files_valid == 'true') != true)
-              with:
-                  ASANA_ACCESS_TOKEN: ${{ secrets.ASANA_ACCESS_TOKEN }}
-                  ASANA_WORKSPACE_ID: ${{ secrets.ASANA_WORKSPACE_ID }}
-                  ASANA_PROJECT_ID: '1206780406371845'
-                  GITHUB_PAT: ${{ secrets.GH_RO_PAT }}
-                  USER_MAP: ${{ vars.USER_MAP }}
-                  ASSIGN_PR_AUTHOR: 'true'
-
-            - name: Create comment
-              if: github.event.action == 'opened' && (steps.wait-for-build.outputs.conclusion == 'success' && steps.approval.outputs.approved == 'true' && steps.check_files.outputs.files_valid == 'true') != true
-              uses: peter-evans/create-or-update-comment@v5
-              with:
-                  issue-number: ${{ github.event.pull_request.number }}
-                  body: |
-                      👋 Don't forget to **add an individual reviewer** (in addition to those auto-added), as this will create a task for them in Asana.
-                      - The best reviewer is most likely a feature or platform owner.
-                       - If they've got permission to approve, you're good to merge. See [CODEOWNERS](https://github.com/duckduckgo/privacy-configuration/blob/main/CODEOWNERS)
-                       - As a fallback the Global owners are:
-                         - [Breakage AOR](https://github.com/orgs/duckduckgo/teams/breakage-aor)
-                         - [Breakage triagers](https://github.com/orgs/duckduckgo/teams/breakage)
-                         - [Config AOR](https://github.com/orgs/duckduckgo/teams/config-aor)
-
-                      👉 Please mark this as DRAFT unless there's an intention to merge this immediately.
-                      👉 Click "Merge when ready" if you're happy for this to be automatically merged once reviewed. (If not available, ensure you've signed in to DuckDuckGo oauth.)
-                      👉 Don't forget to add schema changes to validate if you're adding/changing a feature.
-
-                       - [Config Reviewer Documentation](https://github.com/duckduckgo/privacy-configuration/blob/main/docs/config-reviewer-documentation.md)
-                       - [Config Maintainer Documentation](https://github.com/duckduckgo/privacy-configuration/blob/main/docs/config-maintainer-documentation.md)
-                       - [Feature Implementer Documentation](https://github.com/duckduckgo/privacy-configuration/blob/main/docs/feature-implementer-documentation.md)
-
             - name: Create Approval Comment Body
               uses: actions/github-script@v9
               id: create_approval_body
@@ -283,20 +203,137 @@ jobs:
 
             - name: Create, or Update the Diff Comment
               uses: peter-evans/create-or-update-comment@v5
+              # A failed comment must not skip the review gate, approval or Asana sync below.
+              continue-on-error: true
               with:
                   issue-number: ${{ github.event.pull_request.number }}
                   comment-id: ${{ steps.find_diff_comment.outputs.comment-id }}
                   body: ${{ steps.create_diff_body.outputs.comment_body }}
                   edit-mode: replace
 
+            - name: Wait for Claude Code Review
+              uses: fountainhead/action-wait-for-check@v1.2.0
+              id: wait-for-review
+              # Drafts are never reviewed automatically, so don't wait for one.
+              if: github.event.pull_request.draft == false
+              # A failed wait or check counts as not passed, so the Asana sync below still runs.
+              continue-on-error: true
+              with:
+                  token: ${{ secrets.GITHUB_TOKEN }}
+                  checkName: Claude Code Review
+                  ref: ${{ github.event.pull_request.head.sha }}
+                  timeoutSeconds: 600
+
+            # The check run always concludes neutral, so read the severity counts it reports.
+            # See https://code.claude.com/docs/en/code-review-pull-requests#read-the-result-from-a-script
+            - name: Check Claude Code Review result
+              id: claude_review
+              continue-on-error: true
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  REPO: ${{ github.repository }}
+                  SHA: ${{ github.event.pull_request.head.sha }}
+                  CONCLUSION: ${{ steps.wait-for-review.outputs.conclusion }}
+              run: |
+                  passed=false
+                  if [ "$CONCLUSION" = "neutral" ] || [ "$CONCLUSION" = "skipped" ]; then
+                      run=$(gh api "repos/$REPO/commits/$SHA/check-runs?check_name=Claude%20Code%20Review" --jq '.check_runs[0]')
+                      title=$(echo "$run" | jq -r '.output.title // ""')
+                      if [[ "$title" == *"no new changes" ]]; then
+                          passed=true
+                      elif [[ "$title" != "Code review not repeated"* ]]; then
+                          important=$(echo "$run" | jq -r '(.output.text // "" | split("\n") | last | scan("^<!-- bughunter-severity: (.*) -->$")[0] | fromjson | .normal) // "missing"')
+                          echo "Important findings: $important"
+                          [ "$important" = "0" ] && passed=true
+                      fi
+                      echo "Check run title: $title"
+                  else
+                      echo "No completed Claude Code Review (conclusion: ${CONCLUSION:-none})"
+                  fi
+                  echo "passed=$passed" >> $GITHUB_OUTPUT
+
             # Uses PAT (not GITHUB_TOKEN) so this comment triggers issue_comment
             # events for downstream workflows (e.g., auto-notify-mattermost.yml).
             # See: https://docs.github.com/en/actions/using-workflows/triggering-a-workflow#triggering-a-workflow-from-a-workflow
+            # Only say AUTO-APPROVED when dax will really approve. A manual review analysis is always posted,
+            # because auto-notify-mattermost.yml notifies platform teams from its Manual Review Required section.
             - name: Create, or Update the Approval Comment
+              if: steps.approval.outputs.approved != 'true' || (steps.claude_review.outputs.passed == 'true' && steps.check_files.outputs.files_valid == 'true')
               uses: peter-evans/create-or-update-comment@v5
+              continue-on-error: true
               with:
                   token: ${{ secrets.PRIVACY_CONFIG_PAT }}
                   issue-number: ${{ github.event.pull_request.number }}
                   comment-id: ${{ steps.find_approval_comment.outputs.comment-id }}
                   body: ${{ steps.create_approval_body.outputs.comment_body }}
                   edit-mode: replace
+
+            - name: Remove an AUTO-APPROVED analysis dax will not act on
+              if: steps.approval.outputs.approved == 'true' && !(steps.claude_review.outputs.passed == 'true' && steps.check_files.outputs.files_valid == 'true') && steps.find_approval_comment.outputs.comment-id != ''
+              continue-on-error: true
+              run: gh api -X DELETE "repos/$REPO/issues/comments/$COMMENT_ID"
+              env:
+                  REPO: ${{ github.repository }}
+                  COMMENT_ID: ${{ steps.find_approval_comment.outputs.comment-id }}
+                  GH_TOKEN: ${{ secrets.PRIVACY_CONFIG_PAT }}
+
+            - name: Check for existing approved reviews
+              uses: actions/github-script@v9
+              id: check_reviews
+              with:
+                  github-token: ${{ secrets.GITHUB_TOKEN }}
+                  script: |
+                      const { checkDaxHandledHead } = await import(`${process.env.GITHUB_WORKSPACE}/pr/.github/scripts/auto-approval.mjs`);
+                      core.setOutput('has_approved_review', await checkDaxHandledHead({ github, context }));
+
+            - name: Auto approve
+              if: steps.claude_review.outputs.passed == 'true' && steps.approval.outputs.approved == 'true' && steps.check_files.outputs.files_valid == 'true' && steps.check_reviews.outputs.has_approved_review == 'false'
+              # Only approve the reviewed commit, so a push made during the review wait is not approved.
+              run: |
+                  head=$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq .head.sha)
+                  if [ "$head" != "$SHA" ]; then
+                      echo "PR head moved from $SHA to $head during the review wait; leaving approval to the run for the new head"
+                      exit 0
+                  fi
+                  gh api "repos/$REPO/pulls/$PR_NUMBER/reviews" -f commit_id="$SHA" -f event=APPROVE
+              env:
+                  REPO: ${{ github.repository }}
+                  PR_NUMBER: ${{ github.event.pull_request.number }}
+                  SHA: ${{ github.event.pull_request.head.sha }}
+                  GITHUB_TOKEN: ${{ secrets.PRIVACY_CONFIG_PAT }}
+
+            # Sync Asana tasks for PRs that need manual review (non-auto-approved)
+            # Task closure on merge is handled by the dedicated close_asana_on_merge job
+            - uses: duckduckgo/action-asana-sync@v11
+              if: |
+                  github.event.action != 'closed' &&
+                  ((steps.claude_review.outputs.passed == 'true' && steps.approval.outputs.approved == 'true' && steps.check_files.outputs.files_valid == 'true') != true)
+              with:
+                  ASANA_ACCESS_TOKEN: ${{ secrets.ASANA_ACCESS_TOKEN }}
+                  ASANA_WORKSPACE_ID: ${{ secrets.ASANA_WORKSPACE_ID }}
+                  ASANA_PROJECT_ID: '1206780406371845'
+                  GITHUB_PAT: ${{ secrets.GH_RO_PAT }}
+                  USER_MAP: ${{ vars.USER_MAP }}
+                  ASSIGN_PR_AUTHOR: 'true'
+
+            - name: Create comment
+              if: github.event.action == 'opened' && (steps.claude_review.outputs.passed == 'true' && steps.approval.outputs.approved == 'true' && steps.check_files.outputs.files_valid == 'true') != true
+              uses: peter-evans/create-or-update-comment@v5
+              with:
+                  issue-number: ${{ github.event.pull_request.number }}
+                  body: |
+                      👋 dax will request a reviewer from [APPROVERS](https://github.com/duckduckgo/privacy-configuration/blob/main/.github/APPROVERS) once checks finish. To pick your own, **add an individual reviewer** now, as this will create a task for them in Asana.
+                      - The best reviewer is most likely a feature or platform owner.
+                       - When an owner listed in APPROVERS approves, dax approves on their behalf and you're good to merge.
+                       - As a fallback the Global owners are:
+                         - [Breakage AOR](https://github.com/orgs/duckduckgo/teams/breakage-aor)
+                         - [Breakage triagers](https://github.com/orgs/duckduckgo/teams/breakage)
+                         - [Config AOR](https://github.com/orgs/duckduckgo/teams/config-aor)
+
+                      👉 Please mark this as DRAFT unless there's an intention to merge this immediately.
+                      👉 Click "Merge when ready" if you're happy for this to be automatically merged once reviewed. (If not available, ensure you've signed in to DuckDuckGo oauth.)
+                      👉 Don't forget to add schema changes to validate if you're adding/changing a feature.
+
+                       - [Config Reviewer Documentation](https://github.com/duckduckgo/privacy-configuration/blob/main/docs/config-reviewer-documentation.md)
+                       - [Config Maintainer Documentation](https://github.com/duckduckgo/privacy-configuration/blob/main/docs/config-maintainer-documentation.md)
+                       - [Feature Implementer Documentation](https://github.com/duckduckgo/privacy-configuration/blob/main/docs/feature-implementer-documentation.md)

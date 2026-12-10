@@ -1,6 +1,8 @@
 import { expect } from 'chai';
 import fs from 'fs';
 import platforms from '../platforms.js';
+import { CURRENT_CONFIG_VERSION } from '../constants.js';
+import { readJsoncFile } from '../util.js';
 
 /**
  * Split a rule string into domain and path components.
@@ -845,14 +847,14 @@ describe('tracker-allowlist-validator', () => {
 
         for (const platform of platformOutput) {
             it(`has no override-introduced violations in ${platform}`, () => {
-                const config = JSON.parse(fs.readFileSync(`./generated/v5/${platform}-config.json`, 'utf-8'));
+                const config = JSON.parse(fs.readFileSync(`./generated/v${CURRENT_CONFIG_VERSION}/${platform}-config.json`, 'utf-8'));
                 const allowlistedTrackers = config.features?.trackerAllowlist?.settings?.allowlistedTrackers;
                 if (!allowlistedTrackers) return;
 
                 const ovrFile = overridePath(platform);
                 let overrideTrackers = null;
                 if (fs.existsSync(ovrFile)) {
-                    const override = JSON.parse(fs.readFileSync(ovrFile, 'utf-8'));
+                    const override = readJsoncFile(ovrFile);
                     overrideTrackers = override.features?.trackerAllowlist?.settings?.allowlistedTrackers || null;
                 }
 

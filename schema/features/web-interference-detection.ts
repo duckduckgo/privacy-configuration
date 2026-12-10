@@ -56,13 +56,24 @@ type YoutubeAdsDetector = {
     };
 };
 
+type SegmentSkipDetector = {
+    state: FeatureState;
+    fireDetectionEvents?: {
+        buttonPlacementError?: boolean;
+        segmentHighlightError?: boolean;
+        segmentSkipError?: boolean;
+    };
+};
+
 type WebInterferenceDetectionSettings = CSSInjectFeatureSettings<{
+    additionalCheck?: FeatureState;
     autoRunDelayMs?: number;
     interferenceTypes?: {
         botDetection?: Record<string, BotDetector>;
         fraudDetection?: Record<string, FraudDetector>;
         adwallDetection?: Record<string, AdwallDetector>;
         youtubeAds?: YoutubeAdsDetector;
+        segmentSkip?: SegmentSkipDetector;
     };
 }>;
 
