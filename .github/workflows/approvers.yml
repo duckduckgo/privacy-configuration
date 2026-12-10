@@ -43,9 +43,12 @@ jobs:
               env:
                   # Logins never requested for review, separated by commas or spaces. Kept out of the public repo.
                   REVIEWER_DENY_LIST: ${{ vars.REVIEWER_DENY_LIST }}
+                  # Stopgap until PRIVACY_CONFIG_PAT can read team membership: team members as JSON, { "@duckduckgo/team": ["login", ...] }.
+                  # Used only for teams the token cannot list. A secret, not a variable, so the logins stay out of the public run logs.
+                  APPROVERS_TEAM_FALLBACK: ${{ secrets.APPROVERS_TEAM_FALLBACK }}
               with:
                   # Must be able to read team membership (read:org) as well as review and request reviews.
                   github-token: ${{ secrets.PRIVACY_CONFIG_PAT }}
                   script: |
                       const { run } = await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/approvers-workflow.mjs`);
-                      await run({ github, context, core, workspace: process.env.GITHUB_WORKSPACE, denyList: process.env.REVIEWER_DENY_LIST });
+                      await run({ github, context, core, workspace: process.env.GITHUB_WORKSPACE, denyList: process.env.REVIEWER_DENY_LIST, teamFallback: process.env.APPROVERS_TEAM_FALLBACK });

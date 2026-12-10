@@ -3056,10 +3056,6 @@
             "state": "enabled",
             "exceptions": [
                 {
-                    "domain": "postnl.nl",
-                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/4648"
-                },
-                {
                     "domain": "mumsnet.com",
                     "reason": "https://github.com/duckduckgo/privacy-configuration/pull/5119"
                 },
@@ -3112,6 +3108,17 @@
                             },
                             {
                                 "percent": 100
+                            }
+                        ]
+                    }
+                },
+                "heuristicHitTest": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.247.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 10
                             }
                         ]
                     }
@@ -4761,11 +4768,19 @@
                                     "thespruce.com",
                                     "topsecretrecipes.com",
                                     "travelandleisure.com",
-                                    "verywellhealth.com"
+                                    "verywellhealth.com",
+                                    "baerskintactical.com",
+                                    "cargurus.com",
+                                    "feverup.com",
+                                    "financebuzz.com",
+                                    "homes.com",
+                                    "kayak.com",
+                                    "olight.com"
                                 ],
                                 "reason": [
                                     "architecturaldesigns.com - https://github.com/duckduckgo/privacy-configuration/pull/5632",
-                                    "Selected Dotdash properties - https://github.com/duckduckgo/privacy-configuration/pull/6080"
+                                    "Selected Dotdash properties - https://github.com/duckduckgo/privacy-configuration/pull/6080",
+                                    "baerskintactical.com, feverup.com, financebuzz.com, homes.com, olight.com - same iOS 18/26 crash pattern as Dotdash - https://github.com/duckduckgo/privacy-configuration/pull/6698"
                                 ]
                             }
                         ]
@@ -5213,6 +5228,17 @@
                 "vpnMenuItem": {
                     "state": "enabled"
                 },
+                "authBackupToken": {
+                    "state": "enabled",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 5
+                            }
+                        ]
+                    },
+                    "minSupportedVersion": "7.249.0"
+                },
                 "tierMessagingEnabled": {
                     "state": "enabled",
                     "rollout": {
@@ -5238,7 +5264,8 @@
                     "minSupportedVersion": "7.210.0"
                 },
                 "performanceOptimizedPaywalls": {
-                    "state": "disabled",
+                    "state": "enabled",
+                    "minSupportedVersion": "7.242.0",
                     "cohorts": [
                         {
                             "name": "control",
@@ -5369,6 +5396,17 @@
                 "subscriptionCancellationFlow": {
                     "state": "enabled",
                     "minSupportedVersion": "7.247.0"
+                },
+                "authBackgroundTokenRefresh": {
+                    "state": "enabled",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 5
+                            }
+                        ]
+                    },
+                    "minSupportedVersion": "7.250.0"
                 }
             }
         },
@@ -6429,22 +6467,10 @@
                 }
             }
         },
-        "sponsorBlock": {
-            "state": "internal",
-            "minSupportedVersion": "7.246.0",
-            "features": {
-                "mvpEnabled": {
-                    "state": "internal"
-                }
-            }
-        },
         "segmentSkip": {
             "state": "internal",
             "minSupportedVersion": "7.246.0",
             "features": {
-                "mvpEnabled": {
-                    "state": "internal"
-                },
                 "softLaunchEnabled": {
                     "state": "internal"
                 }

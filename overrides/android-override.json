@@ -952,6 +952,10 @@
                     "state": "enabled",
                     "minSupportedVersion": 53020000
                 },
+                "unifiedToggleInputSimplifiedPromptBox": {
+                    "state": "enabled",
+                    "minSupportedVersion": 53070000
+                },
                 "duckAiButtonInBrowser": {
                     "state": "enabled",
                     "minSupportedVersion": 52390000,
@@ -3415,6 +3419,20 @@
                                 "value": "enabled"
                             }
                         ]
+                    },
+                    {
+                        "condition": [
+                            {
+                                "urlPattern": "https://squigdle.com/*"
+                            }
+                        ],
+                        "patchSettings": [
+                            {
+                                "op": "add",
+                                "path": "/isLockedPage",
+                                "value": "enabled"
+                            }
+                        ]
                     }
                 ]
             }
@@ -4763,9 +4781,13 @@
                     }
                 },
                 "performanceOptimizedPaywalls": {
-                    "state": "disabled",
+                    "state": "enabled",
                     "minSupportedVersion": 52980000,
                     "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 1
+                        },
                         {
                             "name": "treatment",
                             "weight": 1
@@ -5856,6 +5878,9 @@
                         "steps": [
                             {
                                 "percent": 30
+                            },
+                            {
+                                "percent": 60
                             }
                         ]
                     },
@@ -6952,20 +6977,9 @@
                 }
             }
         },
-        "sponsorBlock": {
-            "state": "internal",
-            "features": {
-                "mvpEnabled": {
-                    "state": "internal"
-                }
-            }
-        },
         "segmentSkip": {
             "state": "internal",
             "features": {
-                "mvpEnabled": {
-                    "state": "internal"
-                },
                 "softLaunchEnabled": {
                     "state": "internal"
                 }
