@@ -22,6 +22,7 @@ on:
             - closed
             - reopened
             - synchronize
+            - ready_for_review
             - review_requested
 
 jobs:
@@ -94,7 +95,10 @@ jobs:
                   ref: ${{ github.event.pull_request.head.ref }}
                   repository: ${{ github.event.pull_request.head.repo.full_name }}
                   path: pr
+                  # Full history so the PR can be rebased onto the base branch below, but without old file contents,
+                  # which made this step take over a minute. Git fetches the contents the rebase needs on demand.
                   fetch-depth: 0
+                  filter: blob:none
 
             - name: Use Node.js
               uses: actions/setup-node@v6
@@ -126,29 +130,13 @@ jobs:
 
             - name: Check changed files
               id: check_files
-              run: |
-                  cd pr
-                  # Get list of changed files
-                  changed_files=$(git diff --name-only origin/${{ github.event.pull_request.base.ref }}...HEAD)
-                  echo "Changed files:"
-                  echo "$changed_files"
-
-                  # Check if all changed files are JSON files in overrides/ or features/
-                  valid_changes=true
-                  while IFS= read -r file; do
-                      if [[ ! "$file" =~ ^(overrides|features)/.+\.json$ ]]; then
-                          echo "❌ Invalid file change detected: $file"
-                          echo "Only JSON files in overrides/ and features/ directories are allowed for auto-approval"
-                          valid_changes=false
-                      fi
-                  done <<< "$changed_files"
-
-                  if [ "$valid_changes" = true ]; then
-                      echo "✅ All changed files are valid JSON files in allowed directories"
-                      echo "files_valid=true" >> $GITHUB_OUTPUT
-                  else
-                      echo "files_valid=false" >> $GITHUB_OUTPUT
-                  fi
+              uses: actions/github-script@v9
+              with:
+                  github-token: ${{ secrets.GITHUB_TOKEN }}
+                  # Same rules approvers.yml applies, from .github/scripts/auto-approval.mjs: only JSON files on a @daxtheduck line in APPROVERS.
+                  script: |
+                      const { checkAutoApprovalFiles } = await import(`${process.env.GITHUB_WORKSPACE}/pr/.github/scripts/auto-approval.mjs`);
+                      core.setOutput('files_valid', await checkAutoApprovalFiles({ github, context, workspace: `${process.env.GITHUB_WORKSPACE}/pr` }));
 
             - name: Parse approval output
               id: approval
@@ -223,19 +211,6 @@ jobs:
                   body: ${{ steps.create_diff_body.outputs.comment_body }}
                   edit-mode: replace
 
-            # Uses PAT (not GITHUB_TOKEN) so this comment triggers issue_comment
-            # events for downstream workflows (e.g., auto-notify-mattermost.yml).
-            # See: https://docs.github.com/en/actions/using-workflows/triggering-a-workflow#triggering-a-workflow-from-a-workflow
-            - name: Create, or Update the Approval Comment
-              uses: peter-evans/create-or-update-comment@v5
-              continue-on-error: true
-              with:
-                  token: ${{ secrets.PRIVACY_CONFIG_PAT }}
-                  issue-number: ${{ github.event.pull_request.number }}
-                  comment-id: ${{ steps.find_approval_comment.outputs.comment-id }}
-                  body: ${{ steps.create_approval_body.outputs.comment_body }}
-                  edit-mode: replace
-
             - name: Wait for Claude Code Review
               uses: fountainhead/action-wait-for-check@v1.2.0
               id: wait-for-review
@@ -277,25 +252,39 @@ jobs:
                   fi
                   echo "passed=$passed" >> $GITHUB_OUTPUT
 
+            # Uses PAT (not GITHUB_TOKEN) so this comment triggers issue_comment
+            # events for downstream workflows (e.g., auto-notify-mattermost.yml).
+            # See: https://docs.github.com/en/actions/using-workflows/triggering-a-workflow#triggering-a-workflow-from-a-workflow
+            # Only say AUTO-APPROVED when dax will really approve. A manual review analysis is always posted,
+            # because auto-notify-mattermost.yml notifies platform teams from its Manual Review Required section.
+            - name: Create, or Update the Approval Comment
+              if: steps.approval.outputs.approved != 'true' || (steps.claude_review.outputs.passed == 'true' && steps.check_files.outputs.files_valid == 'true')
+              uses: peter-evans/create-or-update-comment@v5
+              continue-on-error: true
+              with:
+                  token: ${{ secrets.PRIVACY_CONFIG_PAT }}
+                  issue-number: ${{ github.event.pull_request.number }}
+                  comment-id: ${{ steps.find_approval_comment.outputs.comment-id }}
+                  body: ${{ steps.create_approval_body.outputs.comment_body }}
+                  edit-mode: replace
+
+            - name: Remove an AUTO-APPROVED analysis dax will not act on
+              if: steps.approval.outputs.approved == 'true' && !(steps.claude_review.outputs.passed == 'true' && steps.check_files.outputs.files_valid == 'true') && steps.find_approval_comment.outputs.comment-id != ''
+              continue-on-error: true
+              run: gh api -X DELETE "repos/$REPO/issues/comments/$COMMENT_ID"
+              env:
+                  REPO: ${{ github.repository }}
+                  COMMENT_ID: ${{ steps.find_approval_comment.outputs.comment-id }}
+                  GH_TOKEN: ${{ secrets.PRIVACY_CONFIG_PAT }}
+
             - name: Check for existing approved reviews
               uses: actions/github-script@v9
               id: check_reviews
               with:
                   github-token: ${{ secrets.GITHUB_TOKEN }}
                   script: |
-                      const { data: reviews } = await github.rest.pulls.listReviews({
-                          owner: context.repo.owner,
-                          repo: context.repo.repo,
-                          pull_number: context.payload.pull_request.number
-                      });
-
-                      const hasApprovedReview = reviews.some(review => 
-                          review.state === 'APPROVED' && 
-                          review.user.login === 'daxtheduck'
-                      );
-
-                      console.log(`Found approved review from daxtheduck: ${hasApprovedReview}`);
-                      core.setOutput('has_approved_review', hasApprovedReview);
+                      const { checkDaxHandledHead } = await import(`${process.env.GITHUB_WORKSPACE}/pr/.github/scripts/auto-approval.mjs`);
+                      core.setOutput('has_approved_review', await checkDaxHandledHead({ github, context }));
 
             - name: Auto approve
               if: steps.claude_review.outputs.passed == 'true' && steps.approval.outputs.approved == 'true' && steps.check_files.outputs.files_valid == 'true' && steps.check_reviews.outputs.has_approved_review == 'false'
@@ -333,9 +322,9 @@ jobs:
               with:
                   issue-number: ${{ github.event.pull_request.number }}
                   body: |
-                      👋 Don't forget to **add an individual reviewer** (in addition to those auto-added), as this will create a task for them in Asana.
+                      👋 dax will request a reviewer from [APPROVERS](https://github.com/duckduckgo/privacy-configuration/blob/main/.github/APPROVERS) once checks finish. To pick your own, **add an individual reviewer** now, as this will create a task for them in Asana.
                       - The best reviewer is most likely a feature or platform owner.
-                       - If they've got permission to approve, you're good to merge. See [CODEOWNERS](https://github.com/duckduckgo/privacy-configuration/blob/main/CODEOWNERS)
+                       - When an owner listed in APPROVERS approves, dax approves on their behalf and you're good to merge.
                        - As a fallback the Global owners are:
                          - [Breakage AOR](https://github.com/orgs/duckduckgo/teams/breakage-aor)
                          - [Breakage triagers](https://github.com/orgs/duckduckgo/teams/breakage)
