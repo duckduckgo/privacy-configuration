@@ -1,6 +1,6 @@
 {
     "_meta": {
-        "description": "Measures on-device detector execution time (worst single run, total per frame, combined across detectors) and reports threshold-crossing counts through EventHub telemetry. Thresholds are discovery bin edges, not performance budgets; edges are encoded into event-type names and must match the eventHub telemetry sources (enforced by tests/detector-perf-tests.js). No base state on purpose: platforms opt in via overrides/. Measurement is additionally gated by additionalCheck, which is disabled for everyone except the contentScopeExperiment9 treatment cohort."
+        "description": "Measures on-device detector execution time (worst single run, total per frame, combined across detectors) and reports threshold-crossing counts through EventHub telemetry. Thresholds are discovery bin edges, not performance budgets; edges are encoded into event-type names and must match the eventHub telemetry sources (enforced by tests/detector-perf-tests.js). No base state on purpose: platforms opt in via overrides/. Measurement is additionally gated by additionalCheck, which is enabled by default (shipped after the contentScopeExperiment9 A/B test on Android, iOS and macOS). Windows overrides settings to run its own A/B test (contentScopeExperiment12); keep its copy of these settings in sync until that ships."
     },
     "exceptions": [],
     "settings": {
@@ -28,23 +28,6 @@
         "combinedSevereThresholdMs": 500,
         "detectorOverrides": {},
         "maxSeverePerPage": 100,
-        "additionalCheck": "disabled",
-        "conditionalChanges": [
-            {
-                "condition": {
-                    "experiment": {
-                        "experimentName": "contentScopeExperiment9",
-                        "cohort": "treatment"
-                    }
-                },
-                "patchSettings": [
-                    {
-                        "op": "replace",
-                        "path": "/additionalCheck",
-                        "value": "enabled"
-                    }
-                ]
-            }
-        ]
+        "additionalCheck": "enabled"
     }
 }
