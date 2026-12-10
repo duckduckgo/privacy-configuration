@@ -62,7 +62,7 @@ describe('navigatorInterface additionalCheck domains', () => {
         const domains = additionalCheckOffDomains(feature);
 
         if (plat === 'android') {
-            // The contentScopeExperiment13 treatmentNavOn cohort turns navigatorInterface back on through additionalCheck,
+            // The contentScopeExperiment15 treatmentNavOn cohort turns navigatorInterface back on through additionalCheck,
             // which exceptions would override.
             it(`android v${CURRENT_CONFIG_VERSION} lists none of them as exceptions`, () => {
                 expect(missingExceptions(feature, domains)).to.deep.equal(domains);
