@@ -90,7 +90,7 @@
             "state": "enabled"
         },
         "adAttributionReporting": {
-            "state": "disabled",
+            "state": "enabled",
             "minSupportedVersion": "7.146.0",
             "settings": {
                 "includeToken": false
@@ -126,6 +126,22 @@
                 },
                 "riskyDomainsProtection": {
                     "state": "enabled"
+                },
+                "excludeCGNAT": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.230.0"
+                },
+                "strictRoutingToggle": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.230.0"
+                },
+                "showCopyDiagnosticsButton": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.230.0"
+                },
+                "strictRoutingReminder": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.230.0"
                 }
             }
         },
@@ -135,8 +151,20 @@
                 "aiChat": "disabled",
                 "subscriptions": "disabled",
                 "serpSettings": "disabled",
+                "serp": "disabled",
                 "duckAiNativeStorage": "disabled",
+                "internalFeedback": "disabled",
                 "domains": [
+                    {
+                        "domain": "internalapps.duckduckgo.com",
+                        "patchSettings": [
+                            {
+                                "op": "replace",
+                                "path": "/internalFeedback",
+                                "value": "enabled"
+                            }
+                        ]
+                    },
                     {
                         "domain": [
                             "duckduckgo.com",
@@ -157,6 +185,11 @@
                             {
                                 "op": "replace",
                                 "path": "/serpSettings",
+                                "value": "enabled"
+                            },
+                            {
+                                "op": "replace",
+                                "path": "/serp",
                                 "value": "enabled"
                             },
                             {
@@ -208,6 +241,10 @@
                     "state": "enabled",
                     "minSupportedVersion": "7.155.0"
                 },
+                "tabSwitcherRichCard": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.227.0"
+                },
                 "addressBarShortcut": {
                     "state": "enabled",
                     "minSupportedVersion": "7.155.0"
@@ -244,6 +281,10 @@
                     "state": "enabled",
                     "minSupportedVersion": "7.217.0"
                 },
+                "homepageChatSuggestions": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.242.0"
+                },
                 "nativeStoragePathMigration": {
                     "state": "enabled",
                     "minSupportedVersion": "7.222.0",
@@ -252,6 +293,26 @@
                             {
                                 "percent": 2
                             },
+                            {
+                                "percent": 5
+                            },
+                            {
+                                "percent": 20
+                            },
+                            {
+                                "percent": 50
+                            },
+                            {
+                                "percent": 100
+                            }
+                        ]
+                    }
+                },
+                "nativeStorageMigrationLockedLaunchFix": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.226.0",
+                    "rollout": {
+                        "steps": [
                             {
                                 "percent": 5
                             },
@@ -344,9 +405,67 @@
                     "minSupportedVersion": "7.201.0"
                 },
                 "unifiedToggleInput": {
-                    "state": "internal",
+                    "state": "enabled",
                     "description": "Unified Toggle Input (UTI) for Duck.ai",
-                    "minSupportedVersion": "7.223.0"
+                    "minSupportedVersion": "7.226.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 5
+                            },
+                            {
+                                "percent": 25
+                            },
+                            {
+                                "percent": 100
+                            }
+                        ]
+                    }
+                },
+                "unifiedToggleInputKeyboardEdgeSweep": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.246.0"
+                },
+                "updatedModelPicker": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.235.0"
+                },
+                "updatedCreateImage": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.239.0"
+                },
+                "contextualAttachMoreTabs": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.244.0",
+                    "settings": {
+                        "aiChatAttachMoreTabsLimit": 3,
+                        "promotionStartDate": "2026-08-02T00:00:00Z"
+                    }
+                },
+                "contextualUnifiedToggleInput": {
+                    "state": "enabled",
+                    "description": "Contextual Unified Toggle Input (UTI) for Duck.ai",
+                    "minSupportedVersion": "7.230.0"
+                },
+                "usageWarnings": {
+                    "state": "enabled",
+                    "description": "Warn users as they approach their daily/weekly Duck.ai limits",
+                    "minSupportedVersion": "7.238.0"
+                },
+                "unifiedToggleInputAttachmentPrivacy": {
+                    "state": "enabled",
+                    "description": "Privacy disclosure shown when an image or file is attached in Duck.ai",
+                    "minSupportedVersion": "7.241.0"
+                },
+                "iPadAttachmentPrivacy": {
+                    "state": "enabled",
+                    "description": "Attachment privacy disclosure in Duck.ai on iPad",
+                    "minSupportedVersion": "7.242.0"
+                },
+                "nativeTermsOfService": {
+                    "state": "enabled",
+                    "description": "Duck.ai Terms of Service disclaimer in the native input, where sending accepts them",
+                    "minSupportedVersion": "7.242.0"
                 },
                 "aiChatAtb": {
                     "state": "enabled",
@@ -360,6 +479,20 @@
                 "iPadPageContext": {
                     "state": "enabled",
                     "minSupportedVersion": "7.213.0"
+                },
+                "iPadDuckAIBarControls": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.229.0"
+                },
+                "iPadChromeMenuButton": {
+                    "state": "enabled",
+                    "description": "Single Duck.ai menu button in the iPad tabs bar",
+                    "minSupportedVersion": "7.238.0"
+                },
+                "iPadContextualSidebar": {
+                    "state": "enabled",
+                    "description": "Contextual Duck.ai chat shown as a sidebar beside the page on iPad",
+                    "minSupportedVersion": "7.246.0"
                 },
                 "supportsSyncChatsDeletion": {
                     "state": "enabled",
@@ -377,29 +510,64 @@
                     "state": "enabled",
                     "minSupportedVersion": "7.216.0"
                 },
-                "onboardingDuckAIQueryTrackersDemoExperiment": {
+                "contextualSuggestedPrompts": {
                     "state": "enabled",
-                    "description": "Duck.ai onboarding trackers demo experiment cohorts",
-                    "cohorts": [
-                        {
-                            "name": "control",
-                            "weight": 1
-                        },
-                        {
-                            "name": "treatmentA",
-                            "weight": 1
-                        },
-                        {
-                            "name": "treatmentB",
-                            "weight": 1
-                        }
-                    ],
-                    "targets": [
-                        {
-                            "localeLanguage": "en",
-                            "localeCountry": "US"
-                        }
-                    ]
+                    "minSupportedVersion": "7.232.0"
+                },
+                "textActions": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.235.0"
+                },
+                "unifiedToggleInputPastedText": {
+                    "state": "enabled",
+                    "description": "Turns long pastes in the native Duck.ai inputs into pasted-text attachments",
+                    "minSupportedVersion": "7.245.0"
+                },
+                "swipeUpNewChat": {
+                    "state": "enabled",
+                    "description": "Pulling up past the bottom of a Duck.ai chat opens a new chat in a new tab",
+                    "minSupportedVersion": "7.247.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 5
+                            },
+                            {
+                                "percent": 25
+                            },
+                            {
+                                "percent": 100
+                            }
+                        ]
+                    }
+                },
+                "unifiedToggleInputSimplifiedPromptBox": {
+                    "state": "enabled",
+                    "description": "Simplifies the Duck.ai prompt box on iPhone: one attach menu holds attachments and tools, and Customize Responses moves to Duck.ai settings",
+                    "minSupportedVersion": "7.249.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 5
+                            }
+                        ]
+                    }
+                },
+                "newChatDefaultModel": {
+                    "state": "enabled",
+                    "description": "New Duck.ai chats start on the user's default model from Duck.ai settings, else the /models default, instead of the last pick",
+                    "minSupportedVersion": "7.248.0"
+                },
+                "swipeChromeRefinements": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.246.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 100
+                            }
+                        ]
+                    }
                 }
             },
             "settings": {
@@ -458,7 +626,8 @@
                     "state": "enabled",
                     "minSupportedVersion": "7.159.0",
                     "settings": {
-                        "signInRequiredSelector": "[href*=\"//support.google.com/youtube/answer/3037019\"]"
+                        "signInRequiredSelector": "[href*=\"//support.google.com/youtube/answer/3037019\"]",
+                        "youtubeErrorSelector": ".ytp-error, yt-player-interstitial-renderer"
                     }
                 },
                 "nativeUI": {
@@ -652,6 +821,229 @@
                             "weight": 1
                         }
                     ]
+                },
+                "tdsNextExperiment010": {
+                    "state": "disabled",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 25
+                            }
+                        ]
+                    },
+                    "settings": {
+                        "controlUrl": "v5/experiments/202606v1-ios-tds-control.json",
+                        "treatmentUrl": "v5/experiments/202606v1-ios-tds-treatment.json"
+                    },
+                    "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 1
+                        },
+                        {
+                            "name": "treatment",
+                            "weight": 1
+                        }
+                    ]
+                },
+                "tdsNextExperiment011": {
+                    "state": "disabled",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 25
+                            }
+                        ]
+                    },
+                    "settings": {
+                        "controlUrl": "v5/experiments/202606ctl01-ios-tds-control.json",
+                        "treatmentUrl": "v5/experiments/202606ctl01-ios-tds-treatment.json"
+                    },
+                    "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 1
+                        },
+                        {
+                            "name": "treatment",
+                            "weight": 1
+                        }
+                    ]
+                },
+                "tdsNextExperiment012": {
+                    "state": "disabled",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 100
+                            }
+                        ]
+                    },
+                    "settings": {
+                        "controlUrl": "v5/experiments/202606v2-ios-tds-control.json",
+                        "treatmentUrl": "v5/experiments/202606v2-ios-tds-treatment.json"
+                    },
+                    "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 1
+                        },
+                        {
+                            "name": "treatment",
+                            "weight": 1
+                        }
+                    ]
+                },
+                "tdsNextExperiment014": {
+                    "state": "disabled",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 50
+                            },
+                            {
+                                "percent": 100
+                            }
+                        ]
+                    },
+                    "settings": {
+                        "controlUrl": "v5/experiments/202607fbctl02-ios-tds-control.json",
+                        "treatmentUrl": "v5/experiments/202607fbctl02-ios-tds-treatment.json"
+                    },
+                    "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 1
+                        },
+                        {
+                            "name": "treatment",
+                            "weight": 1
+                        }
+                    ]
+                },
+                "tdsNextExperiment015": {
+                    "state": "disabled",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 25
+                            }
+                        ]
+                    },
+                    "settings": {
+                        "controlUrl": "v5/experiments/202609v1-ios-tds-control.json",
+                        "treatmentUrl": "v5/experiments/202609v1-ios-tds-treatment.json"
+                    },
+                    "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 1
+                        },
+                        {
+                            "name": "treatment",
+                            "weight": 1
+                        }
+                    ]
+                },
+                "tdsNextExperiment016": {
+                    "state": "disabled",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 25
+                            },
+                            {
+                                "percent": 100
+                            }
+                        ]
+                    },
+                    "settings": {
+                        "controlUrl": "v5/experiments/202609v2-ios-tds-control.json",
+                        "treatmentUrl": "v5/experiments/202609v2-ios-tds-treatment.json"
+                    },
+                    "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 1
+                        },
+                        {
+                            "name": "treatment",
+                            "weight": 1
+                        }
+                    ]
+                },
+                "tdsNextExperiment017": {
+                    "state": "disabled",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 25
+                            }
+                        ]
+                    },
+                    "settings": {
+                        "controlUrl": "v5/experiments/202611v1-ios-tds-control.json",
+                        "treatmentUrl": "v5/experiments/202611v1-ios-tds-treatment.json"
+                    },
+                    "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 1
+                        },
+                        {
+                            "name": "treatment",
+                            "weight": 1
+                        }
+                    ]
+                },
+                "tdsNextExperiment018": {
+                    "state": "disabled",
+                    "minSupportedVersion": "7.238.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 100
+                            }
+                        ]
+                    },
+                    "settings": {
+                        "controlUrl": "v5/experiments/202611v2-ios-tds-control.json",
+                        "treatmentUrl": "v5/experiments/202611v2-ios-tds-treatment.json"
+                    },
+                    "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 1
+                        },
+                        {
+                            "name": "treatment",
+                            "weight": 1
+                        }
+                    ]
+                },
+                "tdsNextExperiment019": {
+                    "state": "disabled",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 100
+                            }
+                        ]
+                    },
+                    "settings": {
+                        "controlUrl": "v5/experiments/202611v2-ios-tds-control.json",
+                        "treatmentUrl": "v5/experiments/202611v2-ios-tds-treatment.json"
+                    },
+                    "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 1
+                        },
+                        {
+                            "name": "treatment",
+                            "weight": 1
+                        }
+                    ]
                 }
             }
         },
@@ -677,11 +1069,37 @@
             }
         },
         "fingerprintingTemporaryStorage": {
-            "state": "enabled"
+            "state": "enabled",
+            "exceptions": [
+                {
+                    "domain": "yahoo.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/5774"
+                },
+                {
+                    "domain": "att.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/5774"
+                },
+                {
+                    "domain": "att.net",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/5774"
+                }
+            ]
         },
         "fingerprintingScreenSize": {
             "state": "enabled",
             "exceptions": [
+                {
+                    "domain": "yahoo.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/5774"
+                },
+                {
+                    "domain": "att.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/5774"
+                },
+                {
+                    "domain": "att.net",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/5774"
+                },
                 {
                     "domain": "yelp.com",
                     "reason": "https://github.com/duckduckgo/privacy-configuration/pull/4668"
@@ -689,7 +1107,21 @@
             ]
         },
         "fingerprintingBattery": {
-            "state": "enabled"
+            "state": "enabled",
+            "exceptions": [
+                {
+                    "domain": "yahoo.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/5774"
+                },
+                {
+                    "domain": "att.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/5774"
+                },
+                {
+                    "domain": "att.net",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/5774"
+                }
+            ]
         },
         "fingerprintingCanvas": {
             "state": "disabled"
@@ -716,6 +1148,18 @@
                 {
                     "domain": "yelp.com",
                     "reason": "https://github.com/duckduckgo/privacy-configuration/pull/4668"
+                },
+                {
+                    "domain": "yahoo.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/5774"
+                },
+                {
+                    "domain": "att.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/5774"
+                },
+                {
+                    "domain": "att.net",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/5774"
                 }
             ]
         },
@@ -781,6 +1225,236 @@
                             "weight": 1
                         }
                     ]
+                },
+                "contentScopeExperiment5": {
+                    "state": "disabled",
+                    "minSupportedVersion": "7.231.0",
+                    "description": "Captcha detection: auto-run + fireEvent for the captcha detectors",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 50
+                            }
+                        ]
+                    },
+                    "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 1
+                        },
+                        {
+                            "name": "treatment",
+                            "weight": 1
+                        }
+                    ]
+                },
+                "contentScopeExperiment6": {
+                    "state": "disabled",
+                    "minSupportedVersion": "7.231.0",
+                    "description": "Captcha detection: auto-run + fireEvent for the captcha detectors, comparing 'content' vs 'visible' element visibility",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 100
+                            }
+                        ]
+                    },
+                    "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 1
+                        },
+                        {
+                            "name": "treatmentCon",
+                            "weight": 1
+                        },
+                        {
+                            "name": "treatmentVis",
+                            "weight": 1
+                        }
+                    ]
+                },
+                "contentScopeExperiment7": {
+                    "state": "disabled",
+                    "minSupportedVersion": "7.234.0",
+                    "description": "Adwall detection: rendered-text xpath matching for the generic adwall detectors",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 25
+                            },
+                            {
+                                "percent": 100
+                            }
+                        ]
+                    },
+                    "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 1
+                        },
+                        {
+                            "name": "treatment",
+                            "weight": 1
+                        }
+                    ]
+                },
+                "contentScopeExperiment8": {
+                    "state": "disabled",
+                    "minSupportedVersion": "7.234.0",
+                    "description": "Page issue detection: auto-run + fireEvent for the new block page, error page, geoblock, verification, blank page, captcha and adwall detectors, with retuned adwall and video intervals",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 10
+                            },
+                            {
+                                "percent": 25
+                            },
+                            {
+                                "percent": 100
+                            }
+                        ]
+                    },
+                    "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 1
+                        },
+                        {
+                            "name": "treatment",
+                            "weight": 1
+                        }
+                    ]
+                },
+                "contentScopeExperiment11": {
+                    "state": "disabled",
+                    "description": "Page load detectors: treatment also runs the first batch of slow, broken and empty page detectors (webDetection); control runs the live detectors",
+                    "minSupportedVersion": "7.246.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 10
+                            },
+                            {
+                                "percent": 25
+                            },
+                            {
+                                "percent": 100
+                            }
+                        ]
+                    },
+                    "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 1
+                        },
+                        {
+                            "name": "treatment",
+                            "weight": 1
+                        }
+                    ],
+                    "settings": {
+                        // prettier-ignore
+                        "metrics": {
+                            "adwall": {"event": "adwall", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]},
+                            "admiralAdwall": {"event": "admiralAdwall", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]},
+                            "adwall_vendor": {"event": "adwall_vendor", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]},
+                            "captcha_recaptcha": {"event": "captcha_recaptcha", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]},
+                            "captcha_hcaptcha": {"event": "captcha_hcaptcha", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]},
+                            "captcha_turnstile": {"event": "captcha_turnstile", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]},
+                            "captcha_cloudflare": {"event": "captcha_cloudflare", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]},
+                            "captcha_datadome": {"event": "captcha_datadome", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]},
+                            "captcha_imperva": {"event": "captcha_imperva", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]},
+                            "captcha_arkose": {"event": "captcha_arkose", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]},
+                            "captcha_geetest": {"event": "captcha_geetest", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]},
+                            "captcha_awswaf": {"event": "captcha_awswaf", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]},
+                            "captcha_perimeterx": {"event": "captcha_perimeterx", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]},
+                            "captcha_other": {"event": "captcha_other", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]},
+                            "challenge_cloudflare": {"event": "challenge_cloudflare", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]},
+                            "challenge_generic": {"event": "challenge_generic", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]},
+                            "blockPage_cloudflare": {"event": "blockPage_cloudflare", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]},
+                            "blockPage_generic": {"event": "blockPage_generic", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]},
+                            "blockPage_vendor": {"event": "blockPage_vendor", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]},
+                            "blockPage_verificationfailed": {"event": "blockPage_verificationfailed", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]},
+                            "blockPage_vercel": {"event": "blockPage_vercel", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]},
+                            "blockPage_forbidden": {"event": "blockPage_forbidden", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]},
+                            "blockPage_toomanyrequests": {"event": "blockPage_toomanyrequests", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]},
+                            "blockPage_networksecurity": {"event": "blockPage_networksecurity", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]},
+                            "blockPage_title": {"event": "blockPage_title", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]},
+                            "errorPage_soft404": {"event": "errorPage_soft404", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]},
+                            "errorPage_unavailable": {"event": "errorPage_unavailable", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]},
+                            "geoblock": {"event": "geoblock", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]},
+                            "blankPage_empty": {"event": "blankPage_empty", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]},
+                            "login_error": {"event": "login_error", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]},
+                            "login_cookies": {"event": "login_cookies", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]},
+                            "login_browser": {"event": "login_browser", "conversions": [
+                                {"windows": [[0, 0], [1, 1], [2, 2], [3, 4], [5, 7], [8, 11], [12, 15]], "thresholds": [1, 2, 4, 8, 15, 21, 40]}
+                            ]}
+                        }
+                    }
                 }
             }
         },
@@ -794,7 +1468,1586 @@
             ]
         },
         "navigatorInterface": {
-            "state": "enabled"
+            "state": "enabled",
+            // Ad-block wall sites, kept in sync with the additionalCheck patches in features/navigator-interface.json
+            "exceptions": [
+                {
+                    "domain": "10tv.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "11alive.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "12news.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "12newsnow.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "13newsnow.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "13wmaz.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "15min.lt",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "247sports.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6607"
+                },
+                {
+                    "domain": "5newsonline.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "9news.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "abc10.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "abc15.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "abc17news.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "addictinggames.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "agrodigital.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "ajc.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "al.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "allaboutthetea.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "allmovie.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "allmusic.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "allthingsthrifty.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "amessagewithabottle.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "aol.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "apnews.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6607"
+                },
+                {
+                    "domain": "arstechnica.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "artforum.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "artnews.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "attackofthefanboy.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "audiomack.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "awkward.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "baeldung.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "bailiwickexpress.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "barcablaugranes.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "barnsleychronicle.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "beavertonvalleytimes.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "bellinghamherald.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "bethcakes.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "betweenenglandandiowa.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "billboard.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "birdsandblooms.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "blazersedge.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "blu-ray.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "bluegraygal.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "boredpanda.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "briefeguru.de",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "bringmethenews.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "brobible.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "cagesideseats.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "calgaryherald.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "calgarysun.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "carmagazine.co.uk",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "cattime.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "cbr.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "cbs19.tv",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "cbs8.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "cbsnews.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6607"
+                },
+                {
+                    "domain": "cbssports.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6607"
+                },
+                {
+                    "domain": "celiacandthebeast.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "chaptercheats.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "chattanoogacw.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "cheatsheet.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "cleveland.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "clickondetroit.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "collider.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "comingsoon.net",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "commercialobserver.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "competentedigitale.ro",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "crafty.house",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "crazygames.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "crooksandliars.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "cwtv.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "dailydot.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "dailykos.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "dailyvoice.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "danslescoulisses.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "databazeknih.cz",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "deadline.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "decider.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "destructoid.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "didyouknowfacts.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "dogtime.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "dotesports.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "dpreview.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "driving.ca",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "dualshockers.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "dustyoldthing.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "edmontonjournal.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "edmontonsun.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "egoallstars.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "eldiariony.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "epicstream.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "esportstales.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "faithhub.net",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "familyhandyman.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "fark.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "femestella.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "feral-heart.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "financialpost.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "firstcoastnews.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "flickr.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "fmradiofree.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "forums.hfboards.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "fox11online.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "fox2now.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "fox43.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "fox61.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "foxbusiness.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "foxnews.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6607"
+                },
+                {
+                    "domain": "free-power-point-templates.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "freeconvert.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "freep.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "fresnobee.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "frogsandsnailsandpuppydogtail.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "fsm-media.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "funtasticlife.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "futbin.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "fwmadebycarli.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "gamepur.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "gamerant.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "gamerevolution.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "gamerjournalist.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "gamesgames.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "gameskinny.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "gazettenet.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "gbatemp.net",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "gfinityesports.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "girlsgogames.co.uk",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "givemesport.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "goldderby.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "golfdigest.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "grabify.link",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "grunge.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "gulflive.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "hancinema.net",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "hemmings.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "hollywoodreporter.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6607"
+                },
+                {
+                    "domain": "homeglowdesign.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "honeygirlsworld.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "hotcars.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "howtogeek.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "ibtimes.co.in",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "ijr.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "imgur.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "indiewire.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "informazionefiscale.it",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "inquirer.net",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "insidenova.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "insider-gaming.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "insurancejournal.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "intouchweekly.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "iphoneincanada.ca",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "jasminemaria.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "jetztspielen.de",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "kare11.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "kasvekuvvet.net",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "kcentv.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "kens5.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "kgw.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "khou.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "kiiitv.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "king5.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "kioncentralcoast.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "knowyourmeme.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "komonews.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6607"
+                },
+                {
+                    "domain": "krem.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "ksdk.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "ktvb.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "kvue.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "last.fm",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "lehighvalleylive.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "leitesculinaria.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "lettyskitchen.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "lfpress.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "lgbtqnation.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "lifeandstylemag.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "lifeinleggings.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "liveandletsfly.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "lizzieinlace.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "localmemphis.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "localnews8.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "lonestarlive.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "macwelt.de",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "madeeveryday.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "magesypro.pro",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "maidenhead-advertiser.co.uk",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "makeuseof.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "mardomreport.net",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "masslive.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "mediaite.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6607"
+                },
+                {
+                    "domain": "melangery.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "mensjournal.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "miamiherald.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "milestomemories.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "mlive.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "mmamania.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "modernmom.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "momtastic.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "money.it",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "mostlymorgan.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "motherwellmag.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "motor1.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "motorbiscuit.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "movieweb.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "muddybootsanddiamonds.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "musicfeeds.com.au",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "myfoxzone.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "naszemiasto.pl",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "nationalpost.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "nationalreview.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "nbcnews.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "nbcsports.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6607"
+                },
+                {
+                    "domain": "neopets.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "news.com.au",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6607"
+                },
+                {
+                    "domain": "news8000.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "newscentermaine.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "newswest9.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "ninersnation.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "nj.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6607"
+                },
+                {
+                    "domain": "nofilmschool.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "notevibes.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "nothingbutnewcastle.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "nsjonline.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "nydailynews.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "nypost.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "oakvillenews.org",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "observer.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "omg.blog",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "ontvtonight.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "openfront.io",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6607"
+                },
+                {
+                    "domain": "order-order.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "oregonlive.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "ottawacitizen.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "ottawasun.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "pagesix.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "patheos.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "pauladeen.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "pcbolsa.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "pcwelt.de",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "pcworld.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "pennlive.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "pep.ph",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "phillyvoice.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "pinkonthecheek.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "playstationlifestyle.net",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "portlandtribune.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "prad.de",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "predic.ro",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "premierguitar.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "primagames.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "progameguides.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "puckermom.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "pwinsider.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "qtoptens.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "queerty.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "ranker.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "rd.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "realgm.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "realityblurb.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "reelmama.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "reuters.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "rlfans.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "robbreport.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "rollingstone.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "rottentomatoes.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6607"
+                },
+                {
+                    "domain": "royalmailchat.co.uk",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "ruinmyweek.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "samchui.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "sanangelolive.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "sandrarose.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "sanfoundry.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "savvytime.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "sbnation.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "screenrant.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "selfhacked.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "sheknows.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "sherdog.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "sidereel.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "siliconera.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "silive.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "simpleflying.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "sloughexpress.co.uk",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "smartworld.it",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "sneakernews.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "soldionline.it",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "son.co.za",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "spacenews.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "sporcle.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "sport-fm.gr",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "sportico.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "sportsgamblingpodcast.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "spotofteadesigns.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "ssnewstelegram.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "stacysrandomthoughts.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "stealthoptional.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "stylecaster.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "superherohype.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "syracuse.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "tablelifeblog.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "tasteofhome.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "tastingtable.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "techcrunch.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "techlicious.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "technicpack.net",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "thebeautysection.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "thebeenews.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "thecelticblog.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "thecurvyfashionista.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "thedailymeal.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "thedraftnetwork.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "thefashionspot.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "theflowspace.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "thegamer.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "thehealthy.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "thelayoff.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "themarysue.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "thenerdstash.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "thenerdyme.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "thenonconsumeradvocate.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "theoutlookonline.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "theprovince.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "thesportster.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "thethings.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "theweathernetwork.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6607"
+                },
+                {
+                    "domain": "thv11.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "tiermaker.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "timesnews.net",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "timesofindia.indiatimes.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "timesofisrael.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "tiscali.cz",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "titantv.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "tj.news",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "tokfm.pl",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "topspeed.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "torontosun.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6607"
+                },
+                {
+                    "domain": "touchtapplay.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "toyotaklub.org.pl",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "travelingformiles.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "tvline.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "tweaktown.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "twinfinite.net",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "upi.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "usatoday.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6607"
+                },
+                {
+                    "domain": "usmagazine.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "vancouversun.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "variety.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "vibe.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "videogamer.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "visualcapitalist.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "vox.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6607"
+                },
+                {
+                    "domain": "wallup.net",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "wannacomewith.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "wbir.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "wcnc.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "weareiowa.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "weartv.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "weather.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6607"
+                },
+                {
+                    "domain": "webmail.wiki",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "wegotthiscovered.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "wfaa.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "wfmynews2.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "wgrz.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "whas11.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "wimp.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "windsorexpress.co.uk",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "windsorstar.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "winnipegfreepress.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "wiz.io",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "wkyc.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "wltx.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "wnd.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "wnep.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "woojr.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "wordplays.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6607"
+                },
+                {
+                    "domain": "worldoftravelswithkids.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "worldpopulationreview.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "worldstar.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "worldstarhiphop.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "worldsurfleague.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "wowhead.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6607"
+                },
+                {
+                    "domain": "wqad.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "wral.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "wrestlezone.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "wrestlinginc.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "wsvn.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "wthr.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "wtol.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "wtsp.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "wusa9.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "wwd.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "wwltv.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "wyborkierowcow.pl",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "wzzm13.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "xda-developers.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                },
+                {
+                    "domain": "yourcountdown.to",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6627"
+                }
+            ]
         },
         "elementHiding": {
             "state": "enabled"
@@ -803,16 +3056,12 @@
             "state": "enabled",
             "exceptions": [
                 {
-                    "domain": "postnl.nl",
-                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/4648"
-                },
-                {
-                    "domain": "theguardian.com",
-                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/4985"
-                },
-                {
                     "domain": "mumsnet.com",
                     "reason": "https://github.com/duckduckgo/privacy-configuration/pull/5119"
+                },
+                {
+                    "domain": "reddit.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6655"
                 }
             ],
             "features": {
@@ -833,8 +3082,46 @@
                         ]
                     }
                 },
+                "popupMutationObserver": {
+                    "state": "disabled"
+                },
                 "heuristicAction": {
                     "state": "enabled"
+                },
+                "cookiePopupPreferenceSetting": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.228.0"
+                },
+                "cookiePopupOptInDialog": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.228.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 2
+                            },
+                            {
+                                "percent": 5
+                            },
+                            {
+                                "percent": 50
+                            },
+                            {
+                                "percent": 100
+                            }
+                        ]
+                    }
+                },
+                "heuristicHitTest": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.247.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 10
+                            }
+                        ]
+                    }
                 }
             }
         },
@@ -898,6 +3185,113 @@
                         "formBoundarySelector": "",
                         "failsafeSettings": {},
                         "conditionalChanges": [
+                            {
+                                "condition": [
+                                    { "domain": "account.greenbacktaxservices.com" }
+                                ],
+                                "patchSettings": [
+                                    {
+                                        "path": "/inputTypeSettings/-",
+                                        "op": "add",
+                                        "value": {
+                                            "selector": "form[action*=\"AppLogin\"] input[type=\"password\"]",
+                                            "type": "credentials.password.current"
+                                        }
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": [
+                                    { "domain": "www.aestheticcity.academy" }
+                                ],
+                                "patchSettings": [
+                                    {
+                                        "path": "/inputTypeSettings/-",
+                                        "op": "add",
+                                        "value": {
+                                            "selector": "input[name=\"confirm-email\"]",
+                                            "type": "unknown"
+                                        }
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": [
+                                    { "urlPattern": "https://login.app.carta.com/registration*" }
+                                ],
+                                "patchSettings": [
+                                    {
+                                        "path": "/formTypeSettings/-",
+                                        "op": "add",
+                                        "value": {
+                                            "selector": "form",
+                                            "type": "login"
+                                        }
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": [
+                                    { "domain": "www.theinformation.com" }
+                                ],
+                                "patchSettings": [
+                                    {
+                                        "path": "/inputTypeSettings/-",
+                                        "op": "add",
+                                        "value": {
+                                            "selector": "#login-email",
+                                            "type": "credentials.username"
+                                        }
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": [
+                                    { "domain": "fedex.com" }
+                                ],
+                                "patchSettings": [
+                                    {
+                                        "path": "/inputTypeSettings/-",
+                                        "op": "add",
+                                        "value": {
+                                            "selector": "input#password[autocomplete=\"current-password\"]",
+                                            "type": "credentials.password.current"
+                                        }
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": [
+                                    { "domain": "blindbarber.com" }
+                                ],
+                                "patchSettings": [
+                                    {
+                                        "path": "/formBoundarySelector",
+                                        "op": "replace",
+                                        "value": "app-createcardtoken form"
+                                    },
+                                    {
+                                        "path": "/formTypeSettings/-",
+                                        "op": "add",
+                                        "value": {
+                                            "selector": "app-createcardtoken form",
+                                            "type": "cc"
+                                        }
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": [
+                                    { "domain": "wealthr.co.uk" }
+                                ],
+                                "patchSettings": [
+                                    {
+                                        "path": "/failsafeSettings/maxInputsPerPage",
+                                        "op": "add",
+                                        "value": 160
+                                    }
+                                ]
+                            },
                             {
                                 "condition": [
                                     { "domain": "ring.com" }
@@ -1021,6 +3415,30 @@
                                         "value": {
                                             "selector": "profile-lookup[app-name='account-login'] input[type='text']",
                                             "type": "credentials.username"
+                                        }
+                                    },
+                                    {
+                                        "path": "/inputTypeSettings/-",
+                                        "op": "add",
+                                        "value": {
+                                            "selector": "#ps_month",
+                                            "type": "identities.birthdayMonth"
+                                        }
+                                    },
+                                    {
+                                        "path": "/inputTypeSettings/-",
+                                        "op": "add",
+                                        "value": {
+                                            "selector": "#ps_day",
+                                            "type": "identities.birthdayDay"
+                                        }
+                                    },
+                                    {
+                                        "path": "/inputTypeSettings/-",
+                                        "op": "add",
+                                        "value": {
+                                            "selector": "#ps_year",
+                                            "type": "identities.birthdayYear"
                                         }
                                     }
                                 ]
@@ -1280,6 +3698,53 @@
                                         }
                                     }
                                 ]
+                            },
+                            {
+                                "condition": [
+                                    { "domain": "antarestech.com" }
+                                ],
+                                "patchSettings": [
+                                    {
+                                        "path": "/formBoundarySelector",
+                                        "op": "replace",
+                                        "value": ".auth_dialog"
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": [
+                                    { "domain": "auth.ibx.com" }
+                                ],
+                                "patchSettings": [
+                                    {
+                                        "path": "/inputTypeSettings/-",
+                                        "op": "add",
+                                        "value": {
+                                            "selector": "input#floatingLabelInput109",
+                                            "type": "unknown"
+                                        }
+                                    }
+                                ]
+                            },
+                            {
+                                "condition": [
+                                    { "domain": "icloud.com" }
+                                ],
+                                "patchSettings": [
+                                    {
+                                        "path": "/formBoundarySelector",
+                                        "op": "replace",
+                                        "value": "#sign_in_form"
+                                    },
+                                    {
+                                        "path": "/formTypeSettings/-",
+                                        "op": "add",
+                                        "value": {
+                                            "selector": "#sign_in_form",
+                                            "type": "login"
+                                        }
+                                    }
+                                ]
                             }
                         ]
                     }
@@ -1399,6 +3864,10 @@
                         "reason": "Login issues"
                     },
                     {
+                        "domain": "chasetravel.com",
+                        "reason": "Login issues"
+                    },
+                    {
                         "domain": "www.canva.com",
                         "reason": "https://github.com/duckduckgo/privacy-configuration/issues/1818"
                     },
@@ -1424,7 +3893,15 @@
                     },
                     {
                         "domain": "yahoo.com",
-                        "reason": "https://github.com/duckduckgo/privacy-configuration/pull/4258"
+                        "reason": "https://github.com/duckduckgo/privacy-configuration/pull/5774"
+                    },
+                    {
+                        "domain": "att.com",
+                        "reason": "https://github.com/duckduckgo/privacy-configuration/pull/5774"
+                    },
+                    {
+                        "domain": "att.net",
+                        "reason": "https://github.com/duckduckgo/privacy-configuration/pull/5774"
                     },
                     {
                         "domain": "pinterest.com",
@@ -1613,6 +4090,14 @@
                     {
                         "domain": "hulu.com",
                         "reason": "https://github.com/duckduckgo/privacy-configuration/pull/5327"
+                    },
+                    {
+                        "domain": "hsbcpremierlifestyle.tenconcierge.com",
+                        "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6099"
+                    },
+                    {
+                        "domain": "onehome.com",
+                        "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6239"
                     }
                 ],
                 "ddgDefaultSites": [
@@ -1627,6 +4112,10 @@
                 "omitApplicationSites": [
                     {
                         "domain": "chase.com",
+                        "reason": "Login issues"
+                    },
+                    {
+                        "domain": "chasetravel.com",
                         "reason": "Login issues"
                     },
                     {
@@ -1656,6 +4145,14 @@
                     {
                         "domain": "yahoo.com",
                         "reason": "https://github.com/duckduckgo/privacy-configuration/pull/4258"
+                    },
+                    {
+                        "domain": "att.com",
+                        "reason": "https://github.com/duckduckgo/privacy-configuration/pull/5774"
+                    },
+                    {
+                        "domain": "att.net",
+                        "reason": "https://github.com/duckduckgo/privacy-configuration/pull/5774"
                     },
                     {
                         "domain": "pinterest.com",
@@ -1836,6 +4333,14 @@
                     {
                         "domain": "hulu.com",
                         "reason": "https://github.com/duckduckgo/privacy-configuration/pull/5327"
+                    },
+                    {
+                        "domain": "hsbcpremierlifestyle.tenconcierge.com",
+                        "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6099"
+                    },
+                    {
+                        "domain": "onehome.com",
+                        "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6239"
                     }
                 ],
                 "omitVersionSites": []
@@ -1863,6 +4368,10 @@
                 "exchangeKeysToSyncWithAnotherDevice": {
                     "state": "enabled"
                 },
+                "canUseExchangeV2Point1": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.242.0"
+                },
                 "syncSetupBarcodeIsUrlBased": {
                     "state": "enabled"
                 },
@@ -1874,6 +4383,14 @@
                     "state": "enabled",
                     "minSupportedVersion": "7.208.2"
                 },
+                "aiChatSyncPromo": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.228.0"
+                },
+                "syncAutoRestore": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.240.1"
+                },
                 "simplifiedSyncSetupExperiment": {
                     "state": "enabled",
                     "minSupportedVersion": "7.219.0",
@@ -1883,6 +4400,26 @@
                             "weight": 1
                         }
                     ]
+                },
+                "scopedAccessCredentials": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.225.0"
+                },
+                "canUseV2ConnectFlow": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.225.0"
+                },
+                "canShowV2ConnectCode": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.225.0"
+                },
+                "canReadUnifiedDeviceList": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.238.0"
+                },
+                "canWriteUnifiedDeviceList": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.238.0"
                 }
             }
         },
@@ -1960,6 +4497,207 @@
                                     "https://github.com/duckduckgo/privacy-configuration/issues/1968",
                                     "rocketnews24.com, wunderground.com - https://github.com/duckduckgo/privacy-configuration/pull/4645"
                                 ]
+                            },
+                            {
+                                "rule": "ad.doubleclick.net/ddm/",
+                                "domains": [
+                                    "agd-plugin.com",
+                                    "agoda.ae",
+                                    "agoda.be",
+                                    "agoda.bg",
+                                    "agoda.ca",
+                                    "agoda.cat",
+                                    "agoda.cn",
+                                    "agoda.co",
+                                    "agoda.co.cr",
+                                    "agoda.co.ee",
+                                    "agoda.co.il",
+                                    "agoda.co.in",
+                                    "agoda.co.kr",
+                                    "agoda.co.ma",
+                                    "agoda.co.nz",
+                                    "agoda.co.th",
+                                    "agoda.co.uk",
+                                    "agoda.co.za",
+                                    "agoda.com",
+                                    "agoda.com.ar",
+                                    "agoda.com.au",
+                                    "agoda.com.bh",
+                                    "agoda.com.br",
+                                    "agoda.com.cn",
+                                    "agoda.com.hk",
+                                    "agoda.com.kw",
+                                    "agoda.com.mx",
+                                    "agoda.com.my",
+                                    "agoda.com.om",
+                                    "agoda.com.pt",
+                                    "agoda.com.qa",
+                                    "agoda.com.sa",
+                                    "agoda.com.sg",
+                                    "agoda.com.tr",
+                                    "agoda.com.tw",
+                                    "agoda.cz",
+                                    "agoda.de",
+                                    "agoda.dk",
+                                    "agoda.eg",
+                                    "agoda.es",
+                                    "agoda.fi",
+                                    "agoda.fr",
+                                    "agoda.gr",
+                                    "agoda.hu",
+                                    "agoda.ie",
+                                    "agoda.in",
+                                    "agoda.it",
+                                    "agoda.jo",
+                                    "agoda.jp",
+                                    "agoda.lt",
+                                    "agoda.lv",
+                                    "agoda.net",
+                                    "agoda.nl",
+                                    "agoda.no",
+                                    "agoda.pl",
+                                    "agoda.ro",
+                                    "agoda.ru",
+                                    "agoda.se",
+                                    "agoda.si",
+                                    "agoda.th",
+                                    "agoda.ua",
+                                    "agoda.vn",
+                                    "agoda.web.id",
+                                    "ankeda.com",
+                                    "booking.com",
+                                    "bookingholdings.com",
+                                    "bstatic.com",
+                                    "cheapflights.ca",
+                                    "cheapflights.co.id",
+                                    "cheapflights.co.nz",
+                                    "cheapflights.co.uk",
+                                    "cheapflights.co.za",
+                                    "cheapflights.com",
+                                    "cheapflights.com.au",
+                                    "cheapflights.com.hk",
+                                    "cheapflights.com.my",
+                                    "cheapflights.com.ph",
+                                    "cheapflights.com.sg",
+                                    "cheapflights.qa",
+                                    "checkfelix.co.uk",
+                                    "checkfelix.com",
+                                    "checkfelix.es",
+                                    "checkfelix.fr",
+                                    "checkfelix.it",
+                                    "datahc.com",
+                                    "hotelscombined.ae",
+                                    "hotelscombined.ca",
+                                    "hotelscombined.co.uk",
+                                    "hotelscombined.com",
+                                    "hotelscombined.com.au",
+                                    "hotelscombined.dk",
+                                    "hotelscombined.hk",
+                                    "hotelscombined.it",
+                                    "hotelscombined.pl",
+                                    "kayak.ae",
+                                    "kayak.cat",
+                                    "kayak.ch",
+                                    "kayak.cl",
+                                    "kayak.co.id",
+                                    "kayak.co.in",
+                                    "kayak.co.jp",
+                                    "kayak.co.kr",
+                                    "kayak.co.th",
+                                    "kayak.co.uk",
+                                    "kayak.com",
+                                    "kayak.com.ar",
+                                    "kayak.com.au",
+                                    "kayak.com.br",
+                                    "kayak.com.co",
+                                    "kayak.com.hk",
+                                    "kayak.com.mx",
+                                    "kayak.com.my",
+                                    "kayak.com.pe",
+                                    "kayak.com.ph",
+                                    "kayak.com.tr",
+                                    "kayak.de",
+                                    "kayak.dk",
+                                    "kayak.es",
+                                    "kayak.eu",
+                                    "kayak.fr",
+                                    "kayak.ie",
+                                    "kayak.it",
+                                    "kayak.nl",
+                                    "kayak.no",
+                                    "kayak.ph",
+                                    "kayak.pl",
+                                    "kayak.pt",
+                                    "kayak.qa",
+                                    "kayak.ru",
+                                    "kayak.se",
+                                    "kayak.sg",
+                                    "kayakaffiliates.com",
+                                    "momondo.at",
+                                    "momondo.be",
+                                    "momondo.by",
+                                    "momondo.ca",
+                                    "momondo.ch",
+                                    "momondo.cl",
+                                    "momondo.co.nz",
+                                    "momondo.co.uk",
+                                    "momondo.co.za",
+                                    "momondo.com",
+                                    "momondo.com.ar",
+                                    "momondo.com.au",
+                                    "momondo.com.br",
+                                    "momondo.com.co",
+                                    "momondo.com.pe",
+                                    "momondo.com.tr",
+                                    "momondo.cz",
+                                    "momondo.de",
+                                    "momondo.dk",
+                                    "momondo.ee",
+                                    "momondo.es",
+                                    "momondo.fi",
+                                    "momondo.fr",
+                                    "momondo.hk",
+                                    "momondo.ie",
+                                    "momondo.in",
+                                    "momondo.it",
+                                    "momondo.kz",
+                                    "momondo.lt",
+                                    "momondo.mx",
+                                    "momondo.net",
+                                    "momondo.nl",
+                                    "momondo.no",
+                                    "momondo.pl",
+                                    "momondo.pro",
+                                    "momondo.pt",
+                                    "momondo.ro",
+                                    "momondo.ru",
+                                    "momondo.se",
+                                    "momondo.tw",
+                                    "momondo.ua",
+                                    "momondogroup.com",
+                                    "opentable.ca",
+                                    "opentable.co.uk",
+                                    "opentable.com",
+                                    "opentable.de",
+                                    "opentable.jp",
+                                    "otstatic.com",
+                                    "pointsmax.com",
+                                    "portalhc.com",
+                                    "priceline.com",
+                                    "priceline.com.au",
+                                    "pricelineagoda.com",
+                                    "r9cdn.net",
+                                    "rcstatic.com",
+                                    "rentalcars.com",
+                                    "rezserver.com",
+                                    "speedfares.com",
+                                    "swoodoo.at",
+                                    "swoodoo.ch",
+                                    "swoodoo.com",
+                                    "traveljigsaw.com",
+                                    "xn--jprt0pvr1c.com"
+                                ],
+                                "reason": "Booking Holdings entities - https://github.com/duckduckgo/privacy-configuration/pull/5592"
                             }
                         ]
                     },
@@ -2002,6 +4740,48 @@
                                     "scrolller.com"
                                 ],
                                 "reason": "https://github.com/duckduckgo/privacy-configuration/issues/1968"
+                            },
+                            {
+                                "rule": "www.google.com/measurement/1p-conversion",
+                                "domains": [
+                                    "allrecipes.com",
+                                    "architecturaldesigns.com",
+                                    "arcteryx.com",
+                                    "bhg.com",
+                                    "byrdie.com",
+                                    "foodandwine.com",
+                                    "furniturerow.com",
+                                    "generation.org",
+                                    "golfavenue.ca",
+                                    "health.com",
+                                    "homedepot.com",
+                                    "instyle.com",
+                                    "iseehair.com",
+                                    "myenneagramtest.org",
+                                    "parents.com",
+                                    "partselect.com",
+                                    "people.com",
+                                    "petsuppliesplus.com",
+                                    "poshmark.com",
+                                    "printerval.com",
+                                    "realsimple.com",
+                                    "thespruce.com",
+                                    "topsecretrecipes.com",
+                                    "travelandleisure.com",
+                                    "verywellhealth.com",
+                                    "baerskintactical.com",
+                                    "cargurus.com",
+                                    "feverup.com",
+                                    "financebuzz.com",
+                                    "homes.com",
+                                    "kayak.com",
+                                    "olight.com"
+                                ],
+                                "reason": [
+                                    "architecturaldesigns.com - https://github.com/duckduckgo/privacy-configuration/pull/5632",
+                                    "Selected Dotdash properties - https://github.com/duckduckgo/privacy-configuration/pull/6080",
+                                    "baerskintactical.com, feverup.com, financebuzz.com, homes.com, olight.com - same iOS 18/26 crash pattern as Dotdash - https://github.com/duckduckgo/privacy-configuration/pull/6698"
+                                ]
                             }
                         ]
                     },
@@ -2073,24 +4853,6 @@
                             }
                         ]
                     },
-                    "datadoghq-browser-agent.com": {
-                        "rules": [
-                            {
-                                "rule": "www.datadoghq-browser-agent.com/datadog-logs-v4.js",
-                                "domains": [
-                                    "resy.com"
-                                ],
-                                "reason": "resy.com - https://github.com/duckduckgo/privacy-configuration/pull/4645"
-                            },
-                            {
-                                "rule": "datadoghq-browser-agent.com",
-                                "domains": [
-                                    "resy.com"
-                                ],
-                                "reason": "resy.com - https://github.com/duckduckgo/privacy-configuration/pull/3370"
-                            }
-                        ]
-                    },
                     "skimresources.com": {
                         "rules": [
                             {
@@ -2134,6 +4896,7 @@
             "settings": {
                 "windowSizing": "disabled",
                 "navigatorCredentials": "disabled",
+                "passkeyDetection": "disabled",
                 "safariObject": "disabled",
                 "messageHandlers": {
                     "state": "disabled",
@@ -2155,8 +4918,7 @@
                     {
                         "domain": [
                             "www.cbsnews.com",
-                            "myhome.experian.co.uk",
-                            "luna.amazon.com"
+                            "myhome.experian.co.uk"
                         ],
                         "patchSettings": [
                             {
@@ -2205,10 +4967,49 @@
             ]
         },
         "performanceMetrics": {
-            "state": "disabled"
+            "state": "enabled",
+            "minSupportedVersion": "7.224.0",
+            "settings": {
+                "firstContentfulPaint": "disabled",
+                "expandedPerformanceMetricsOnLoad": "enabled",
+                "conditionalChanges": [
+                    {
+                        "condition": {
+                            "context": {
+                                "frame": true
+                            }
+                        },
+                        "patchSettings": [
+                            {
+                                "op": "add",
+                                "path": "/additionalCheck",
+                                "value": "disabled"
+                            }
+                        ]
+                    }
+                ]
+            }
         },
         "breakageReporting": {
-            "state": "enabled"
+            "state": "enabled",
+            "settings": {
+                "conditionalChanges": [
+                    {
+                        "condition": {
+                            "context": {
+                                "frame": true
+                            }
+                        },
+                        "patchSettings": [
+                            {
+                                "op": "add",
+                                "path": "/additionalCheck",
+                                "value": "disabled"
+                            }
+                        ]
+                    }
+                ]
+            }
         },
         "windowsWaitlist": {
             "state": "enabled"
@@ -2343,6 +5144,40 @@
                     ],
                     "minSupportedVersion": "7.157.0"
                 },
+                "monthlyFreeTrialExperiment": {
+                    "state": "disabled",
+                    "targets": [
+                        {
+                            "localeCountry": "US"
+                        }
+                    ],
+                    "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 1
+                        },
+                        {
+                            "name": "treatment",
+                            "weight": 1
+                        }
+                    ],
+                    "minSupportedVersion": "7.231.0"
+                },
+                "monthlyFreeTrialExperiment2": {
+                    "state": "enabled",
+                    "targets": [
+                        {
+                            "localeCountry": "US"
+                        }
+                    ],
+                    "cohorts": [
+                        {
+                            "name": "treatment",
+                            "weight": 1
+                        }
+                    ],
+                    "minSupportedVersion": "7.233.0"
+                },
                 "privacyProOnboardingCTAMarch25": {
                     "state": "enabled",
                     "targets": [
@@ -2393,6 +5228,17 @@
                 "vpnMenuItem": {
                     "state": "enabled"
                 },
+                "authBackupToken": {
+                    "state": "enabled",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 5
+                            }
+                        ]
+                    },
+                    "minSupportedVersion": "7.249.0"
+                },
                 "tierMessagingEnabled": {
                     "state": "enabled",
                     "rollout": {
@@ -2416,6 +5262,151 @@
                 "allowProTierPurchase": {
                     "state": "enabled",
                     "minSupportedVersion": "7.210.0"
+                },
+                "performanceOptimizedPaywalls": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.242.0",
+                    "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 1
+                        },
+                        {
+                            "name": "treatment",
+                            "weight": 1
+                        }
+                    ],
+                    "settings": {
+                        "entryPoints": {
+                            "vpn": {
+                                "path": "/subscriptions/new/mobile/vpn"
+                            },
+                            "duckai": {
+                                "path": "/subscriptions/new/mobile/duckai"
+                            },
+                            "pir": {
+                                "path": "/subscriptions/new/mobile/pir"
+                            }
+                        }
+                    }
+                },
+                "subscriptionOnboardingFreeTrialsOct2026": {
+                    "state": "enabled",
+                    "targets": [
+                        {
+                            "localeLanguage": "en",
+                            "localeCountry": "US"
+                        }
+                    ],
+                    "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 0
+                        },
+                        {
+                            "name": "treatment",
+                            "weight": 0
+                        }
+                    ],
+                    "minSupportedVersion": "7.243.0"
+                },
+                "subscriptionOnboardingPaidSubsOct2026": {
+                    "state": "enabled",
+                    "targets": [
+                        {
+                            "localeLanguage": "en",
+                            "localeCountry": "US"
+                        }
+                    ],
+                    "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 0
+                        },
+                        {
+                            "name": "treatment",
+                            "weight": 0
+                        }
+                    ],
+                    "minSupportedVersion": "7.243.0"
+                },
+                "subscriptionOnboardingFreeTrialsNov2026": {
+                    "state": "enabled",
+                    "targets": [
+                        {
+                            "localeLanguage": "en",
+                            "localeCountry": "US"
+                        }
+                    ],
+                    "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 1
+                        },
+                        {
+                            "name": "treatment",
+                            "weight": 1
+                        }
+                    ],
+                    "minSupportedVersion": "7.246.0"
+                },
+                "subscriptionOnboardingPaidSubsNov2026": {
+                    "state": "enabled",
+                    "targets": [
+                        {
+                            "localeLanguage": "en",
+                            "localeCountry": "US"
+                        }
+                    ],
+                    "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 1
+                        },
+                        {
+                            "name": "treatment",
+                            "weight": 1
+                        }
+                    ],
+                    "minSupportedVersion": "7.246.0"
+                },
+                "onboardingVPNDownloadReasonExperiment": {
+                    "state": "enabled",
+                    "targets": [
+                        {
+                            "localeLanguage": "en",
+                            "localeCountry": "US"
+                        }
+                    ],
+                    "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 1
+                        },
+                        {
+                            "name": "treatment",
+                            "weight": 1
+                        }
+                    ],
+                    "minSupportedVersion": "7.249.0"
+                },
+                "subscriptionConcurrentExperiments": {
+                    "state": "enabled"
+                },
+                "subscriptionCancellationFlow": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.247.0"
+                },
+                "authBackgroundTokenRefresh": {
+                    "state": "enabled",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 5
+                            }
+                        ]
+                    },
+                    "minSupportedVersion": "7.250.0"
                 }
             }
         },
@@ -2572,21 +5563,100 @@
         "iOSBrowserConfig": {
             "state": "enabled",
             "settings": {
-                "promptCooldownInterval": 24
+                "promptCooldownInterval": 24,
+                "onboardingAIModelsFallback": {
+                    "defaultModelId": "gpt-5.4-nano",
+                    "models": [
+                        { "id": "gpt-5.4-nano", "provider": "openai", "modelShortName": "5.4-nano" },
+                        { "id": "claude-haiku-4-5", "provider": "anthropic", "modelShortName": "Haiku 4.5" },
+                        { "id": "mistral-small-2603", "provider": "mistral", "modelShortName": "Mistral" },
+                        { "id": "tinfoil/gemma4-31b", "provider": "tinfoil", "modelShortName": "Gemma" }
+                    ]
+                }
             },
             "features": {
+                "tabTerminationErrorPage": {
+                    "state": "enabled",
+                    "settings": {
+                        "terminationCount": 2,
+                        "timeWindowSeconds": 180
+                    }
+                },
+                "iPhoneDuoLaunchReporting": {
+                    "state": "enabled"
+                },
+                "atRiskSearchCount": {
+                    "state": "enabled"
+                },
+                "contextualOnboardingTimeLimit": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.247.0"
+                },
+                "searchSubmitPageCover": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.248.0"
+                },
+                "floatingUIiOS26": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.246.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 10
+                            },
+                            {
+                                "percent": 50
+                            }
+                        ]
+                    }
+                },
+                "floatingUIiOS27": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.241.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 50
+                            },
+                            {
+                                "percent": 100
+                            }
+                        ]
+                    }
+                },
                 "widgetReporting": {
                     "state": "disabled"
                 },
+                "pageSignals": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.243.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 5
+                            },
+                            {
+                                "percent": 10
+                            },
+                            {
+                                "percent": 20
+                            },
+                            {
+                                "percent": 50
+                            },
+                            {
+                                "percent": 100
+                            }
+                        ]
+                    }
+                },
                 "inactivityNotification": {
-                    "state": "disabled",
-                    "minSupportedVersion": "7.187.0",
+                    "state": "enabled",
+                    "minSupportedVersion": "7.234.0",
                     "description": "Local inactivity provisional notifications delivered to Notification Center.",
-                    "targets": [
-                        { "localeLanguage": "en", "localeCountry": "US" }
-                    ],
                     "settings": {
-                        "daysInactive": "7"
+                        "daysInactive": 7,
+                        "maxInteractions": 4
                     }
                 },
                 "customization": {
@@ -2680,6 +5750,30 @@
                         "idleThresholdSeconds": 1800
                     }
                 },
+                "alwaysShowKeyboardOnNewTabPage": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.242.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 10
+                            },
+                            {
+                                "percent": 25
+                            },
+                            {
+                                "percent": 50
+                            },
+                            {
+                                "percent": 100
+                            }
+                        ]
+                    }
+                },
+                "newTabPageRedesign": {
+                    "state": "internal",
+                    "minSupportedVersion": "7.242.0"
+                },
                 "defaultExistingIPhoneUsersToNewTabAfterIdle": {
                     "state": "enabled",
                     "minSupportedVersion": "7.220.0",
@@ -2687,6 +5781,15 @@
                         "steps": [
                             {
                                 "percent": 2
+                            },
+                            {
+                                "percent": 10
+                            },
+                            {
+                                "percent": 25
+                            },
+                            {
+                                "percent": 100
                             }
                         ]
                     }
@@ -2740,6 +5843,118 @@
                 "escapeHatchActions": {
                     "state": "enabled",
                     "minSupportedVersion": "7.222.0"
+                },
+                "scrollableEscapeHatch": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.246.0"
+                },
+                "removeChatHistory": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.225.0"
+                },
+                "webScrollFreezeObservability": {
+                    "state": "disabled"
+                },
+                "newTabPageSessionInstrumentation": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.233.0",
+                    "description": "Wide event measuring Starting Experience Success Rate."
+                },
+                "onboardingFlowByDownloadReasonExperiment": {
+                    "state": "disabled",
+                    "minSupportedVersion": "7.235.0",
+                    "description": "NA Experiment: tailor the onboarding flow based on the user's download reason. `settings` provides the fallback AI model list for the model-picker step when the /models API is unavailable.",
+                    "targets": [
+                        {
+                            "localeLanguage": "en",
+                            "localeCountry": "US"
+                        }
+                    ],
+                    "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 1
+                        },
+                        {
+                            "name": "treatment",
+                            "weight": 1
+                        }
+                    ]
+                },
+                "promoPresentationCoordination": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.235.0"
+                },
+                "appRatingPromptCoordination": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.238.0"
+                },
+                "sitePermissions": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.241.0"
+                },
+                "fastTrackingParameterFilter": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.243.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 10
+                            },
+                            {
+                                "percent": 50
+                            },
+                            {
+                                "percent": 100
+                            }
+                        ]
+                    }
+                },
+                "singleTabBurnOptimization": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.244.0"
+                },
+                "deferredMemoryCacheDelete": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.244.0"
+                },
+                "launchBackgroundTask": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.246.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 1
+                            },
+                            {
+                                "percent": 10
+                            }
+                        ]
+                    }
+                },
+                "idleReturnNewTabPageAtLaunch": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.246.0"
+                },
+                "blankFrameOptimizations": {
+                    "state": "internal",
+                    "cohorts": [
+                        {
+                            "name": "treatment",
+                            "weight": 1
+                        }
+                    ]
+                },
+                "newTabTransition": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.247.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 100
+                            }
+                        ]
+                    }
                 }
             }
         },
@@ -2792,13 +6007,51 @@
                     "minSupportedVersion": "7.201.1"
                 },
                 "goToMarket": {
-                    "state": "disabled"
+                    "state": "enabled",
+                    "minSupportedVersion": "7.227.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 50
+                            },
+                            {
+                                "percent": 100
+                            }
+                        ]
+                    }
                 },
                 "freemiumPIR": {
-                    "state": "disabled"
+                    "state": "enabled",
+                    "minSupportedVersion": "7.230.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 50
+                            },
+                            {
+                                "percent": 100
+                            }
+                        ]
+                    }
                 },
                 "contentBlocking": {
                     "state": "enabled"
+                },
+                "customWebViewUserAgent": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.245.0"
+                },
+                "optOutRetryError96Hours": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.226.0"
+                },
+                "deferredSecureVaultInit": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.231.0"
+                },
+                "emailOptOut": {
+                    "state": "internal",
+                    "minSupportedVersion": "7.250.0"
                 }
             },
             "minSupportedVersion": "7.201.1"
@@ -2809,6 +6062,7 @@
             "exceptions": [],
             "settings": {
                 "additionalCheck": "enabled",
+                "includePageTypeSignals": "enabled",
                 "activeCaptureOnFirstMessage": "enabled",
                 "maxContentLength": 9500,
                 "mainContentSelector": "main, article, .content, .main, #content, #main",
@@ -2845,8 +6099,71 @@
                                 "value": "shreddit-comments-page-ad"
                             }
                         ]
+                    },
+                    {
+                        "condition": {
+                            "context": {
+                                "frame": true
+                            }
+                        },
+                        "patchSettings": [
+                            {
+                                "op": "add",
+                                "path": "/additionalCheck",
+                                "value": "disabled"
+                            }
+                        ]
                     }
-                ]
+                ],
+                "aiPageContextBlocklist": {
+                    "pdf": {
+                        "urlExtensions": [
+                            ".pdf"
+                        ],
+                        "contentTypes": [
+                            "application/pdf"
+                        ]
+                    },
+                    "image": {
+                        "urlExtensions": [
+                            ".png",
+                            ".jpg",
+                            ".jpeg",
+                            ".gif",
+                            ".webp",
+                            ".svg",
+                            ".bmp"
+                        ],
+                        "contentTypePrefixes": [
+                            "image/"
+                        ]
+                    },
+                    "video": {
+                        "urlExtensions": [
+                            ".mp4",
+                            ".webm",
+                            ".avi",
+                            ".mov",
+                            ".mkv"
+                        ],
+                        "contentTypePrefixes": [
+                            "video/"
+                        ]
+                    },
+                    "audio": {
+                        "urlExtensions": [
+                            ".mp3",
+                            ".wav",
+                            ".ogg",
+                            ".flac",
+                            ".aac",
+                            ".m4a"
+                        ],
+                        "contentTypePrefixes": [
+                            "audio/"
+                        ]
+                    }
+                }
             }
         },
         "webInterferenceDetection": {
@@ -2855,73 +6172,6 @@
             "settings": {
                 "autoRunDelayMs": 100,
                 "interferenceTypes": {
-                    "adwallDetection": {
-                        "generic": {
-                            "state": "enabled",
-                            "textPatterns": [
-                                "ad ?block(er)? detected",
-                                "adjust(ing)?( your)? ad blocking settings",
-                                "(turn off|disable|disabling|deactivate)( your| my)? ad ?block(er)?",
-                                "your ad ?blocker is on",
-                                "you('re| are| may be) using an ad blocker"
-                            ],
-                            "textSources": [
-                                "innerText"
-                            ]
-                        },
-                        "generic_de": {
-                            "state": "enabled",
-                            "textPatterns": [
-                                "deaktivieren sie ihren adblocker",
-                                "deaktivieren sie ihre blocker",
-                                "adblocker zu deaktivieren",
-                                "adblocker deaktivieren",
-                                "sie einen adblocker verwenden"
-                            ],
-                            "textSources": [
-                                "innerText"
-                            ]
-                        },
-                        "generic_es": {
-                            "state": "enabled",
-                            "textPatterns": [
-                                "en esta web no aceptamos el uso de adblock"
-                            ],
-                            "textSources": [
-                                "innerText"
-                            ]
-                        },
-                        "generic_it": {
-                            "state": "enabled",
-                            "textPatterns": [
-                                "disattiva l'ad block",
-                                "stai usando un ad block"
-                            ],
-                            "textSources": [
-                                "innerText"
-                            ]
-                        },
-                        "generic_nl": {
-                            "state": "enabled",
-                            "textPatterns": [
-                                "adblock gedetecteerd",
-                                "schakel je adblocker uit om de video te bekijken"
-                            ],
-                            "textSources": [
-                                "innerText"
-                            ]
-                        },
-                        "generic_se": {
-                            "state": "enabled",
-                            "textPatterns": [
-                                "har du en annonsblockerare igång",
-                                "avaktivera din annonsblockerare"
-                            ],
-                            "textSources": [
-                                "innerText"
-                            ]
-                        }
-                    },
                     "botDetection": {
                         "cloudflareTurnstile": {
                             "state": "enabled",
@@ -3093,13 +6343,55 @@
                             "staticAd": true,
                             "buffering": true
                         }
+                    },
+                    "segmentSkip": {
+                        "state": "enabled",
+                        "fireDetectionEvents": {
+                            "buttonPlacementError": true,
+                            "segmentHighlightError": true,
+                            "segmentSkipError": true
+                        }
                     }
-                }
+                },
+                "conditionalChanges": [
+                    {
+                        "condition": {
+                            "context": {
+                                "frame": true
+                            }
+                        },
+                        "patchSettings": [
+                            {
+                                "op": "add",
+                                "path": "/additionalCheck",
+                                "value": "disabled"
+                            }
+                        ]
+                    }
+                ]
             }
         },
         "webEvents": {
             "state": "enabled",
-            "minSupportedVersion": "7.219.0"
+            "minSupportedVersion": "7.219.0",
+            "settings": {
+                "conditionalChanges": [
+                    {
+                        "condition": {
+                            "context": {
+                                "frame": true
+                            }
+                        },
+                        "patchSettings": [
+                            {
+                                "op": "add",
+                                "path": "/additionalCheck",
+                                "value": "disabled"
+                            }
+                        ]
+                    }
+                ]
+            }
         },
         "hover": {
             "state": "disabled"
@@ -3109,6 +6401,10 @@
         },
         "contextMenu": {
             "state": "disabled"
+        },
+        "textSelection": {
+            "state": "enabled",
+            "minSupportedVersion": "7.235.0"
         },
         "forceDarkModeOnWebsites": {
             "state": "enabled",
@@ -3136,6 +6432,14 @@
                 "embedded": {
                     "state": "enabled",
                     "minSupportedVersion": "7.213.0"
+                },
+                "cpmDiagnosticsRecorder": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.243.0"
+                },
+                "cpmStableBaseURL": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.244.0"
                 }
             }
         },
@@ -3148,8 +6452,8 @@
                     "minSupportedVersion": "7.216.0"
                 },
                 "featureEnabledByDefault": {
-                    "state": "disabled",
-                    "minSupportedVersion": "7.222.0",
+                    "state": "enabled",
+                    "minSupportedVersion": "7.225.0",
                     "rollout": {
                         "steps": [
                             {
@@ -3163,9 +6467,410 @@
                 }
             }
         },
+        "segmentSkip": {
+            "state": "internal",
+            "minSupportedVersion": "7.246.0",
+            "features": {
+                "softLaunchEnabled": {
+                    "state": "internal"
+                }
+            }
+        },
+        "detectorPerf": {
+            "state": "enabled"
+        },
+        "trackerProtection": {
+            "state": "enabled",
+            "features": {
+                "appleSurrogateRedirection": {
+                    "state": "disabled"
+                }
+            }
+        },
         "webDetection": {
             "state": "enabled",
             "minSupportedVersion": "7.214.0"
+        },
+        "eventHub": {
+            "state": "enabled",
+            "minSupportedVersion": "7.234.0",
+            "settings": {
+                "telemetry": {
+                    "webTelemetry_youtube_adBlocker_day": {
+                        "state": "enabled",
+                        "trigger": {
+                            "period": {
+                                "days": 1
+                            }
+                        },
+                        "parameters": {
+                            "count": {
+                                "template": "counter",
+                                "source": "youtube_adBlocker",
+                                "buckets": {
+                                    "0": { "gte": 0, "lt": 1 },
+                                    "1": { "gte": 1, "lt": 2 },
+                                    "2-5": { "gte": 2, "lt": 6 },
+                                    "6-9": { "gte": 6, "lt": 10 },
+                                    "10+": { "gte": 10 }
+                                }
+                            },
+                            "loginState": {
+                                "template": "data",
+                                "source": "youtube_adBlocker",
+                                "dataKey": "loginState"
+                            }
+                        }
+                    },
+                    "webTelemetry_youtube_playabilityError_day": {
+                        "state": "enabled",
+                        "trigger": {
+                            "period": {
+                                "days": 1
+                            }
+                        },
+                        "parameters": {
+                            "count": {
+                                "template": "counter",
+                                "source": "youtube_playabilityError",
+                                "buckets": {
+                                    "0": { "gte": 0, "lt": 1 },
+                                    "1": { "gte": 1, "lt": 2 },
+                                    "2-5": { "gte": 2, "lt": 6 },
+                                    "6-9": { "gte": 6, "lt": 10 },
+                                    "10+": { "gte": 10 }
+                                }
+                            },
+                            "loginState": {
+                                "template": "data",
+                                "source": "youtube_playabilityError",
+                                "dataKey": "loginState"
+                            }
+                        }
+                    },
+                    "webTelemetry_youtube_videoAd_day": {
+                        "state": "enabled",
+                        "trigger": {
+                            "period": {
+                                "days": 1
+                            }
+                        },
+                        "parameters": {
+                            "count": {
+                                "template": "counter",
+                                "source": "youtube_videoAd",
+                                "buckets": {
+                                    "0": { "gte": 0, "lt": 1 },
+                                    "1": { "gte": 1, "lt": 2 },
+                                    "2-5": { "gte": 2, "lt": 6 },
+                                    "6-9": { "gte": 6, "lt": 10 },
+                                    "10+": { "gte": 10 }
+                                }
+                            },
+                            "loginState": {
+                                "template": "data",
+                                "source": "youtube_videoAd",
+                                "dataKey": "loginState"
+                            }
+                        }
+                    },
+                    "webTelemetry_youtube_staticAd_day": {
+                        "state": "enabled",
+                        "trigger": {
+                            "period": {
+                                "days": 1
+                            }
+                        },
+                        "parameters": {
+                            "count": {
+                                "template": "counter",
+                                "source": "youtube_staticAd",
+                                "buckets": {
+                                    "0": { "gte": 0, "lt": 1 },
+                                    "1": { "gte": 1, "lt": 2 },
+                                    "2-5": { "gte": 2, "lt": 6 },
+                                    "6-9": { "gte": 6, "lt": 10 },
+                                    "10+": { "gte": 10 }
+                                }
+                            },
+                            "loginState": {
+                                "template": "data",
+                                "source": "youtube_staticAd",
+                                "dataKey": "loginState"
+                            }
+                        }
+                    },
+                    "webTelemetry_youtube_buffering_day": {
+                        "state": "enabled",
+                        "trigger": {
+                            "period": {
+                                "days": 1
+                            }
+                        },
+                        "parameters": {
+                            "count": {
+                                "template": "counter",
+                                "source": "youtube_buffering",
+                                "buckets": {
+                                    "0": { "gte": 0, "lt": 1 },
+                                    "1": { "gte": 1, "lt": 2 },
+                                    "2-5": { "gte": 2, "lt": 6 },
+                                    "6-9": { "gte": 6, "lt": 10 },
+                                    "10+": { "gte": 10 }
+                                }
+                            },
+                            "loginState": {
+                                "template": "data",
+                                "source": "youtube_buffering",
+                                "dataKey": "loginState"
+                            }
+                        }
+                    },
+                    "autoconsent_cpmCoverage_day": {
+                        "state": "enabled",
+                        "trigger": {
+                            "period": {
+                                "days": 1
+                            }
+                        },
+                        "parameters": {
+                            "unhandled": {
+                                "template": "counter",
+                                "source": "autoconsent_unhandled",
+                                "buckets": {
+                                    "1-2": { "gte": 1, "lt": 3 },
+                                    "3-5": { "gte": 3, "lt": 6 },
+                                    "6-10": { "gte": 6, "lt": 11 },
+                                    "11-30": { "gte": 11, "lt": 31 },
+                                    "31+": { "gte": 31 }
+                                }
+                            },
+                            "unhandled_top10k": {
+                                "template": "counter",
+                                "source": "autoconsent_unhandled_top10k",
+                                "buckets": {
+                                    "1-2": { "gte": 1, "lt": 3 },
+                                    "3-5": { "gte": 3, "lt": 6 },
+                                    "6-10": { "gte": 6, "lt": 11 },
+                                    "11-30": { "gte": 11, "lt": 31 },
+                                    "31+": { "gte": 31 }
+                                }
+                            },
+                            "pages": {
+                                "template": "counter",
+                                "source": "autoconsent_pages",
+                                "buckets": {
+                                    "1-9": { "gte": 1, "lt": 10 },
+                                    "10-24": { "gte": 10, "lt": 25 },
+                                    "25-49": { "gte": 25, "lt": 50 },
+                                    "50-99": { "gte": 50, "lt": 100 },
+                                    "100-199": { "gte": 100, "lt": 200 },
+                                    "200+": { "gte": 200 }
+                                }
+                            },
+                            "pages_top10k": {
+                                "template": "counter",
+                                "source": "autoconsent_pages_top10k",
+                                "buckets": {
+                                    "1-9": { "gte": 1, "lt": 10 },
+                                    "10-24": { "gte": 10, "lt": 25 },
+                                    "25-49": { "gte": 25, "lt": 50 },
+                                    "50-99": { "gte": 50, "lt": 100 },
+                                    "100-199": { "gte": 100, "lt": 200 },
+                                    "200+": { "gte": 200 }
+                                }
+                            }
+                        }
+                    },
+                    "webTelemetry_adwall": {
+                        "state": "enabled",
+                        "trigger": {
+                            "type": "immediate",
+                            "source": "adwall"
+                        },
+                        "parameters": {}
+                    },
+                    "webTelemetry_admiralAdwall": {
+                        "state": "enabled",
+                        "trigger": {
+                            "type": "immediate",
+                            "source": "admiralAdwall"
+                        },
+                        "parameters": {}
+                    },
+                    "webTelemetry_captcha_recaptcha": {
+                        "state": "enabled",
+                        "trigger": {
+                            "type": "immediate",
+                            "source": "captcha_recaptcha"
+                        },
+                        "parameters": {}
+                    },
+                    "webTelemetry_captcha_hcaptcha": {
+                        "state": "enabled",
+                        "trigger": {
+                            "type": "immediate",
+                            "source": "captcha_hcaptcha"
+                        },
+                        "parameters": {}
+                    },
+                    "webTelemetry_captcha_turnstile": {
+                        "state": "enabled",
+                        "trigger": {
+                            "type": "immediate",
+                            "source": "captcha_turnstile"
+                        },
+                        "parameters": {}
+                    },
+                    "webTelemetry_captcha_cloudflare": {
+                        "state": "enabled",
+                        "trigger": {
+                            "type": "immediate",
+                            "source": "captcha_cloudflare"
+                        },
+                        "parameters": {}
+                    },
+                    "webTelemetry_captcha_datadome": {
+                        "state": "enabled",
+                        "trigger": {
+                            "type": "immediate",
+                            "source": "captcha_datadome"
+                        },
+                        "parameters": {}
+                    },
+                    "webTelemetry_captcha_imperva": {
+                        "state": "enabled",
+                        "trigger": {
+                            "type": "immediate",
+                            "source": "captcha_imperva"
+                        },
+                        "parameters": {}
+                    },
+                    "webTelemetry_captcha_arkose": {
+                        "state": "enabled",
+                        "trigger": {
+                            "type": "immediate",
+                            "source": "captcha_arkose"
+                        },
+                        "parameters": {}
+                    },
+                    "webTelemetry_captcha_geetest": {
+                        "state": "enabled",
+                        "trigger": {
+                            "type": "immediate",
+                            "source": "captcha_geetest"
+                        },
+                        "parameters": {}
+                    },
+                    "webTelemetry_captcha_awswaf": {
+                        "state": "enabled",
+                        "trigger": {
+                            "type": "immediate",
+                            "source": "captcha_awswaf"
+                        },
+                        "parameters": {}
+                    },
+                    "webTelemetry_captcha_perimeterx": {
+                        "state": "enabled",
+                        "trigger": {
+                            "type": "immediate",
+                            "source": "captcha_perimeterx"
+                        },
+                        "parameters": {}
+                    },
+                    "webTelemetry_captcha_other": {
+                        "state": "enabled",
+                        "trigger": {
+                            "type": "immediate",
+                            "source": "captcha_other"
+                        },
+                        "parameters": {}
+                    },
+                    "detectorPerf_severe": {
+                        "state": "enabled",
+                        "trigger": {
+                            "type": "immediate",
+                            "source": "detectorPerf_severe"
+                        },
+                        "parameters": {
+                            "kind": {
+                                "template": "data",
+                                "dataKey": "kind"
+                            },
+                            "detector": {
+                                "template": "data",
+                                "dataKey": "detector"
+                            },
+                            "thresholdMs": {
+                                "template": "data",
+                                "dataKey": "thresholdMs"
+                            }
+                        }
+                    },
+                    "webTelemetry_segmentSkip_errors_hour": {
+                        "state": "enabled",
+                        "trigger": {
+                            "period": {
+                                "hours": 1
+                            }
+                        },
+                        "parameters": {
+                            "buttonPlacementError": {
+                                "template": "counter",
+                                "source": "segmentSkip_buttonPlacementError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentHighlightError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentHighlightError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentSkipError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentSkipError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            }
+                        }
+                    },
+                    "webTelemetry_segmentSkip_errors_day": {
+                        "state": "enabled",
+                        "trigger": {
+                            "period": {
+                                "days": 1
+                            }
+                        },
+                        "parameters": {
+                            "buttonPlacementError": {
+                                "template": "counter",
+                                "source": "segmentSkip_buttonPlacementError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentHighlightError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentHighlightError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentSkipError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentSkipError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "unprotectedTemporary": []
