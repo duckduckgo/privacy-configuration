@@ -89,7 +89,10 @@ describe('navigatorInterface additionalCheck domains', () => {
 
         // Older releases on these platforms ignore additionalCheck, so they rely on the exceptions.
         it(`${plat} lists every additionalCheck domain as an exception`, () => {
-            expect(missingExceptions(feature, domains), `add these to the navigatorInterface exceptions for ${plat}`).to.deep.equal([]);
+            expect(
+                missingExceptions(feature, domains),
+                `the build in index.js should add these to the navigatorInterface exceptions for ${plat}`,
+            ).to.deep.equal([]);
         });
     }
 });
