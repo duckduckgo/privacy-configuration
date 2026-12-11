@@ -55,7 +55,7 @@ jobs:
                   cd pages-branch
                   # Drop previews of PRs that are no longer open. A missed cleanup
                   # leaves them behind, and a large site makes Pages deploys time out.
-                  OPEN_PRS=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 1000 --json number --jq '.[].number')
+                  OPEN_PRS=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 1000 --json number --jq '.[].number') || OPEN_PRS=""
                   if [ -n "$OPEN_PRS" ]; then
                     for dir in pr-*/; do
                       number="${dir#pr-}"
