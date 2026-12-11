@@ -54,7 +54,7 @@ jobs:
                   echo "should_create=true" >> "$GITHUB_OUTPUT"
             - name: Create PR with updated configs
               if: steps.prep.outputs.should_create == 'true'
-              uses: peter-evans/create-pull-request@bd09a93810788ce61d2d5fb7d6b221b9b4a4aab7
+              uses: peter-evans/create-pull-request@3afad46a91e1234a4e2800ffa47bd6c2a6b66b6c
               id: create-pr
               with:
                   github-token: ${{ secrets.GITHUB_TOKEN }}

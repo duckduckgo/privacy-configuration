@@ -1576,7 +1576,8 @@
                     "minSupportedVersion": "0.181.0"
                 },
                 "translatePageOffer": {
-                    "state": "disabled"
+                    "state": "enabled",
+                    "minSupportedVersion": "0.185.0"
                 },
                 "duckAiScreenshot": {
                     "state": "enabled",
@@ -6275,45 +6276,20 @@
             "settings": {
                 "conditionalChanges": [
                     {
-                        "condition": {
-                            "domain": "spectrum.net"
-                        },
-                        "patchSettings": [
+                        "condition": [
                             {
-                                "op": "add",
-                                "path": "/brandName",
-                                "value": "Google Chrome"
-                            }
-                        ]
-                    },
-                    {
-                        "condition": {
-                            "domain": "facebook.com"
-                        },
-                        "patchSettings": [
+                                "domain": "spectrum.net"
+                            },
                             {
-                                "op": "add",
-                                "path": "/brandName",
-                                "value": "Google Chrome"
-                            }
-                        ]
-                    },
-                    {
-                        "condition": {
-                            "domain": "instagram.com"
-                        },
-                        "patchSettings": [
+                                "domain": "facebook.com"
+                            },
                             {
-                                "op": "add",
-                                "path": "/brandName",
-                                "value": "Google Chrome"
+                                "domain": "instagram.com"
+                            },
+                            {
+                                "domain": "smythstoys.com"
                             }
-                        ]
-                    },
-                    {
-                        "condition": {
-                            "domain": "smythstoys.com"
-                        },
+                        ],
                         "patchSettings": [
                             {
                                 "op": "add",
@@ -6433,6 +6409,10 @@
                 },
                 "vpnToolbarUpsell": {
                     "state": "enabled"
+                },
+                "supportsAlternateStripePaymentFlow": {
+                    "state": "enabled",
+                    "minSupportedVersion": "0.184.0"
                 }
             },
             "settings": {
@@ -6480,37 +6460,12 @@
                         ]
                     },
                     {
-                        "domain": "meet.google.com",
-                        "patchSettings": [
-                            {
-                                "op": "replace",
-                                "path": "/enumerateDevices",
-                                "value": "disabled"
-                            }
-                        ]
-                    },
-                    {
-                        "domain": "teams.microsoft.com",
-                        "patchSettings": [
-                            {
-                                "op": "replace",
-                                "path": "/enumerateDevices",
-                                "value": "disabled"
-                            }
-                        ]
-                    },
-                    {
-                        "domain": "teams.live.com",
-                        "patchSettings": [
-                            {
-                                "op": "replace",
-                                "path": "/enumerateDevices",
-                                "value": "disabled"
-                            }
-                        ]
-                    },
-                    {
-                        "domain": "teams.cloud.microsoft",
+                        "domain": [
+                            "meet.google.com",
+                            "teams.microsoft.com",
+                            "teams.live.com",
+                            "teams.cloud.microsoft"
+                        ],
                         "patchSettings": [
                             {
                                 "op": "replace",
@@ -6902,7 +6857,7 @@
             "minSupportedVersion": "0.148.0",
             "exceptions": [],
             "settings": {
-                "extensionUrl": "https://staticcdn.duckduckgo.com/extensions/content-blocker/content-blocker-extension-2026.12.7.crx"
+                "extensionUrl": "https://staticcdn.duckduckgo.com/extensions/content-blocker/content-blocker-extension-2026.12.11.crx"
             },
             "features": {
                 "onboardingEnabled": {
