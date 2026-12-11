@@ -9,6 +9,8 @@ import {
     ownersToResolve,
     uncoveredFiles,
     approversOfCommit,
+    earlierApprovals,
+    pushDismissedApprovals,
     isAutoApprovable,
     pickReviewers,
     parseDenyList,
@@ -144,6 +146,91 @@ describe('approvers', () => {
                     [
                         'Owner-Alpha',
                     ],
+                ),
+            ).to.deep.equal([]);
+        });
+    });
+
+    describe('pushDismissedApprovals', () => {
+        const dismissed = (fields) => ({
+            event: 'review_dismissed',
+            dismissed_review: { state: 'approved', review_id: 1, dismissal_message: null, dismissal_commit_id: 'new-sha', ...fields },
+        });
+
+        it('lists approvals a push dismissed', () => {
+            expect([
+                ...pushDismissedApprovals([
+                    dismissed({}),
+                ]),
+            ]).to.deep.equal([
+                1,
+            ]);
+        });
+
+        it('leaves out dismissals with a message, which a person gave', () => {
+            expect([
+                ...pushDismissedApprovals([
+                    dismissed({ dismissal_message: 'Not ready' }),
+                ]),
+            ]).to.deep.equal([]);
+        });
+
+        it('leaves out dismissals with no commit, and dismissed reviews that did not approve', () => {
+            expect([
+                ...pushDismissedApprovals([
+                    dismissed({ dismissal_commit_id: null }),
+                    dismissed({ state: 'changes_requested' }),
+                ]),
+            ]).to.deep.equal([]);
+        });
+    });
+
+    describe('earlierApprovals', () => {
+        const review = (login, state, commitId, id = 1) => ({ id, user: { login }, state, commit_id: commitId });
+
+        it('lists approvals of other commits, still approved or dismissed by a push', () => {
+            const reviews = [
+                review('alpha', 'APPROVED', 'old-sha'),
+                review('beta', 'DISMISSED', 'old-sha', 2),
+                review('gamma', 'DISMISSED', 'old-sha', 3),
+                review('delta', 'APPROVED', 'head-sha'),
+            ];
+            expect(
+                earlierApprovals(
+                    reviews,
+                    'head-sha',
+                    [],
+                    new Set([
+                        2,
+                    ]),
+                ),
+            ).to.deep.equal([
+                [
+                    'alpha',
+                    'old-sha',
+                ],
+                [
+                    'beta',
+                    'old-sha',
+                ],
+            ]);
+        });
+
+        it('uses only the latest verdict, and leaves out excluded people and dax', () => {
+            const reviews = [
+                review('alpha', 'APPROVED', 'old-sha'),
+                review('alpha', 'CHANGES_REQUESTED', 'old-sha'),
+                review('beta', 'APPROVED', 'old-sha'),
+                review('daxtheduck', 'APPROVED', 'old-sha'),
+            ];
+            expect(
+                earlierApprovals(
+                    reviews,
+                    'head-sha',
+                    [
+                        'Beta',
+                    ],
+                    new Set(),
                 ),
             ).to.deep.equal([]);
         });
