@@ -44,6 +44,8 @@ jobs:
                   token: ${{ secrets.GITHUB_TOKEN }}
 
             - name: Copy PR content into pages branch
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
               run: |
                   PR_DIR="pr-${{ github.event.pull_request.number }}"
                   TARGET_DIR="pages-branch/$PR_DIR"
@@ -51,6 +53,16 @@ jobs:
                   mkdir -p "$TARGET_DIR"
                   cp -r generated/* "$TARGET_DIR"
                   cd pages-branch
+                  # Drop previews of PRs that are no longer open. A missed cleanup
+                  # leaves them behind, and a large site makes Pages deploys time out.
+                  OPEN_PRS=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 1000 --json number --jq '.[].number')
+                  if [ -n "$OPEN_PRS" ]; then
+                    for dir in pr-*/; do
+                      number="${dir#pr-}"
+                      number="${number%/}"
+                      grep -qx "$number" <<< "$OPEN_PRS" || rm -rf "$dir"
+                    done
+                  fi
                   git config user.name "github-actions"
                   git config user.email "actions@github.com"
                   git add .
