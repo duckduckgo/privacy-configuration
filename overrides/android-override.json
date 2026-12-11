@@ -1233,6 +1233,9 @@
                         "steps": [
                             {
                                 "percent": 50
+                            },
+                            {
+                                "percent": 100
                             }
                         ]
                     }
@@ -2859,7 +2862,10 @@
                 },
                 "domains": [
                     {
-                        "domain": "www.youtube.com",
+                        "domain": [
+                            "www.youtube.com",
+                            "m.youtube.com"
+                        ],
                         "patchSettings": [
                             {
                                 "op": "replace",
@@ -2877,16 +2883,6 @@
                             {
                                 "op": "replace",
                                 "path": "/overlays/serpProxy/state",
-                                "value": "enabled"
-                            }
-                        ]
-                    },
-                    {
-                        "domain": "m.youtube.com",
-                        "patchSettings": [
-                            {
-                                "op": "replace",
-                                "path": "/overlays/youtube/state",
                                 "value": "enabled"
                             }
                         ]
@@ -3396,32 +3392,10 @@
                         "condition": [
                             {
                                 "urlPattern": "https://www.nytimes.com/games/*"
-                            }
-                        ],
-                        "patchSettings": [
-                            {
-                                "op": "add",
-                                "path": "/isLockedPage",
-                                "value": "enabled"
-                            }
-                        ]
-                    },
-                    {
-                        "condition": [
+                            },
                             {
                                 "urlPattern": "https://www.merriam-webster.com/games/*"
-                            }
-                        ],
-                        "patchSettings": [
-                            {
-                                "op": "add",
-                                "path": "/isLockedPage",
-                                "value": "enabled"
-                            }
-                        ]
-                    },
-                    {
-                        "condition": [
+                            },
                             {
                                 "urlPattern": "https://squigdle.com/*"
                             }
@@ -3921,6 +3895,76 @@
                                     "tractorhouse.com"
                                 ],
                                 "reason": "tractorhouse.com - https://github.com/duckduckgo/privacy-configuration/pull/4065"
+                            }
+                        ]
+                    },
+                    "facebook.net": {
+                        "rules": [
+                            {
+                                "rule": "connect.facebook.net/en_US/sdk.js",
+                                "domains": [
+                                    "vinted.at",
+                                    "vinted.be",
+                                    "vinted.com",
+                                    "vinted.co.uk",
+                                    "vinted.cz",
+                                    "vinted.de",
+                                    "vinted.dk",
+                                    "vinted.es",
+                                    "vinted.fi",
+                                    "vinted.fr",
+                                    "vinted.gr",
+                                    "vinted.hr",
+                                    "vinted.hu",
+                                    "vinted.it",
+                                    "vinted.lt",
+                                    "vinted.lu",
+                                    "vinted.nl",
+                                    "vinted.pl",
+                                    "vinted.pt",
+                                    "vinted.ro",
+                                    "vinted.se",
+                                    "vinted.sk",
+                                    "vinted.ie",
+                                    "vinted.si",
+                                    "vinted.ee",
+                                    "vinted.lv",
+                                    "vinted.bg",
+                                    "etsy.com",
+                                    "shein.com",
+                                    "instacart.com",
+                                    "duolingo.com",
+                                    "tiktok.com",
+                                    "trustpilot.com",
+                                    "issuu.com",
+                                    "wix.com",
+                                    "mediafire.com",
+                                    "pexels.com",
+                                    "agoda.com",
+                                    "udemy.com",
+                                    "9gag.com"
+                                ],
+                                "reason": [
+                                    "multiple vinted domains, etsy.com, shein.com, instacart.com, duolingo.com, tiktok.com, trustpilot.com, issuu.com, wix.com, mediafire.com, pexels.com, agoda.com, udemy.com, 9gag.com - https://github.com/duckduckgo/privacy-configuration/pull/6713"
+                                ]
+                            },
+                            {
+                                "rule": "connect.facebook.net/en/sdk.js",
+                                "domains": [
+                                    "coursera.org"
+                                ],
+                                "reason": [
+                                    "coursera.org - https://github.com/duckduckgo/privacy-configuration/pull/6713"
+                                ]
+                            },
+                            {
+                                "rule": "connect.facebook.net/en_GB/sdk.js",
+                                "domains": [
+                                    "agoda.com"
+                                ],
+                                "reason": [
+                                    "agoda.com - https://github.com/duckduckgo/privacy-configuration/pull/6713"
+                                ]
                             }
                         ]
                     },
@@ -5881,6 +5925,9 @@
                             },
                             {
                                 "percent": 60
+                            },
+                            {
+                                "percent": 100
                             }
                         ]
                     },
