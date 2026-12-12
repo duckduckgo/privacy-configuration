@@ -35,6 +35,10 @@ jobs:
               run: npm ci
             - name: build
               run: npm run build
+            - name: Read current config version
+              id: config_version
+              # Clients fetch only the current version, so previews publish only that one.
+              run: node --input-type=module -e "import { CURRENT_CONFIG_VERSION } from './constants.js'; console.log('version=v' + CURRENT_CONFIG_VERSION)" >> "$GITHUB_OUTPUT"
 
             - name: Checkout preview-pages branch
               uses: actions/checkout@v6
@@ -46,12 +50,13 @@ jobs:
             - name: Copy PR content into pages branch
               env:
                   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  CONFIG_VERSION: ${{ steps.config_version.outputs.version }}
               run: |
                   PR_DIR="pr-${{ github.event.pull_request.number }}"
                   TARGET_DIR="pages-branch/$PR_DIR"
                   rm -rf "$TARGET_DIR"
-                  mkdir -p "$TARGET_DIR"
-                  cp -r generated/* "$TARGET_DIR"
+                  mkdir -p "$TARGET_DIR/$CONFIG_VERSION"
+                  cp -r "generated/$CONFIG_VERSION/." "$TARGET_DIR/$CONFIG_VERSION/"
                   cd pages-branch
                   # Drop previews of PRs that are no longer open. A missed cleanup
                   # leaves them behind, and a large site makes Pages deploys time out.
@@ -71,11 +76,13 @@ jobs:
 
             - name: Generate preview links
               id: generate_preview_links
+              env:
+                  CONFIG_VERSION: ${{ steps.config_version.outputs.version }}
               run: |
                   PR_NUMBER=${{ github.event.pull_request.number || 'unknown' }}
-                  PREVIEW_LINKS=$(find generated/v5 -type f | while read -r file; do
-                    RELATIVE_PATH=${file#generated/v5/}
-                    echo "- [${RELATIVE_PATH}](https://${{ github.repository_owner }}.github.io/$(basename "${{ github.repository }}")/pr-${PR_NUMBER}/v5/${RELATIVE_PATH})"
+                  PREVIEW_LINKS=$(find "generated/$CONFIG_VERSION" -type f | sort | while read -r file; do
+                    RELATIVE_PATH=${file#generated/$CONFIG_VERSION/}
+                    echo "- [${RELATIVE_PATH}](https://${{ github.repository_owner }}.github.io/$(basename "${{ github.repository }}")/pr-${PR_NUMBER}/${CONFIG_VERSION}/${RELATIVE_PATH})"
                   done)
                   LAST_UPDATED=$(date -u +"%Y-%m-%d %H:%M:%S UTC")
                   echo "preview_links<<EOF" >> $GITHUB_OUTPUT
