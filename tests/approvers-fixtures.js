@@ -18,38 +18,10 @@ overrides/ios-override.json @daxtheduck @duckduckgo/config-aor @duckduckgo/platf
 
 export function fixtureMembers() {
     return new Map([
-        [
-            '@duckduckgo/config-aor',
-            [
-                'config-one',
-                'config-two',
-            ],
-        ],
-        [
-            '@duckduckgo/breakage',
-            [
-                'breakage-one',
-            ],
-        ],
-        [
-            '@duckduckgo/platform-windows',
-            [
-                'windows-one',
-                'windows-two',
-                'windows-lead',
-            ],
-        ],
-        [
-            '@duckduckgo/platform-apple',
-            [
-                'apple-one',
-            ],
-        ],
-        [
-            '@owner-alpha',
-            [
-                'owner-alpha',
-            ],
-        ],
+        ['@duckduckgo/config-aor', ['config-one', 'config-two']],
+        ['@duckduckgo/breakage', ['breakage-one']],
+        ['@duckduckgo/platform-windows', ['windows-one', 'windows-two', 'windows-lead']],
+        ['@duckduckgo/platform-apple', ['apple-one']],
+        ['@owner-alpha', ['owner-alpha']],
     ]);
 }

@@ -28,24 +28,14 @@ describe('auto-approval files', () => {
         });
 
         it('blocks files that are not JSON, even on a @daxtheduck line', () => {
-            expect(
-                filesBlockingAutoApproval(approverRules, [
-                    'features/notes.md',
-                    'features/fingerprinting-canvas.js',
-                ]),
-            ).to.deep.equal([
+            expect(filesBlockingAutoApproval(approverRules, ['features/notes.md', 'features/fingerprinting-canvas.js'])).to.deep.equal([
                 'features/notes.md',
                 'features/fingerprinting-canvas.js',
             ]);
         });
 
         it('blocks JSON files outside the @daxtheduck lines', () => {
-            expect(
-                filesBlockingAutoApproval(approverRules, [
-                    'schema/features/a.json',
-                    'generated/v5/config.json',
-                ]),
-            ).to.deep.equal([
+            expect(filesBlockingAutoApproval(approverRules, ['schema/features/a.json', 'generated/v5/config.json'])).to.deep.equal([
                 'schema/features/a.json',
                 'generated/v5/config.json',
             ]);
@@ -55,23 +45,16 @@ describe('auto-approval files', () => {
     describe('listPullFiles', () => {
         it('includes the old path of a rename', async () => {
             const github = fakeGithub({
-                files: [
-                    { filename: 'features/a.json', previous_filename: 'schema/features/a.json' },
-                ],
+                files: [{ filename: 'features/a.json', previous_filename: 'schema/features/a.json' }],
             });
             const { paths, complete } = await listPullFiles(github, { owner: 'o', repo: 'r', pullNumber: 1, changedFiles: 1 });
-            expect(paths).to.deep.equal([
-                'features/a.json',
-                'schema/features/a.json',
-            ]);
+            expect(paths).to.deep.equal(['features/a.json', 'schema/features/a.json']);
             expect(complete).to.equal(true);
         });
 
         it('is incomplete when the API lists fewer files than the PR changes', async () => {
             const github = fakeGithub({
-                files: [
-                    { filename: 'features/a.json' },
-                ],
+                files: [{ filename: 'features/a.json' }],
             });
             const { complete } = await listPullFiles(github, { owner: 'o', repo: 'r', pullNumber: 1, changedFiles: 3001 });
             expect(complete).to.equal(false);
@@ -82,41 +65,13 @@ describe('auto-approval files', () => {
         const review = (login, state, commitId = 'head') => ({ user: { login }, state, commit_id: commitId });
 
         it('counts an approval or a dismissed approval of the head by dax', () => {
-            expect(
-                daxHandledHead(
-                    [
-                        review('daxtheduck', 'APPROVED'),
-                    ],
-                    'head',
-                ),
-            ).to.equal(true);
-            expect(
-                daxHandledHead(
-                    [
-                        review('daxtheduck', 'DISMISSED'),
-                    ],
-                    'head',
-                ),
-            ).to.equal(true);
+            expect(daxHandledHead([review('daxtheduck', 'APPROVED')], 'head')).to.equal(true);
+            expect(daxHandledHead([review('daxtheduck', 'DISMISSED')], 'head')).to.equal(true);
         });
 
         it('ignores older commits and other reviewers', () => {
-            expect(
-                daxHandledHead(
-                    [
-                        review('daxtheduck', 'APPROVED', 'old'),
-                    ],
-                    'head',
-                ),
-            ).to.equal(false);
-            expect(
-                daxHandledHead(
-                    [
-                        review('reviewer-one', 'APPROVED'),
-                    ],
-                    'head',
-                ),
-            ).to.equal(false);
+            expect(daxHandledHead([review('daxtheduck', 'APPROVED', 'old')], 'head')).to.equal(false);
+            expect(daxHandledHead([review('reviewer-one', 'APPROVED')], 'head')).to.equal(false);
         });
     });
 
@@ -139,9 +94,7 @@ describe('auto-approval files', () => {
         it('passes a PR that only changes auto-approvable JSON', async () => {
             expect(
                 await check({
-                    files: [
-                        { filename: 'features/a.json' },
-                    ],
+                    files: [{ filename: 'features/a.json' }],
                 }),
             ).to.equal(true);
         });
@@ -149,10 +102,7 @@ describe('auto-approval files', () => {
         it('fails a PR with any other file', async () => {
             expect(
                 await check({
-                    files: [
-                        { filename: 'features/a.json' },
-                        { filename: 'util.js' },
-                    ],
+                    files: [{ filename: 'features/a.json' }, { filename: 'util.js' }],
                 }),
             ).to.equal(false);
         });
@@ -160,9 +110,7 @@ describe('auto-approval files', () => {
         it('fails a PR whose files the API cannot list in full', async () => {
             expect(
                 await check({
-                    files: [
-                        { filename: 'features/a.json' },
-                    ],
+                    files: [{ filename: 'features/a.json' }],
                     changedFiles: 2,
                 }),
             ).to.equal(false);
