@@ -189,18 +189,26 @@
                         "breakageReportData": {}
                     }
                 },
+                // Admiral's ad-block wall. Admiral's engage modal links to its support form, and the link is only in the
+                // page while the modal is shown. Its text is set by the publisher and is sometimes empty, so we match
+                // the link alone. On clients that parse match expressions, we also match the failsafe wall that Admiral's
+                // inline script draws when its main script doesn't load (see the patch for C-S-S 19.0.0 or later).
+                //
+                // Some of these pages wrap `querySelectorAll`, and an `^=` selector has matched the link where `*=` didn't.
+                // Ensure each selector stays in its own `element` body, so each one runs as a separate query.
                 "admiral": {
                     "match": {
-                        "text": {
-                            "pattern": [
-                                "contact support"
-                            ],
-                            "selector": [
-                                "a[href*='forms.gle/6M6VTS3mmHXGbFjM8']",
-                                "a[href^='http://forms.gle/6M6VTS3mmHXGbFjM8']",
-                                "a[href^='https://forms.gle/6M6VTS3mmHXGbFjM8']"
-                            ]
-                        }
+                        "element": [
+                            {
+                                "selector": "a[href*='forms.gle/6M6VTS3mmHXGbFjM8']"
+                            },
+                            {
+                                "selector": "a[href^='https://forms.gle/6M6VTS3mmHXGbFjM8']"
+                            },
+                            {
+                                "selector": "a[href^='http://forms.gle/6M6VTS3mmHXGbFjM8']"
+                            }
+                        ]
                     },
                     "triggers": {
                         "auto": {
@@ -3741,8 +3749,9 @@
                     }
                 ]
             },
-            // Rewrites the login and video detectors' `all`s as nested `if`s for clients on the C-S-S that parses match expressions.
-            // That C-S-S reads every operand of an `all`; older C-S-S stops at the first false operand
+            // Match rewrites for clients on the C-S-S that parses match expressions. The login and video detectors' `all`s
+            // become nested `if`s, as that C-S-S reads every operand of an `all` (older C-S-S stops at the first false
+            // operand), and the Admiral detector also checks a page global.
             {
                 // App versions carrying the C-S-S that parses match expressions, 19.0.0 or later
                 "condition": [
@@ -4077,6 +4086,41 @@
                                 }
                             },
                             "else": false
+                        }
+                    },
+                    // Admiral's ad-block wall, and also its failsafe wall. The failsafe sets `_afsr` on the page once it's drawn,
+                    // and its links and class names change between loads. Apple checks the isolated world, where `_afsr` is
+                    // never set.
+                    {
+                        "op": "replace",
+                        "path": "/detectors/adwalls/admiral/match",
+                        "value": {
+                            "any": [
+                                {
+                                    "element": [
+                                        {
+                                            "selector": "a[href*='forms.gle/6M6VTS3mmHXGbFjM8']"
+                                        },
+                                        {
+                                            "selector": "a[href^='https://forms.gle/6M6VTS3mmHXGbFjM8']"
+                                        },
+                                        {
+                                            "selector": "a[href^='http://forms.gle/6M6VTS3mmHXGbFjM8']"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "api": {
+                                        "path": "Reflect.has",
+                                        "args": [
+                                            {
+                                                "api": "window"
+                                            },
+                                            "_afsr"
+                                        ]
+                                    }
+                                }
+                            ]
                         }
                     }
                 ]

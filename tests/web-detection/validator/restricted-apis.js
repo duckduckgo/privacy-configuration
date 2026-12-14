@@ -49,6 +49,10 @@ export const RESTRICTED_APIS = Object.fromEntries(
  * @type {Record<string, string[]>}
  */
 export const RESTRICTED_API_DETECTORS = {
+    // Checks whether Admiral's failsafe wall has been drawn
+    'adwalls.admiral': [
+        'window',
+    ],
     // Defines a stub `window.admiral`
     'adwalls.admiralStub': [
         'Array.prototype.at.bind',
