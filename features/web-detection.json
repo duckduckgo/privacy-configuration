@@ -189,18 +189,27 @@
                         "breakageReportData": {}
                     }
                 },
+                // Admiral's ad-block wall. Admiral's engage modal links to its support form, and the link is only in the
+                // page while the modal is shown. Its text is set by the publisher and is sometimes empty, so we match
+                // the link alone. `admiralFallback` detects the wall Admiral draws when its main script doesn't load. Both
+                // fire `admiralAdwall` for any Admiral wall, and each also fires its own event for the experiment that
+                // measures them (see the contentScopeExperiment16 patches).
+                //
+                // Some of these pages wrap `querySelectorAll`, and an `^=` selector has matched the link where `*=` didn't.
+                // Ensure each selector stays in its own `element` body, so each one runs as a separate query.
                 "admiral": {
                     "match": {
-                        "text": {
-                            "pattern": [
-                                "contact support"
-                            ],
-                            "selector": [
-                                "a[href*='forms.gle/6M6VTS3mmHXGbFjM8']",
-                                "a[href^='http://forms.gle/6M6VTS3mmHXGbFjM8']",
-                                "a[href^='https://forms.gle/6M6VTS3mmHXGbFjM8']"
-                            ]
-                        }
+                        "element": [
+                            {
+                                "selector": "a[href*='forms.gle/6M6VTS3mmHXGbFjM8']"
+                            },
+                            {
+                                "selector": "a[href^='https://forms.gle/6M6VTS3mmHXGbFjM8']"
+                            },
+                            {
+                                "selector": "a[href^='http://forms.gle/6M6VTS3mmHXGbFjM8']"
+                            }
+                        ]
                     },
                     "triggers": {
                         "auto": {
@@ -221,10 +230,42 @@
                         "breakageReportData": {}
                     }
                 },
-                // A stub `window.admiral` that Admiral's ad-block wall script reads as an earlier load of itself, so it
-                // exits before its DuckDuckGo check. The stub's `a.cas` is `[ , map].forEach` bound through `call`, so it
-                // calls its callback with `map` (true for any key) and 1, and that passes the script's `_loaded` check.
-                // It only has an effect where detectors run in the page world, so not on Apple (apple-isolated).
+                // The wall Admiral's inline script draws when its main script doesn't load. It sets `_afsr` on the page
+                // once it's drawn, and its links and class names change between loads. The script can take around 40s to
+                // give up on its main script, so the last check is at 60s.
+                "admiralFallback": {
+                    "state": "disabled",
+                    "match": {
+                        "api": {
+                            "path": "Reflect.has",
+                            "args": [
+                                {
+                                    "api": "window"
+                                },
+                                "_afsr"
+                            ]
+                        }
+                    },
+                    "triggers": {
+                        "auto": {
+                            "state": "enabled",
+                            "when": {
+                                "intervalMs": [
+                                    3000,
+                                    10000,
+                                    30000,
+                                    60000
+                                ]
+                            }
+                        }
+                    },
+                    "actions": {
+                        "fireEvent": {
+                            "type": "admiralAdwall"
+                        },
+                        "breakageReportData": {}
+                    }
+                },
                 // prettier-ignore
                 "admiralStub": {
                     "state": "disabled",
@@ -853,7 +894,51 @@
                                 {"context": {"top": true}, "domain": "zdnet.com"},
                                 {"context": {"top": true}, "domain": "zmescience.com"},
                                 // Ad-block wall sites from https://github.com/duckduckgo/privacy-configuration/pull/6730
-                                {"context": {"top": true}, "domain": "footballdb.com"}
+                                {"context": {"top": true}, "domain": "footballdb.com"},
+                                // Ad-block wall sites from https://github.com/duckduckgo/privacy-configuration/pull/6736
+                                {"context": {"top": true}, "domain": "97rockonline.com"},
+                                {"context": {"top": true}, "domain": "adelaidenow.com.au"},
+                                {"context": {"top": true}, "domain": "app.com"},
+                                {"context": {"top": true}, "domain": "b1027.com"},
+                                {"context": {"top": true}, "domain": "bringmethesports.com"},
+                                {"context": {"top": true}, "domain": "citizen-times.com"},
+                                {"context": {"top": true}, "domain": "commercialappeal.com"},
+                                {"context": {"top": true}, "domain": "courierpress.com"},
+                                {"context": {"top": true}, "domain": "desmoinesregister.com"},
+                                {"context": {"top": true}, "domain": "esoserverstatus.net"},
+                                {"context": {"top": true}, "domain": "fastfoodnutrition.org"},
+                                {"context": {"top": true}, "domain": "fox17.com"},
+                                {"context": {"top": true}, "domain": "foxsanantonio.com"},
+                                {"context": {"top": true}, "domain": "gainesville.com"},
+                                {"context": {"top": true}, "domain": "goerie.com"},
+                                {"context": {"top": true}, "domain": "golfwrx.com"},
+                                {"context": {"top": true}, "domain": "greaterhoustonmoms.com"},
+                                {"context": {"top": true}, "domain": "hardreset.info"},
+                                {"context": {"top": true}, "domain": "idahostatesman.com"},
+                                {"context": {"top": true}, "domain": "inspiringquotes.com"},
+                                {"context": {"top": true}, "domain": "jacksonville.com"},
+                                {"context": {"top": true}, "domain": "katv.com"},
+                                {"context": {"top": true}, "domain": "ktul.com"},
+                                {"context": {"top": true}, "domain": "ktxs.com"},
+                                {"context": {"top": true}, "domain": "kvia.com"},
+                                {"context": {"top": true}, "domain": "lansingstatejournal.com"},
+                                {"context": {"top": true}, "domain": "lastwordonsports.com"},
+                                {"context": {"top": true}, "domain": "local21news.com"},
+                                {"context": {"top": true}, "domain": "mgoblog.com"},
+                                {"context": {"top": true}, "domain": "montgomeryadvertiser.com"},
+                                {"context": {"top": true}, "domain": "ocala-news.com"},
+                                {"context": {"top": true}, "domain": "oemdtc.com"},
+                                {"context": {"top": true}, "domain": "pethelpful.com"},
+                                {"context": {"top": true}, "domain": "poconorecord.com"},
+                                {"context": {"top": true}, "domain": "rockerskating.com"},
+                                {"context": {"top": true}, "domain": "statesmanjournal.com"},
+                                {"context": {"top": true}, "domain": "tech4gamers.com"},
+                                {"context": {"top": true}, "domain": "telegram.com"},
+                                {"context": {"top": true}, "domain": "theledger.com"},
+                                {"context": {"top": true}, "domain": "thepeoplesperson.com"},
+                                {"context": {"top": true}, "domain": "thespicychefs.com"},
+                                {"context": {"top": true}, "domain": "typingtest.com"},
+                                {"context": {"top": true}, "domain": "worddaily.com"}
                             ]
                         },
                         "breakageReport": {"state": "disabled"}
@@ -879,7 +964,8 @@
                             {"expr": ["once", {"ref": "noop"}]},
                             {"expr": ["ready", {"ref": "noop"}]},
                             {"expr": ["triggerEvent", {"ref": "noop"}]},
-                            {"expr": ["flushUsed", {"ref": "noop"}]}
+                            {"expr": ["flushUsed", {"ref": "noop"}]},
+                            {"expr": ["push", {"ref": "noop"}]}
                         ]}]}}}},
                         {"define": {"stub": {"api": {"path": "Function.prototype.bind.call", "args": [{"api": "Function.prototype"}]}}}},
                         {"define": {"assigned": {"api": {"path": "Object.assign", "args": [{"ref": "stub"}, {"api": {"path": "Object.fromEntries", "args": [{"expr": [
@@ -4037,6 +4123,40 @@
                     }
                 ]
             },
+            // Enables the Admiral fallback detector where detectors run in the page world, on C-S-S 19.0.0 or later.
+            // Older C-S-S reads its match as true on every page, and Apple runs detectors in an isolated world, which
+            // never sees `_afsr`.
+            {
+                "condition": [
+                    {
+                        "injectName": "android",
+                        "minSupportedVersion": 53010000
+                    },
+                    {
+                        "injectName": "android-adsjs",
+                        "minSupportedVersion": 53010000
+                    },
+                    {
+                        "injectName": "windows",
+                        "minSupportedVersion": "0.180.0"
+                    },
+                    {
+                        "injectName": "chrome-mv3",
+                        "minSupportedVersion": "2026.11.12"
+                    },
+                    {
+                        "injectName": "firefox",
+                        "minSupportedVersion": "2026.11.12"
+                    }
+                ],
+                "patchSettings": [
+                    {
+                        "op": "replace",
+                        "path": "/detectors/adwalls/admiralFallback/state",
+                        "value": "enabled"
+                    }
+                ]
+            },
             // Slow, broken and empty page load detectors, supported from C-S-S 19.0.0
             {
                 "condition": [
@@ -4173,18 +4293,18 @@
                     }
                 ]
             },
-            // Runs the Admiral stub for both treatment cohorts of contentScopeExperiment15.
+            // Runs the Admiral stub for both treatment cohorts of contentScopeExperiment16.
             {
                 "condition": [
                     {
                         "experiment": {
-                            "experimentName": "contentScopeExperiment15",
+                            "experimentName": "contentScopeExperiment16",
                             "cohort": "treatmentNavOff"
                         }
                     },
                     {
                         "experiment": {
-                            "experimentName": "contentScopeExperiment15",
+                            "experimentName": "contentScopeExperiment16",
                             "cohort": "treatmentNavOn"
                         }
                     }
@@ -4194,6 +4314,70 @@
                         "op": "replace",
                         "path": "/detectors/adwalls/admiralStub/state",
                         "value": "enabled"
+                    }
+                ]
+            },
+            // Fires each Admiral detector's own event, after `admiralAdwall`, for every cohort of contentScopeExperiment16,
+            // which measures them.
+            {
+                "condition": [
+                    {
+                        "experiment": {
+                            "experimentName": "contentScopeExperiment16",
+                            "cohort": "control"
+                        }
+                    },
+                    {
+                        "experiment": {
+                            "experimentName": "contentScopeExperiment16",
+                            "cohort": "treatmentNavOff"
+                        }
+                    },
+                    {
+                        "experiment": {
+                            "experimentName": "contentScopeExperiment16",
+                            "cohort": "treatmentNavOn"
+                        }
+                    }
+                ],
+                "patchSettings": [
+                    {
+                        "op": "replace",
+                        "path": "/detectors/adwalls/admiral/actions",
+                        "value": [
+                            {
+                                "fireEvent": {
+                                    "type": "admiralAdwall"
+                                }
+                            },
+                            {
+                                "fireEvent": {
+                                    "type": "admiralMainAdwall"
+                                }
+                            },
+                            {
+                                "breakageReportData": {}
+                            }
+                        ]
+                    },
+                    {
+                        "op": "replace",
+                        "path": "/detectors/adwalls/admiralFallback/actions",
+                        "value": [
+                            {
+                                "fireEvent": {
+                                    "type": "admiralAdwall"
+                                }
+                            },
+                            {
+                                "fireEvent": {
+                                    "type": "admiralFallbackAdwall"
+                                }
+                            },
+                            {
+                                "breakageReportData": {}
+                            }
+                        ]
                     }
                 ]
             }

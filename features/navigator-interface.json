@@ -14,7 +14,7 @@
         ],
         "additionalCheck": "enabled",
         // Turns navigatorInterface off on sites whose Admiral ad-block wall detects navigator.duckduckgo. We use
-        // patches here because exceptions can't change per cohort, and the contentScopeExperiment15 treatmentNavOn
+        // patches here because exceptions can't change per cohort, and the contentScopeExperiment16 treatmentNavOn
         // cohort turns it back on. C-S-S ignores additionalCheck before 11.7.0, so iOS, macOS, the extension and
         // Windows list the same domains as exceptions in their overrides, and the build adds them to Android's v5
         // exceptions (compatibility.js), as Android fetches v5 before 5.299.0.
@@ -644,14 +644,58 @@
                     {"domain": "zdnet.com"},
                     {"domain": "zmescience.com"},
                     // Ad-block wall sites from https://github.com/duckduckgo/privacy-configuration/pull/6730
-                    {"domain": "footballdb.com"}
+                    {"domain": "footballdb.com"},
+                    // Ad-block wall sites from https://github.com/duckduckgo/privacy-configuration/pull/6736
+                    {"domain": "97rockonline.com"},
+                    {"domain": "adelaidenow.com.au"},
+                    {"domain": "app.com"},
+                    {"domain": "b1027.com"},
+                    {"domain": "bringmethesports.com"},
+                    {"domain": "citizen-times.com"},
+                    {"domain": "commercialappeal.com"},
+                    {"domain": "courierpress.com"},
+                    {"domain": "desmoinesregister.com"},
+                    {"domain": "esoserverstatus.net"},
+                    {"domain": "fastfoodnutrition.org"},
+                    {"domain": "fox17.com"},
+                    {"domain": "foxsanantonio.com"},
+                    {"domain": "gainesville.com"},
+                    {"domain": "goerie.com"},
+                    {"domain": "golfwrx.com"},
+                    {"domain": "greaterhoustonmoms.com"},
+                    {"domain": "hardreset.info"},
+                    {"domain": "idahostatesman.com"},
+                    {"domain": "inspiringquotes.com"},
+                    {"domain": "jacksonville.com"},
+                    {"domain": "katv.com"},
+                    {"domain": "ktul.com"},
+                    {"domain": "ktxs.com"},
+                    {"domain": "kvia.com"},
+                    {"domain": "lansingstatejournal.com"},
+                    {"domain": "lastwordonsports.com"},
+                    {"domain": "local21news.com"},
+                    {"domain": "mgoblog.com"},
+                    {"domain": "montgomeryadvertiser.com"},
+                    {"domain": "ocala-news.com"},
+                    {"domain": "oemdtc.com"},
+                    {"domain": "pethelpful.com"},
+                    {"domain": "poconorecord.com"},
+                    {"domain": "rockerskating.com"},
+                    {"domain": "statesmanjournal.com"},
+                    {"domain": "tech4gamers.com"},
+                    {"domain": "telegram.com"},
+                    {"domain": "theledger.com"},
+                    {"domain": "thepeoplesperson.com"},
+                    {"domain": "thespicychefs.com"},
+                    {"domain": "typingtest.com"},
+                    {"domain": "worddaily.com"}
                 ],
                 "patchSettings": [{"op": "replace", "path": "/additionalCheck", "value": "disabled"}]
             },
             {
                 "condition": {
                     "experiment": {
-                        "experimentName": "contentScopeExperiment15",
+                        "experimentName": "contentScopeExperiment16",
                         "cohort": "treatmentNavOn"
                     }
                 },
