@@ -101,8 +101,8 @@ export function restrictedNamesIn(body) {
  * @type {Record<string, RestrictedApiEntry[]>}
  */
 export const RESTRICTED_API_DETECTORS = {
-    // Checks whether Admiral's failsafe wall has been drawn
-    'adwalls.admiral': [
+    // Checks whether Admiral's fallback wall has been drawn
+    'adwalls.admiralFallback': [
         {
             api: {
                 path: 'Reflect.has',

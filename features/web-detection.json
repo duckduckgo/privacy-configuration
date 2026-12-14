@@ -191,8 +191,9 @@
                 },
                 // Admiral's ad-block wall. Admiral's engage modal links to its support form, and the link is only in the
                 // page while the modal is shown. Its text is set by the publisher and is sometimes empty, so we match
-                // the link alone. On clients that parse match expressions, we also match the failsafe wall that Admiral's
-                // inline script draws when its main script doesn't load (see the patch for C-S-S 19.0.0 or later).
+                // the link alone. `admiralFallback` detects the wall Admiral draws when its main script doesn't load. Both
+                // fire `admiralAdwall` for any Admiral wall, and each also fires its own event for the experiment that
+                // measures them (see the contentScopeExperiment16 patches).
                 //
                 // Some of these pages wrap `querySelectorAll`, and an `^=` selector has matched the link where `*=` didn't.
                 // Ensure each selector stays in its own `element` body, so each one runs as a separate query.
@@ -218,6 +219,42 @@
                                     500,
                                     1000,
                                     5000
+                                ]
+                            }
+                        }
+                    },
+                    "actions": {
+                        "fireEvent": {
+                            "type": "admiralAdwall"
+                        },
+                        "breakageReportData": {}
+                    }
+                },
+                // The wall Admiral's inline script draws when its main script doesn't load. It sets `_afsr` on the page
+                // once it's drawn, and its links and class names change between loads. The script can take around 40s to
+                // give up on its main script, so the last check is at 60s.
+                "admiralFallback": {
+                    "state": "disabled",
+                    "match": {
+                        "api": {
+                            "path": "Reflect.has",
+                            "args": [
+                                {
+                                    "api": "window"
+                                },
+                                "_afsr"
+                            ]
+                        }
+                    },
+                    "triggers": {
+                        "auto": {
+                            "state": "enabled",
+                            "when": {
+                                "intervalMs": [
+                                    3000,
+                                    10000,
+                                    30000,
+                                    60000
                                 ]
                             }
                         }
@@ -3746,9 +3783,8 @@
                     }
                 ]
             },
-            // Match rewrites for clients on the C-S-S that parses match expressions. The login and video detectors' `all`s
-            // become nested `if`s, as that C-S-S reads every operand of an `all` (older C-S-S stops at the first false
-            // operand), and the Admiral detector also checks a page global.
+            // Rewrites the login and video detectors' `all`s as nested `if`s for clients on the C-S-S that parses match expressions.
+            // That C-S-S reads every operand of an `all`; older C-S-S stops at the first false operand
             {
                 // App versions carrying the C-S-S that parses match expressions, 19.0.0 or later
                 "condition": [
@@ -4084,41 +4120,40 @@
                             },
                             "else": false
                         }
+                    }
+                ]
+            },
+            // Enables the Admiral fallback detector where detectors run in the page world, on C-S-S 19.0.0 or later.
+            // Older C-S-S reads its match as true on every page, and Apple runs detectors in an isolated world, which
+            // never sees `_afsr`.
+            {
+                "condition": [
+                    {
+                        "injectName": "android",
+                        "minSupportedVersion": 53010000
                     },
-                    // Admiral's ad-block wall, and also its failsafe wall. The failsafe sets `_afsr` on the page once it's drawn,
-                    // and its links and class names change between loads. Apple checks the isolated world, where `_afsr` is
-                    // never set.
+                    {
+                        "injectName": "android-adsjs",
+                        "minSupportedVersion": 53010000
+                    },
+                    {
+                        "injectName": "windows",
+                        "minSupportedVersion": "0.180.0"
+                    },
+                    {
+                        "injectName": "chrome-mv3",
+                        "minSupportedVersion": "2026.11.12"
+                    },
+                    {
+                        "injectName": "firefox",
+                        "minSupportedVersion": "2026.11.12"
+                    }
+                ],
+                "patchSettings": [
                     {
                         "op": "replace",
-                        "path": "/detectors/adwalls/admiral/match",
-                        "value": {
-                            "any": [
-                                {
-                                    "element": [
-                                        {
-                                            "selector": "a[href*='forms.gle/6M6VTS3mmHXGbFjM8']"
-                                        },
-                                        {
-                                            "selector": "a[href^='https://forms.gle/6M6VTS3mmHXGbFjM8']"
-                                        },
-                                        {
-                                            "selector": "a[href^='http://forms.gle/6M6VTS3mmHXGbFjM8']"
-                                        }
-                                    ]
-                                },
-                                {
-                                    "api": {
-                                        "path": "Reflect.has",
-                                        "args": [
-                                            {
-                                                "api": "window"
-                                            },
-                                            "_afsr"
-                                        ]
-                                    }
-                                }
-                            ]
-                        }
+                        "path": "/detectors/adwalls/admiralFallback/state",
+                        "value": "enabled"
                     }
                 ]
             },
@@ -4279,6 +4314,70 @@
                         "op": "replace",
                         "path": "/detectors/adwalls/admiralStub/state",
                         "value": "enabled"
+                    }
+                ]
+            },
+            // Fires each Admiral detector's own event, after `admiralAdwall`, for every cohort of contentScopeExperiment16,
+            // which measures them.
+            {
+                "condition": [
+                    {
+                        "experiment": {
+                            "experimentName": "contentScopeExperiment16",
+                            "cohort": "control"
+                        }
+                    },
+                    {
+                        "experiment": {
+                            "experimentName": "contentScopeExperiment16",
+                            "cohort": "treatmentNavOff"
+                        }
+                    },
+                    {
+                        "experiment": {
+                            "experimentName": "contentScopeExperiment16",
+                            "cohort": "treatmentNavOn"
+                        }
+                    }
+                ],
+                "patchSettings": [
+                    {
+                        "op": "replace",
+                        "path": "/detectors/adwalls/admiral/actions",
+                        "value": [
+                            {
+                                "fireEvent": {
+                                    "type": "admiralAdwall"
+                                }
+                            },
+                            {
+                                "fireEvent": {
+                                    "type": "admiralMainAdwall"
+                                }
+                            },
+                            {
+                                "breakageReportData": {}
+                            }
+                        ]
+                    },
+                    {
+                        "op": "replace",
+                        "path": "/detectors/adwalls/admiralFallback/actions",
+                        "value": [
+                            {
+                                "fireEvent": {
+                                    "type": "admiralAdwall"
+                                }
+                            },
+                            {
+                                "fireEvent": {
+                                    "type": "admiralFallbackAdwall"
+                                }
+                            },
+                            {
+                                "breakageReportData": {}
+                            }
+                        ]
                     }
                 ]
             }
