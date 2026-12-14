@@ -229,10 +229,6 @@
                         "breakageReportData": {}
                     }
                 },
-                // A stub `window.admiral` that Admiral's ad-block wall script reads as an earlier load of itself, so it
-                // exits before its DuckDuckGo check. The stub's `a.cas` is `[ , map].forEach` bound through `call`, so it
-                // calls its callback with `map` (true for any key) and 1, and that passes the script's `_loaded` check.
-                // It only has an effect where detectors run in the page world, so not on Apple (apple-isolated).
                 // prettier-ignore
                 "admiralStub": {
                     "state": "disabled",
@@ -931,7 +927,8 @@
                             {"expr": ["once", {"ref": "noop"}]},
                             {"expr": ["ready", {"ref": "noop"}]},
                             {"expr": ["triggerEvent", {"ref": "noop"}]},
-                            {"expr": ["flushUsed", {"ref": "noop"}]}
+                            {"expr": ["flushUsed", {"ref": "noop"}]},
+                            {"expr": ["push", {"ref": "noop"}]}
                         ]}]}}}},
                         {"define": {"stub": {"api": {"path": "Function.prototype.bind.call", "args": [{"api": "Function.prototype"}]}}}},
                         {"define": {"assigned": {"api": {"path": "Object.assign", "args": [{"ref": "stub"}, {"api": {"path": "Object.fromEntries", "args": [{"expr": [
