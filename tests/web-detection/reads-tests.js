@@ -14,7 +14,7 @@ import {
     itAll,
 } from './fixtures.js';
 import { API_ALLOWLIST } from './validator/grammar.js';
-import { RESTRICTED_API_DETECTORS, RESTRICTED_API_LIST, RESTRICTED_APIS } from './validator/restricted-apis.js';
+import { RESTRICTED_API_DETECTORS, RESTRICTED_API_LIST, RESTRICTED_APIS, restrictedNamesIn } from './validator/restricted-apis.js';
 import { validateDetector } from './validator/validate.js';
 
 /**
@@ -218,14 +218,64 @@ describe('webDetection config tests', () => {
                 expect(errors.join('\n')).to.include('reads the method "Reflect.set" without calling it');
             });
 
+            it('admits a restricted name in a registered expression only where the expression is written exactly so', () => {
+                /** @param {unknown[]} args */
+                const has = (...args) => ({
+                    api: {
+                        path: 'Reflect.has',
+                        args: [
+                            { api: 'window' },
+                            ...args,
+                        ],
+                    },
+                });
+                const registry = {
+                    'g.check': [
+                        has('_flag'),
+                    ],
+                };
+                /** @param {Record<string, unknown>} detector */
+                const check = (detector, path = 'detectors.g.check') => validateDetector(detector, path, registry).join('\n');
+                const unregistered = "RESTRICTED_API_DETECTORS doesn't register this detector for it";
+                expect(check({ match: has('_flag') })).to.equal('');
+                expect(check({ match: has('admiral') })).to.include(unregistered);
+                expect(
+                    check({
+                        match: {
+                            all: [
+                                has('_flag'),
+                                has('admiral'),
+                            ],
+                        },
+                    }),
+                ).to.include(unregistered);
+                expect(check({ match: has('_flag', 1) })).to.include(unregistered);
+                expect(check({ match: has('_flag'), actions: { define: { global: { api: 'window' } } } })).to.include(unregistered);
+                expect(check({ match: has('_flag') }, 'detectors.g.other')).to.include(unregistered);
+            });
+
             it('keeps restricted names off API_ALLOWLIST, and registers detectors only for them', () => {
                 expect(RESTRICTED_API_LIST.length).to.equal(Object.keys(RESTRICTED_APIS).length, 'RESTRICTED_API_LIST repeats a name');
                 expect(Object.keys(RESTRICTED_APIS).filter((name) => Object.hasOwn(API_ALLOWLIST, name))).to.deep.equal([]);
                 const unknown = Object.entries(RESTRICTED_API_DETECTORS).flatMap(
                     ([
                         key,
-                        names,
-                    ]) => names.filter((name) => !Object.hasOwn(RESTRICTED_APIS, name)).map((name) => `${key}: ${name}`),
+                        entries,
+                    ]) =>
+                        entries.flatMap((entry) => {
+                            if (typeof entry !== 'string') {
+                                return restrictedNamesIn(entry.api).length > 0
+                                    ? []
+                                    : [
+                                          `${key}: an expression that reads no restricted name`,
+                                      ];
+                            }
+                            return Object.hasOwn(RESTRICTED_APIS, entry)
+                                ? []
+                                : [
+                                      `${key}: ${entry}`,
+                                  ];
+                        }),
                 );
                 expect(unknown).to.deep.equal([]);
             });
