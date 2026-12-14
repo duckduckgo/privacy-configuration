@@ -46,6 +46,7 @@ import { DownloadManager } from './features/downloadManager';
 import { WebExtensionsConfig } from './features/web-extensions';
 import { AdBlockingExtensionConfig } from './features/ad-blocking-extension';
 import { TabSuspension } from './features/tab-suspension';
+import { FaviconFeature } from './features/favicon';
 import { SegmentSkipFeature } from './features/segment-skip';
 import { ExtensionManagementFeature } from './features/extension-management';
 import { ExtensionsCatalogFeature } from './features/extensions-catalog';
@@ -127,6 +128,7 @@ export type ConfigV6<VersionType> = {
         macOSBrowserConfig?: MacOSBrowserConfig<VersionType>;
         iOSBrowserConfig?: IOSBrowserConfig<VersionType>;
         tabSuspension?: TabSuspension<VersionType>;
+        favicon?: FaviconFeature<VersionType>;
         segmentSkip?: SegmentSkipFeature<VersionType>;
         webExtensions?: WebExtensionsConfig<VersionType>;
         extensionManagement?: ExtensionManagementFeature<VersionType>;
