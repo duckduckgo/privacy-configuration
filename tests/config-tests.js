@@ -454,6 +454,108 @@ describe('Version values', () => {
             expect(failures, failures.join('\n')).to.have.lengthOf(0);
         });
     }
+
+    /**
+     * @param {string} platform
+     * @param {Record<string, unknown>} features
+     * @returns {string[]}
+     */
+    function failuresFor(platform, features) {
+        /** @type {string[]} */
+        const failures = [];
+        collectVersionFormatFailures(features, platform, 'features', failures);
+        return failures;
+    }
+
+    /**
+     * @param {Record<string, unknown>} condition
+     * @returns {Record<string, unknown>} features with one conditional change on that condition
+     */
+    function conditional(condition) {
+        return {
+            feat: {
+                state: 'enabled',
+                settings: {
+                    conditionalChanges: [
+                        { condition, patchSettings: [] },
+                    ],
+                },
+            },
+        };
+    }
+
+    const conditionPath = 'features.feat.settings.conditionalChanges[0].condition';
+
+    it("accepts each platform's version format", () => {
+        expect(failuresFor('android', { feat: { minSupportedVersion: 52000000 } })).to.deep.equal([]);
+        expect(failuresFor('apple', { feat: { minSupportedVersion: '7.150.0' } })).to.deep.equal([]);
+        expect(failuresFor('windows', { feat: { minSupportedVersion: '0.184.0.1' } })).to.deep.equal([]);
+        expect(failuresFor('extension', { feat: { minSupportedVersion: '2026.11.5', maxSupportedVersion: '2026.12.10.1' } })).to.deep.equal(
+            [],
+        );
+    });
+
+    it("rejects a version not in its platform's format", () => {
+        expect(failuresFor('android', { feat: { minSupportedVersion: '5.290.0' } })).to.deep.equal([
+            'features.feat.minSupportedVersion is "5.290.0", expected android a positive integer versionCode',
+        ]);
+        expect(failuresFor('apple', { feat: { minSupportedVersion: 'v19.0.0', maxSupportedVersion: '1.2' } })).to.deep.equal([
+            'features.feat.minSupportedVersion is "v19.0.0", expected apple major.minor.patch',
+            'features.feat.maxSupportedVersion is "1.2", expected apple major.minor.patch',
+        ]);
+        expect(failuresFor('windows', { feat: { minSupportedVersion: '1.2.3.4.5' } })).to.deep.equal([
+            'features.feat.minSupportedVersion is "1.2.3.4.5", expected windows major.minor.patch[.build]',
+        ]);
+        expect(failuresFor('extension', { feat: { minSupportedVersion: '2023.003.28' } })).to.deep.equal([
+            'features.feat.minSupportedVersion is "2023.003.28", expected extension year.month.day[.patch]',
+        ]);
+    });
+
+    it("checks a condition block with an injectName against that platform's format", () => {
+        expect(failuresFor('apple', conditional({ injectName: 'android', minSupportedVersion: 52000000 }))).to.deep.equal([]);
+        expect(failuresFor('apple', conditional({ injectName: 'android', minSupportedVersion: '5.272.0' }))).to.deep.equal([
+            `${conditionPath}.minSupportedVersion is "5.272.0", expected android a positive integer versionCode`,
+        ]);
+    });
+
+    it('rejects a C-S-S version not in major.minor.patch form', () => {
+        expect(
+            failuresFor('android', conditional({ minContentScopeScriptsVersion: '20.4', maxContentScopeScriptsVersion: 20 })),
+        ).to.deep.equal([
+            `${conditionPath}.minContentScopeScriptsVersion is "20.4", expected C-S-S major.minor.patch`,
+            `${conditionPath}.maxContentScopeScriptsVersion is 20, expected C-S-S major.minor.patch`,
+        ]);
+    });
+
+    it('rejects a C-S-S version below the first C-S-S release that reads it', () => {
+        expect(
+            failuresFor('apple', conditional({ minContentScopeScriptsVersion: '20.4.0', maxContentScopeScriptsVersion: '20.4.0' })),
+        ).to.deep.equal([]);
+        expect(
+            failuresFor('apple', conditional({ minContentScopeScriptsVersion: '20.3.9', maxContentScopeScriptsVersion: '20.0.0' })),
+        ).to.deep.equal([
+            `${conditionPath}.minContentScopeScriptsVersion is "20.3.9", below 20.4.0, the first C-S-S release that reads it; it acts as 20.4.0`,
+            `${conditionPath}.maxContentScopeScriptsVersion is "20.0.0", below 20.4.0, the first C-S-S release that reads it; the block matches no client`,
+        ]);
+    });
+
+    it('rejects an extension condition version below the first extension release that sends its version', () => {
+        expect(failuresFor('extension', conditional({ minSupportedVersion: '2026.11.5' }))).to.deep.equal([]);
+        expect(failuresFor('apple', conditional({ injectName: 'chrome-mv3', minSupportedVersion: '2026.10.6' }))).to.deep.equal([
+            `${conditionPath}.minSupportedVersion is "2026.10.6", below 2026.11.5, the first extension release that sends C-S-S its version; it acts as 2026.11.5`,
+        ]);
+        expect(failuresFor('extension', conditional({ injectName: 'firefox', maxSupportedVersion: '2026.10.6' }))).to.deep.equal([
+            `${conditionPath}.maxSupportedVersion is "2026.10.6", below 2026.11.5, the first extension release that sends C-S-S its version; the block matches no client`,
+        ]);
+    });
+
+    it('accepts extension feature and sub-feature versions below the first extension release that sends its version', () => {
+        expect(
+            failuresFor('extension', {
+                feat: { minSupportedVersion: '2026.10.6', features: { sub: { maxSupportedVersion: '2026.10.6' } } },
+            }),
+        ).to.deep.equal([]);
+    });
 });
 
 // `immediate_v2` fires per de-duplicated delivery and `immediate` per raw occurrence, so clients
