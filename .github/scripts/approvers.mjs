@@ -17,6 +17,9 @@ export const DAX = 'daxtheduck';
 // Marks dax approvals given on behalf of an owner, so they can be told apart from auto-approvals.
 export const ON_BEHALF_MARKER = '<!-- approvers:on-behalf -->';
 
+// Marks on-behalf approvals of a head that only rebases the commit the owner approved.
+export const REBASED_MARKER = '<!-- approvers:rebased -->';
+
 // Accounts that are never requested, on top of the REVIEWER_DENY_LIST Actions variable.
 export const BOT_ACCOUNTS = [
     DAX,
@@ -217,6 +220,53 @@ export function approversOfCommit(reviews, headSha, excluded) {
         if (review.state === 'APPROVED' && review.commit_id === headSha) approvers.push(login);
     }
     return approvers;
+}
+
+// Approvals GitHub dismissed because new commits were pushed. A person dismissing a review must give a message,
+// and a push gives none and records the commit.
+/**
+ * @param {{ event: string, dismissed_review?: { state: string, review_id: number, dismissal_message?: string | null, dismissal_commit_id?: string | null } }[]} events
+ * @returns {Set<number>} review ids
+ */
+export function pushDismissedApprovals(events) {
+    /** @type {Set<number>} */
+    const ids = new Set();
+    for (const event of events) {
+        const dismissed = event.event === 'review_dismissed' ? event.dismissed_review : undefined;
+        if (dismissed?.state === 'approved' && dismissed.dismissal_commit_id && !dismissed.dismissal_message) ids.add(dismissed.review_id);
+    }
+    return ids;
+}
+
+// Each person whose latest verdict approves a commit other than the head, still approved or dismissed by a push,
+// with that commit. Leaves out the same people as approversOfCommit.
+/**
+ * @param {Review[]} reviews
+ * @param {string} headSha
+ * @param {string[]} excluded
+ * @param {Set<number>} pushDismissed - from pushDismissedApprovals
+ * @returns {[string, string][]} login and approved commit
+ */
+export function earlierApprovals(reviews, headSha, excluded, pushDismissed) {
+    const skip = new Set([
+        ...excluded.map(normalise),
+        DAX,
+    ]);
+    /** @type {[string, string][]} */
+    const found = [];
+    for (const [
+        login,
+        review,
+    ] of latestReviewStates(reviews)) {
+        if (skip.has(login) || !review.commit_id || review.commit_id === headSha) continue;
+        if (review.state === 'APPROVED' || (review.state === 'DISMISSED' && review.id !== undefined && pushDismissed.has(review.id))) {
+            found.push([
+                login,
+                review.commit_id,
+            ]);
+        }
+    }
+    return found;
 }
 
 // JSON files on a line with @daxtheduck, which dax may approve with no human. Nothing else is ever auto-approved.

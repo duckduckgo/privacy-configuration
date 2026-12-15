@@ -5,6 +5,7 @@ import {
     DAX,
     BOT_ACCOUNTS,
     ON_BEHALF_MARKER,
+    REBASED_MARKER,
     parseOwnersFile,
     filesNeedingApprovers,
     ownersToResolve,
@@ -14,6 +15,8 @@ import {
     uncoveredFiles,
     pickReviewers,
     parseDenyList,
+    earlierApprovals,
+    pushDismissedApprovals,
 } from './approvers.mjs';
 import { listPullFiles } from './auto-approval.mjs';
 
@@ -68,9 +71,55 @@ export function parseTeamFallback(value, core) {
 }
 
 /**
- * @param {{ github: Octokit, context: Context, core: Core, workspace: string, denyList: string | undefined, teamFallback?: string }} options
+ * The PRs a run handles: those of the Auto Respond to PR run, or in the hourly run every open PR that has settled.
+ * @param {{ github: Octokit, context: Context }} options
+ * @returns {Promise<number[]>}
  */
-export async function run({ github, context, core, workspace, denyList, teamFallback }) {
+export async function pullNumbersToHandle({ github, context }) {
+    const workflowRun = context.payload.workflow_run;
+    // Empty for PRs from forks, which are not supported.
+    if (workflowRun) return workflowRun.pull_requests.map((pr) => pr.number);
+    // Leave PRs updated in the last half hour to the run after Auto Respond to PR, which may still auto-approve them.
+    const settled = Date.now() - 30 * 60 * 1000;
+    const open = await github.paginate(github.rest.pulls.list, { ...context.repo, state: 'open', per_page: 100 });
+    return open.filter((pr) => !pr.draft && Date.parse(pr.updated_at) < settled).map((pr) => pr.number);
+}
+
+/**
+ * Reads the approved commits that rebase-carry-over.mjs found each PR head only rebases, as JSON:
+ * { "<pull number>": { "head": sha, "approved": [sha, ...] } }.
+ * @param {string | undefined} value
+ * @param {Core} core
+ * @returns {Map<number, { head: string, approved: string[] }>}
+ */
+export function parseCarryOver(value, core) {
+    /** @type {Map<number, { head: string, approved: string[] }>} */
+    const carryOver = new Map();
+    if (!value || !value.trim()) return carryOver;
+    let parsed;
+    try {
+        parsed = JSON.parse(value);
+    } catch {
+        core.warning('The carried-over approvals are not valid JSON, so they are ignored');
+        return carryOver;
+    }
+    for (const [
+        number,
+        entry,
+    ] of Object.entries(parsed && typeof parsed === 'object' ? parsed : {})) {
+        if (typeof entry?.head !== 'string' || !Array.isArray(entry.approved)) continue;
+        carryOver.set(Number(number), {
+            head: entry.head,
+            approved: entry.approved.filter((/** @type {unknown} */ sha) => typeof sha === 'string'),
+        });
+    }
+    return carryOver;
+}
+
+/**
+ * @param {{ github: Octokit, context: Context, core: Core, workspace: string, denyList: string | undefined, teamFallback?: string, carryOver?: string, runUrl?: string }} options
+ */
+export async function run({ github, context, core, workspace, denyList, teamFallback, carryOver, runUrl }) {
     const { owner, repo } = context.repo;
     const workflowRun = context.payload.workflow_run;
 
@@ -78,6 +127,7 @@ export async function run({ github, context, core, workspace, denyList, teamFall
     const approverRules = parseOwnersFile(fs.readFileSync(path.join(workspace, '.github/APPROVERS'), 'utf8'));
     const denied = parseDenyList(denyList);
     const fallbackMembers = parseTeamFallback(teamFallback, core);
+    const carriedOver = parseCarryOver(carryOver, core);
 
     /** @type {Map<string, string[]>} */
     const teamMembers = new Map();
@@ -224,7 +274,28 @@ export async function run({ github, context, core, workspace, denyList, teamFall
         const daxReview = latest.get(DAX);
         const daxApprovedHead = daxReview?.state === 'APPROVED' && daxReview.commit_id === pr.head.sha;
         const onBehalf = Boolean(daxReview?.body?.includes(ON_BEHALF_MARKER));
-        const approvers = await withWriteAccess(approversOfCommit(reviews, pr.head.sha, headPushers));
+        /** @type {Awaited<ReturnType<typeof listEvents>> | undefined} */
+        let events;
+        const listEvents = () => github.paginate(github.rest.issues.listEvents, { owner, repo, issue_number: pullNumber, per_page: 100 });
+
+        // Approvals of an earlier commit that the head only rebases, as found by the rebase-check job.
+        // GitHub needs a person to approve human-owned files again after a push, so those PRs are left out.
+        const carried = carriedOver.get(pullNumber);
+        /** @type {Map<string, string>} */
+        const rebasedFrom = new Map();
+        if (carried?.head === pr.head.sha && files.length === paths.length) {
+            events ??= await listEvents();
+            for (const [
+                login,
+                commit,
+            ] of earlierApprovals(reviews, pr.head.sha, headPushers, pushDismissedApprovals(events))) {
+                if (carried.approved.includes(commit)) rebasedFrom.set(login, commit);
+            }
+        }
+        const approvers = await withWriteAccess([
+            ...approversOfCommit(reviews, pr.head.sha, headPushers),
+            ...rebasedFrom.keys(),
+        ]);
 
         if (complete && !uncoveredFiles(rules, membersOf, files, approvers).length) {
             if (daxOpened) {
@@ -235,13 +306,19 @@ export async function run({ github, context, core, workspace, denyList, teamFall
                 console.log(`#${pullNumber} already approved by dax`);
                 return;
             }
+            const rebased = approvers
+                .filter((login) => rebasedFrom.has(login))
+                .map((login) => `@${login} approved ${rebasedFrom.get(login)}`);
+            const rebasedNote = rebased.length
+                ? `\n\n${rebased.join(' and ')}. This commit rebases ${rebased.length > 1 ? 'those commits' : 'it'} onto a newer base with the same build output and no changes to other files${runUrl ? ` ([check](${runUrl}))` : ''}.`
+                : '';
             await github.rest.pulls.createReview({
                 owner,
                 repo,
                 pull_number: pullNumber,
                 commit_id: pr.head.sha,
                 event: 'APPROVE',
-                body: `Approved on behalf of ${approvers.map((login) => `@${login}`).join(', ')}, owners in [APPROVERS](https://github.com/${owner}/${repo}/blob/main/.github/APPROVERS).\n\n${ON_BEHALF_MARKER}`,
+                body: `Approved on behalf of ${approvers.map((login) => `@${login}`).join(', ')}, owners in [APPROVERS](https://github.com/${owner}/${repo}/blob/main/.github/APPROVERS).${rebasedNote}\n\n${ON_BEHALF_MARKER}${rebasedNote ? REBASED_MARKER : ''}`,
             });
             console.log(`#${pullNumber} approved on behalf of ${approvers.join(', ')}`);
             return;
@@ -250,6 +327,11 @@ export async function run({ github, context, core, workspace, denyList, teamFall
         // An auto-approval of the head stands only for files APPROVERS lets dax approve alone.
         if (complete && daxApprovedHead && !onBehalf && files.every((file) => isAutoApprovable(approverRules, file))) {
             console.log(`#${pullNumber} auto-approved by dax`);
+            return;
+        }
+        // A carried-over approval stays until the rebase check has looked at this head, so a failed check does not undo it.
+        if (daxApprovedHead && daxReview?.body?.includes(REBASED_MARKER) && carried?.head !== pr.head.sha) {
+            console.log(`#${pullNumber}: the rebase check has no result for this head, so dax keeps its approval`);
             return;
         }
         if (daxReview?.state === 'APPROVED' && daxReview.id) {
@@ -280,7 +362,7 @@ export async function run({ github, context, core, workspace, denyList, teamFall
             return;
         }
 
-        const events = await github.paginate(github.rest.issues.listEvents, { owner, repo, issue_number: pullNumber, per_page: 100 });
+        events ??= await listEvents();
         // The hourly run only asks about PRs dax has not asked anyone about yet, so it never keeps asking new people.
         if (!workflowRun && events.some((event) => event.event === 'review_requested' && event.actor?.login.toLowerCase() === DAX)) {
             console.log(`#${pullNumber} already had a reviewer requested by dax`);
@@ -363,22 +445,10 @@ export async function run({ github, context, core, workspace, denyList, teamFall
         }
     }
 
-    /** @type {number[]} */
-    let numbers;
-    if (workflowRun) {
-        // Empty for PRs from forks, which are not supported.
-        numbers = workflowRun.pull_requests.map((pr) => pr.number);
-    } else {
-        // Leave PRs updated in the last half hour to the run after Auto Respond to PR, which may still auto-approve them.
-        const settled = Date.now() - 30 * 60 * 1000;
-        const open = await github.paginate(github.rest.pulls.list, { owner, repo, state: 'open', per_page: 100 });
-        numbers = open.filter((pr) => !pr.draft && Date.parse(pr.updated_at) < settled).map((pr) => pr.number);
-    }
-
     // One failing PR must not stop the rest, especially in the hourly run.
     /** @type {number[]} */
     const failed = [];
-    for (const pullNumber of numbers) {
+    for (const pullNumber of await pullNumbersToHandle({ github, context })) {
         try {
             await handlePull(pullNumber);
         } catch (error) {

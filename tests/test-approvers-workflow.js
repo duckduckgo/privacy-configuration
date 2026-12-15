@@ -3,7 +3,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { run } from '../.github/scripts/approvers-workflow.mjs';
-import { ON_BEHALF_MARKER } from '../.github/scripts/approvers.mjs';
+import { ON_BEHALF_MARKER, REBASED_MARKER } from '../.github/scripts/approvers.mjs';
 import { FIXTURE_CODEOWNERS, FIXTURE_APPROVERS, fixtureMembers } from './approvers-fixtures.js';
 
 const HEAD = 'head-sha';
@@ -38,6 +38,7 @@ async function simulate({
     changedFiles = files.length,
     forbiddenTeams = false,
     teamFallback,
+    carryOver,
 } = {}) {
     const actions = [];
     const members = fixtureMembers();
@@ -65,7 +66,11 @@ async function simulate({
                 createReview: async (args) =>
                     actions.push([
                         'approve',
-                        args.body.includes(ON_BEHALF_MARKER) ? 'on behalf' : 'auto',
+                        args.body.includes(ON_BEHALF_MARKER)
+                            ? args.body.includes(REBASED_MARKER)
+                                ? 'on behalf, rebased'
+                                : 'on behalf'
+                            : 'auto',
                     ]),
                 dismissReview: async (args) =>
                     actions.push([
@@ -144,7 +149,7 @@ async function simulate({
     const log = console.log;
     console.log = () => {};
     try {
-        await run({ github, context, core, workspace: makeWorkspace(), denyList: 'lead-one, windows-lead', teamFallback });
+        await run({ github, context, core, workspace: makeWorkspace(), denyList: 'lead-one, windows-lead', teamFallback, carryOver });
     } finally {
         console.log = log;
     }
@@ -283,6 +288,162 @@ describe('approvers workflow', () => {
                 ],
             ],
         ]);
+    });
+
+    describe('approvals of a commit the head rebases', () => {
+        const pushDismissed = (reviewId, message = null) => ({
+            event: 'review_dismissed',
+            dismissed_review: { state: 'approved', review_id: reviewId, dismissal_message: message, dismissal_commit_id: HEAD },
+        });
+        const carried = (head = HEAD) =>
+            JSON.stringify({
+                7: {
+                    head,
+                    approved: [
+                        'old-sha',
+                    ],
+                },
+            });
+
+        it('approves on behalf of an owner whose approval a push dismissed', async () => {
+            expect(
+                await simulate({
+                    reviews: [
+                        review('windows-two', 'DISMISSED', 'old-sha', 3),
+                    ],
+                    events: [
+                        pushDismissed(3),
+                    ],
+                    carryOver: carried(),
+                }),
+            ).to.deep.equal([
+                [
+                    'approve',
+                    'on behalf, rebased',
+                ],
+            ]);
+        });
+
+        it('keeps a carried-over approval until the rebase check has looked at the head', async () => {
+            const reviews = [
+                review('windows-two', 'DISMISSED', 'old-sha', 3),
+                review('daxtheduck', 'APPROVED', HEAD, 9, `${ON_BEHALF_MARKER}${REBASED_MARKER}`),
+            ];
+            expect(
+                await simulate({
+                    reviews,
+                    events: [
+                        pushDismissed(3),
+                    ],
+                }),
+            ).to.deep.equal([]);
+            expect(
+                await simulate({
+                    reviews,
+                    events: [
+                        pushDismissed(3),
+                    ],
+                    carryOver: carried('older-head'),
+                }),
+            ).to.deep.equal([]);
+        });
+
+        it('dismisses a carried-over approval once the check finds the head does not just rebase', async () => {
+            const actions = await simulate({
+                reviews: [
+                    review('windows-two', 'DISMISSED', 'old-sha', 3),
+                    review('daxtheduck', 'APPROVED', HEAD, 9, `${ON_BEHALF_MARKER}${REBASED_MARKER}`),
+                ],
+                events: [
+                    pushDismissed(3),
+                ],
+                carryOver: JSON.stringify({ 7: { head: HEAD, approved: [] } }),
+            });
+            expect(actions[0]).to.deep.equal([
+                'dismiss',
+                9,
+            ]);
+        });
+
+        it('ignores an approval a person dismissed', async () => {
+            const actions = await simulate({
+                reviews: [
+                    review('windows-two', 'DISMISSED', 'old-sha', 3),
+                ],
+                events: [
+                    pushDismissed(3, 'Not ready after all'),
+                ],
+                carryOver: carried(),
+            });
+            expect(
+                actions.map(
+                    ([
+                        action,
+                    ]) => action,
+                ),
+            ).to.deep.equal([
+                'request',
+            ]);
+        });
+
+        it('ignores the check of an older head', async () => {
+            const actions = await simulate({
+                reviews: [
+                    review('windows-two', 'APPROVED', 'old-sha'),
+                ],
+                carryOver: carried('older-head'),
+            });
+            expect(
+                actions.map(
+                    ([
+                        action,
+                    ]) => action,
+                ),
+            ).to.deep.equal([
+                'request',
+            ]);
+        });
+
+        it('ignores it when the PR also changes human-owned files', async () => {
+            const actions = await simulate({
+                reviews: [
+                    review('windows-two', 'APPROVED', 'old-sha'),
+                ],
+                files: [
+                    'overrides/windows-override.json',
+                    'index.js',
+                ],
+                carryOver: carried(),
+            });
+            expect(
+                actions.map(
+                    ([
+                        action,
+                    ]) => action,
+                ),
+            ).to.deep.equal([
+                'request',
+            ]);
+        });
+
+        it('ignores an approval from whoever wrote the head commit', async () => {
+            const actions = await simulate({
+                reviews: [
+                    review('windows-two', 'APPROVED', 'old-sha'),
+                ],
+                headAuthor: 'windows-two',
+                carryOver: carried(),
+            });
+            expect(
+                actions.map(
+                    ([
+                        action,
+                    ]) => action,
+                ),
+            ).to.deep.equal([
+                'request',
+            ]);
+        });
     });
 
     it('still asks a person when only dax is requested', async () => {
