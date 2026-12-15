@@ -77,7 +77,7 @@ export const ACTION_KEYS = [
  * name a `field` path or a predicate reads from its items or values. A `method` is called
  * through `args`, as the last name of a path, or read as a function before `apply`, `call` or
  * `bind`, or as the last name of an `args` entry; a `property` is read; a `namespace` is read only
- * before another name, so a constructor such as `Function` is never a value config can pass on.
+ * before another name, so config can't pass a builtin object such as `Reflect` on as a value.
  *
  * C-S-S reads any name config gives, so this list is the review point. A detector reading a name
  * not listed adds it here in the same change. Names reading user data or URLs, such as
@@ -87,24 +87,12 @@ export const ACTION_KEYS = [
  * @type {Record<string, 'method' | 'property' | 'namespace'>}
  */
 export const API_ALLOWLIST = {
-    Array: 'namespace',
-    'Array.prototype': 'namespace',
-    'Array.prototype.at': 'method',
-    'Array.prototype.forEach': 'method',
-    Function: 'namespace',
-    'Function.prototype': 'method',
-    'Function.prototype.bind': 'method',
-    'Function.prototype.call': 'method',
-    JSON: 'namespace',
-    'JSON.parse': 'method',
     Math: 'namespace',
     'Math.max': 'method',
     'Math.max.apply': 'method',
     Number: 'namespace',
     'Number.isFinite': 'method',
     'Number.isNaN': 'method',
-    Object: 'namespace',
-    'Object.fromEntries': 'method',
     PerformanceObserver: 'property',
     'PerformanceObserver.supportedEntryTypes': 'property',
     'PerformanceObserver.supportedEntryTypes.includes': 'method',

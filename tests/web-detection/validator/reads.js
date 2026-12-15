@@ -198,8 +198,6 @@ function checkCallArgs(apiPath, args, argTypes, ctx, path) {
         fail(ctx, `${path}[1]`, '`apply` takes its arguments as a selected list or `{"expr": [...]}`');
     }
     const method = isApply ? apiPath.slice(0, -'.apply'.length) : apiPath;
-    // A reviver would call a function config gives it
-    if (method === 'JSON.parse' && args.length > 1) fail(ctx, `${path}[1]`, '`JSON.parse` takes one argument');
     if (method !== 'Math.max') return;
     const numbers = isApply ? argTypes.slice(1, 2).map(itemOf) : argTypes;
     numbers.forEach((type, index) => {
