@@ -1,0 +1,91 @@
+# Applies flag change requests (flag-requests/*.json) with scripts/apply-flag-requests.mjs and pushes the result
+# to the PR branch, so tools that can only send small commits can change a rollout without sending a whole override file.
+#
+# Same trust model as the lint auto-fix in tests.yml: only branches in this repository, which need push access.
+# On failure the requests stay, the "no flag requests are left" test fails, and the reason is commented on the PR.
+
+name: Apply flag requests
+
+on:
+    pull_request:
+        types:
+            - opened
+            - synchronize
+            - reopened
+        paths:
+            - 'flag-requests/**'
+
+permissions:
+    contents: read
+    actions: write
+    pull-requests: write
+
+jobs:
+    apply:
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        runs-on: ubuntu-latest
+        concurrency: apply-flag-requests-${{ github.event.pull_request.number }}
+
+        steps:
+            - uses: actions/checkout@v6
+              with:
+                  ref: ${{ github.event.pull_request.head.ref }}
+
+            - name: Use Node.js
+              uses: actions/setup-node@v6
+              with:
+                  node-version-file: .nvmrc
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Apply flag requests
+              id: apply
+              run: |
+                  set -o pipefail
+                  node scripts/apply-flag-requests.mjs 2>&1 | tee "$RUNNER_TEMP/result.txt"
+
+            - name: Push the change
+              id: push
+              if: steps.apply.outcome == 'success'
+              env:
+                  HEAD_REF: ${{ github.event.pull_request.head.ref }}
+                  # A PAT, as in tests.yml: pushes with GITHUB_TOKEN do not start workflows
+                  PRIVACY_CONFIG_PAT: ${{ secrets.PRIVACY_CONFIG_PAT }}
+              run: |
+                  git config --global user.name "github-actions[bot]"
+                  git config --global user.email "github-actions[bot]@users.noreply.github.com"
+                  git add -A features overrides flag-requests
+                  if git diff --cached --quiet; then
+                    echo "pushed=false" >> "$GITHUB_OUTPUT"
+                    exit 0
+                  fi
+                  { echo "Apply flag requests"; echo; cat "$RUNNER_TEMP/result.txt"; } > "$RUNNER_TEMP/message.txt"
+                  git commit -q -F "$RUNNER_TEMP/message.txt"
+                  git push "https://x-access-token:${PRIVACY_CONFIG_PAT}@github.com/${{ github.repository }}.git" "HEAD:$HEAD_REF"
+                  echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+            - name: Run Test on the new commit
+              if: steps.push.outputs.pushed == 'true'
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  HEAD_REF: ${{ github.event.pull_request.head.ref }}
+              run: gh api --method POST "/repos/${{ github.repository }}/actions/workflows/tests.yml/dispatches" -f ref="$HEAD_REF"
+
+            - name: Say what changed on the PR
+              if: steps.push.outputs.pushed == 'true'
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  PR: ${{ github.event.pull_request.number }}
+              run: |
+                  { echo "Applied the flag request, tests are running on the new commit:"; echo; echo '```'; cat "$RUNNER_TEMP/result.txt"; echo '```'; } > "$RUNNER_TEMP/comment.md"
+                  gh pr comment "$PR" --repo "${{ github.repository }}" --body-file "$RUNNER_TEMP/comment.md"
+
+            - name: Explain on the PR
+              if: failure() && steps.apply.outcome == 'failure'
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  PR: ${{ github.event.pull_request.number }}
+              run: |
+                  { echo "The flag request could not be applied, so nothing changed:"; echo; echo '```'; cat "$RUNNER_TEMP/result.txt"; echo '```'; } > "$RUNNER_TEMP/comment.md"
+                  gh pr comment "$PR" --repo "${{ github.repository }}" --body-file "$RUNNER_TEMP/comment.md"
