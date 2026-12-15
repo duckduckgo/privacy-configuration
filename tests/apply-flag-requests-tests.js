@@ -39,9 +39,20 @@ const IOS = `{
                 },
                 "off": {
                     "state": "disabled"
+                },
+                "noState": {
+                    "rollout": { "steps": [{ "percent": 10 }] }
                 }
             }
         }
+    }
+}
+`;
+
+const OTHER_PLATFORMS = `{
+    "features": {
+        "sharedFeature": {},
+        "aiChat": { "state": "enabled", "features": {} }
     }
 }
 `;
@@ -60,8 +71,7 @@ const SHARED = `{
 function workspace() {
     /** @type {Record<string, string>} */
     const files = { 'features/shared-feature.json': SHARED };
-    for (const platform of PLATFORMS)
-        files[`overrides/${platform}-override.json`] = platform === 'ios' ? IOS : '{\n    "features": { "sharedFeature": {} }\n}\n';
+    for (const platform of PLATFORMS) files[`overrides/${platform}-override.json`] = platform === 'ios' ? IOS : OTHER_PLATFORMS;
     return new Workspace(
         (file) => {
             if (files[file] === undefined) throw new Error(`No fixture for ${file}`);
@@ -75,6 +85,9 @@ function workspace() {
 
 /** @param {Partial<FlagRequest>} fields */
 const rollout = (fields) => /** @type {FlagRequest} */ ({ platform: 'ios', feature: 'aiChat', change: 'rollout', percent: 25, ...fields });
+
+/** @param {Partial<FlagRequest>} fields */
+const disable = (fields) => /** @type {FlagRequest} */ ({ platform: 'ios', feature: 'aiChat', change: 'disable', ...fields });
 
 /** @param {Partial<FlagRequest>} fields */
 const add = (fields) =>
@@ -100,9 +113,16 @@ describe('apply-flag-requests', () => {
             expect(parse(valid)).to.deep.equal(valid);
             expect(parse({ ...valid, minSupportedVersion: '7.300.0' }).minSupportedVersion).to.equal('7.300.0');
             expect(parse({ platform: 'android', feature: 'a', subfeature: 'b', change: 'disable' }).change).to.equal('disable');
-            expect(
-                parse({ ...valid, change: 'add', percent: 10, state: 'enabled', minSupportedVersion: 52700000, description: 'x' }).state,
-            ).to.equal('enabled');
+            const androidAdd = {
+                ...valid,
+                platform: 'android',
+                change: 'add',
+                state: 'enabled',
+                percent: 10,
+                minSupportedVersion: 52700000,
+                description: 'x',
+            };
+            expect(parse(androidAdd)).to.deep.equal(androidAdd);
         });
 
         it('refuses anything else', () => {
@@ -122,7 +142,9 @@ describe('apply-flag-requests', () => {
             expect(() => parse({ ...valid, subfeature: undefined })).to.throw('subfeature must be');
             expect(() => parse({ ...valid, percent: 0 })).to.throw('above 0');
             expect(() => parse({ ...valid, percent: '25' })).to.throw('above 0');
-            expect(() => parse({ ...valid, minSupportedVersion: '7.300' + '.0.0.1' })).to.throw('minSupportedVersion must look like');
+            expect(() => parse({ ...valid, minSupportedVersion: '7.300' + '.0.0.1' })).to.throw('a version like 7.220.0');
+            expect(() => parse({ ...valid, minSupportedVersion: 52700000 })).to.throw('a version like 7.220.0');
+            expect(() => parse({ ...valid, platform: 'android', minSupportedVersion: '7.300.0' })).to.throw('a build number');
             expect(() => parse({ ...valid, change: 'add', state: 'on' })).to.throw('state must be');
             expect(() => parse({ ...valid, change: 'add', state: 'internal' })).to.throw('only with state "enabled"');
             expect(() => parse({ ...valid, change: 'add', state: 'enabled', description: 'x'.repeat(301) })).to.throw('description');
@@ -159,8 +181,11 @@ describe('apply-flag-requests', () => {
             expect(() => applyRequest(ws, rollout({ subfeature: 'internalWithSteps', minSupportedVersion: '7.200.0' }))).to.throw(
                 'must be above 7.200.0',
             );
+            expect(() => applyRequest(ws, rollout({ subfeature: 'internalWithSteps', minSupportedVersion: '1.300.0' }))).to.throw(
+                "can't be compared",
+            );
             expect(applyRequest(ws, rollout({ subfeature: 'internalWithSteps', percent: 20, minSupportedVersion: '7.210.0' }))).to.equal(
-                'ios: aiChat.internalWithSteps enabled from 7.210.0 and rolled out to 20% (was internal, 5%)',
+                'ios: aiChat.internalWithSteps enabled from 7.210.0 at 20% (was internal, 5%)',
             );
             expect(sub(ws, 'internalWithSteps')).to.deep.equal({
                 state: 'enabled',
@@ -174,13 +199,26 @@ describe('apply-flag-requests', () => {
             });
         });
 
-        it('gives an internal sub-feature without steps its first step', () => {
+        it('enables an internal sub-feature at its current percent without a new step', () => {
+            const ws = workspace();
+            expect(applyRequest(ws, rollout({ subfeature: 'internalWithSteps', percent: 5, minSupportedVersion: '7.210.0' }))).to.equal(
+                'ios: aiChat.internalWithSteps enabled from 7.210.0 at 5% (was internal, 5%)',
+            );
+            expect(sub(ws, 'internalWithSteps').rollout.steps).to.deep.equal([
+                { percent: 5 },
+            ]);
+        });
+
+        it('gates an internal sub-feature without its own version above the parent', () => {
             const ws = workspace();
             expect(() => applyRequest(ws, rollout({ subfeature: 'internalOnly' }))).to.throw(
-                'needs a higher minSupportedVersion in the request',
+                'needs a higher minSupportedVersion than 7.155.0',
             );
-            expect(applyRequest(ws, rollout({ subfeature: 'internalOnly', percent: 1, minSupportedVersion: '7.220.0' }))).to.contain(
-                '(was internal, no rollout)',
+            expect(() => applyRequest(ws, rollout({ subfeature: 'internalOnly', minSupportedVersion: '7.100.0' }))).to.throw(
+                'must be above 7.155.0',
+            );
+            expect(applyRequest(ws, rollout({ subfeature: 'internalOnly', percent: 1, minSupportedVersion: '7.220.0' }))).to.equal(
+                'ios: aiChat.internalOnly enabled from 7.220.0 at 1% (was internal, no rollout)',
             );
             expect(sub(ws, 'internalOnly')).to.deep.equal({
                 state: 'enabled',
@@ -196,12 +234,15 @@ describe('apply-flag-requests', () => {
         it('refuses changes that would do nothing or need a person', () => {
             const ws = workspace();
             expect(() => applyRequest(ws, rollout({ subfeature: 'rolling', percent: 10 }))).to.throw('already at 10%');
-            expect(() => applyRequest(ws, rollout({ subfeature: 'rolling', percent: 5 }))).to.throw('--allow-decrease');
+            expect(() => applyRequest(ws, rollout({ subfeature: 'rolling', percent: 5 }))).to.throw(
+                'lowering a rollout needs a manual edit',
+            );
             expect(() => applyRequest(ws, rollout({ subfeature: 'rolling', minSupportedVersion: '7.300.0' }))).to.throw(
                 'change its minSupportedVersion by hand',
             );
             expect(() => applyRequest(ws, rollout({ subfeature: 'everyone' }))).to.throw('already reaches every user');
             expect(() => applyRequest(ws, rollout({ subfeature: 'off' }))).to.throw('turn it back on by hand');
+            expect(() => applyRequest(ws, rollout({ subfeature: 'noState' }))).to.throw('has no state of its own');
             expect(() => applyRequest(ws, rollout({ subfeature: 'missing' }))).to.throw('use change "add"');
             expect(() => applyRequest(ws, rollout({ feature: 'sharedFeature', subfeature: 'baseSub' }))).to.throw('change it by hand');
             expect(ws.changed.size).to.equal(0);
@@ -211,16 +252,13 @@ describe('apply-flag-requests', () => {
     describe('disable', () => {
         it('disables a sub-feature and keeps its steps', () => {
             const ws = workspace();
-            expect(applyRequest(ws, rollout({ subfeature: 'rolling', change: 'disable', percent: undefined }))).to.equal(
-                'ios: aiChat.rolling disabled (was enabled)',
-            );
+            expect(applyRequest(ws, disable({ subfeature: 'rolling' }))).to.equal('ios: aiChat.rolling disabled (was enabled)');
             expect(sub(ws, 'rolling').state).to.equal('disabled');
             expect(sub(ws, 'rolling').rollout.steps).to.deep.equal([
                 { percent: 10 },
             ]);
-            expect(() => applyRequest(ws, rollout({ subfeature: 'off', change: 'disable', percent: undefined }))).to.throw(
-                'already disabled',
-            );
+            expect(() => applyRequest(ws, disable({ subfeature: 'off' }))).to.throw('already disabled');
+            expect(() => applyRequest(ws, disable({ subfeature: 'noState' }))).to.throw('has no state of its own');
         });
     });
 
@@ -250,6 +288,12 @@ describe('apply-flag-requests', () => {
             );
             expect(sub(ws, 'other')).to.deep.equal({ state: 'internal', minSupportedVersion: '7.155.0' });
             expect(() => applyRequest(ws, add({ subfeature: 'low', minSupportedVersion: '7.100.0' }))).to.throw("below aiChat's 7.155.0");
+        });
+
+        it('warns when Windows rounds the percent down', () => {
+            expect(applyRequest(workspace(), add({ platform: 'windows', state: 'enabled', percent: 0.5 }))).to.contain(
+                'Windows enrols rollouts by a whole percent',
+            );
         });
 
         it('refuses experiments, existing sub-features and unsafe parents', () => {

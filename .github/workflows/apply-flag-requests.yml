@@ -57,16 +57,21 @@ jobs:
               run: |
                   git config --global user.name "github-actions[bot]"
                   git config --global user.email "github-actions[bot]@users.noreply.github.com"
-                  git add -A features overrides flag-requests
+                  # Only the script changed the working tree; flag-requests/ may not exist once applied
+                  git add -A
                   if git diff --cached --quiet; then
                     echo "pushed=false" >> "$GITHUB_OUTPUT"
                     exit 0
                   fi
                   { echo "Apply flag requests"; echo; cat "$RUNNER_TEMP/result.txt"; } > "$RUNNER_TEMP/message.txt"
                   git commit -q -F "$RUNNER_TEMP/message.txt"
-                  git push "https://x-access-token:${PRIVACY_CONFIG_PAT}@github.com/${{ github.repository }}.git" "HEAD:$HEAD_REF"
+                  REMOTE="https://x-access-token:${PRIVACY_CONFIG_PAT}@github.com/${{ github.repository }}.git"
+                  # The lint auto-fix in tests.yml may have pushed to the branch meanwhile
+                  git pull -q --rebase "$REMOTE" "$HEAD_REF"
+                  git push "$REMOTE" "HEAD:$HEAD_REF"
                   echo "pushed=true" >> "$GITHUB_OUTPUT"
 
+            # As in tests.yml: bot pushes can miss pull_request:synchronize here, so start Test explicitly
             - name: Run Test on the new commit
               if: steps.push.outputs.pushed == 'true'
               env:
