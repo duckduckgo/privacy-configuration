@@ -37,6 +37,10 @@ export const REQUESTS_DIR = 'flag-requests';
 
 const NAME = /^[A-Za-z][A-Za-z0-9_]*$/;
 const DOTTED_VERSION = /^\d+(\.\d+){1,3}$/;
+const APPLE_PLATFORMS = [
+    'ios',
+    'macos',
+];
 const STATES = [
     'internal',
     'enabled',
@@ -138,14 +142,18 @@ const requestName = (request) => `${request.platform}: ${request.feature}.${requ
 const parentVersion = (ws, request) => mergedFeature(ws, request.feature, request.platform)?.minSupportedVersion;
 
 /**
- * Compare a requested minSupportedVersion with the one gating the sub-feature now.
+ * Compare a requested minSupportedVersion with the one gating the sub-feature now. iOS (7.x) and macOS (1.x)
+ * versions look alike, so one from the other app is refused; other platforms' versions are a single line
+ * (extension versions start with the year).
  *
- * @param {string} name
+ * @param {FlagRequest} request
  * @param {Version} version
  * @param {Version} gate
  */
-function compareToGate(name, version, gate) {
-    if (!sameVersionFamily(version, gate)) throw new Error(`${name}: minSupportedVersion ${version} can't be compared with ${gate}`);
+function compareToGate(request, version, gate) {
+    const mixedApps = APPLE_PLATFORMS.includes(request.platform) && !sameVersionFamily(version, gate);
+    if (typeof version !== typeof gate || mixedApps)
+        throw new Error(`${requestName(request)}: minSupportedVersion ${version} can't be compared with ${gate}`);
     return compareVersions(version, gate);
 }
 
@@ -222,7 +230,7 @@ function disableRequest(ws, request) {
  */
 function checkParentGate(ws, request, version) {
     const parent = parentVersion(ws, request);
-    if (parent !== undefined && compareToGate(requestName(request), version, parent) < 0)
+    if (parent !== undefined && compareToGate(request, version, parent) < 0)
         throw new Error(`${requestName(request)}: minSupportedVersion is below ${request.feature}'s ${parent}`);
 }
 
@@ -230,17 +238,18 @@ function checkParentGate(ws, request, version) {
  * Clients notice internal → enabled only through a higher minSupportedVersion (REVIEW.md), so the request must
  * give one above the version gating the sub-feature now: its own, or else its parent's.
  *
- * @param {string} name
+ * @param {FlagRequest} request
  * @param {Version | undefined} gate
  * @param {Version | undefined} requested
  * @returns {Version}
  */
-function bumpedVersion(name, gate, requested) {
+function bumpedVersion(request, gate, requested) {
+    const name = requestName(request);
     if (requested === undefined)
         throw new Error(
             `${name} goes from internal to enabled, which needs a higher minSupportedVersion${gate === undefined ? '' : ` than ${gate}`} in the request`,
         );
-    if (gate !== undefined && compareToGate(name, requested, gate) <= 0)
+    if (gate !== undefined && compareToGate(request, requested, gate) <= 0)
         throw new Error(`${name}: minSupportedVersion must be above ${gate}`);
     return requested;
 }
@@ -262,7 +271,7 @@ function rolloutRequest(ws, request) {
     if (last !== undefined && percent < last) throw new Error(`${name} is at ${last}%; lowering a rollout needs a manual edit`);
     if (last === percent && !enabling) throw new Error(`${name} is already at ${percent}%`);
     const version = enabling
-        ? bumpedVersion(name, subfeature.minSupportedVersion ?? parentVersion(ws, request), request.minSupportedVersion)
+        ? bumpedVersion(request, subfeature.minSupportedVersion ?? parentVersion(ws, request), request.minSupportedVersion)
         : undefined;
     if (version !== undefined) checkParentGate(ws, request, version);
 

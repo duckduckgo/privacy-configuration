@@ -61,6 +61,14 @@ const OTHER_PLATFORMS = `{
 }
 `;
 
+const EXTENSION = `{
+    "features": {
+        "sharedFeature": {},
+        "aiChat": { "state": "enabled", "minSupportedVersion": "2025.7.23", "features": {} }
+    }
+}
+`;
+
 const SHARED = `{
     "state": "enabled",
     "features": {
@@ -75,7 +83,8 @@ const SHARED = `{
 function workspace() {
     /** @type {Record<string, string>} */
     const files = { 'features/shared-feature.json': SHARED };
-    for (const platform of PLATFORMS) files[`overrides/${platform}-override.json`] = platform === 'ios' ? IOS : OTHER_PLATFORMS;
+    for (const platform of PLATFORMS)
+        files[`overrides/${platform}-override.json`] = { ios: IOS, extension: EXTENSION }[platform] ?? OTHER_PLATFORMS;
     return new Workspace(
         (file) => {
             if (files[file] === undefined) throw new Error(`No fixture for ${file}`);
@@ -326,6 +335,15 @@ describe('apply-flag-requests', () => {
             );
             expect(sub(ws, 'other')).to.deep.equal({ state: 'internal', minSupportedVersion: '7.155.0' });
             expect(() => applyRequest(ws, add({ subfeature: 'low', minSupportedVersion: '7.100.0' }))).to.throw("below aiChat's 7.155.0");
+        });
+
+        it('compares extension versions across years', () => {
+            expect(applyRequest(workspace(), add({ platform: 'extension', minSupportedVersion: '2026.12.1' }))).to.equal(
+                'extension: aiChat.brandNew added, internal from 2026.12.1',
+            );
+            expect(() => applyRequest(workspace(), add({ platform: 'extension', minSupportedVersion: '2024.1.1' }))).to.throw(
+                "below aiChat's 2025.7.23",
+            );
         });
 
         it('warns when Windows rounds the percent down', () => {
