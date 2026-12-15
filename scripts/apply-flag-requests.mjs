@@ -12,41 +12,67 @@
  *   { "platform": "ios", "feature": "aiChat", "subfeature": "newFlag", "change": "add", "state": "internal",
  *     "minSupportedVersion": "7.220.0", "description": "What it does" }
  *
- * A rollout appends a step like `experiment.mjs rollout`. An `internal` sub-feature without steps is enabled with
- * a first step. `add` creates a sub-feature with `addSubfeature`; `percent` is allowed only with "enabled".
- * Nothing is written unless every request applies.
+ * A rollout appends a step like `experiment.mjs rollout`. Rolling out an `internal` sub-feature enables it, which
+ * needs a higher `minSupportedVersion` in the request (see REVIEW.md). `add` creates a sub-feature with
+ * `addSubfeature`, gated at least as high as its parent. Nothing is written unless every request applies.
  */
 
 import { readdirSync, readFileSync, rmSync } from 'fs';
 import { resolve } from 'path';
 import { fileURLToPath } from 'url';
-import { PLATFORMS } from './config-conditions.mjs';
+import { PLATFORMS, compareVersions } from './config-conditions.mjs';
 import { ROOT, Workspace } from './config-files.mjs';
-import { addSubfeature, appendRolloutStep, locateSubfeature, setSubfeatureState, valueAt } from './experiment.mjs';
+import {
+    EXPERIMENTS_FEATURE,
+    addSubfeature,
+    appendRolloutStep,
+    locateSubfeature,
+    mergedFeature,
+    setSubfeatureState,
+    valueAt,
+} from './experiment.mjs';
 
 export const REQUESTS_DIR = 'flag-requests';
 
 const NAME = /^[A-Za-z][A-Za-z0-9_]*$/;
-const KEYS = [
+const VERSION = /^\d+(\.\d+){1,3}$/;
+const COMMON_KEYS = [
     'platform',
     'feature',
     'subfeature',
     'change',
-    'percent',
-    'state',
-    'minSupportedVersion',
-    'description',
 ];
-const ADD_ONLY = [
-    'state',
-    'minSupportedVersion',
-    'description',
+/** Keys each change takes besides the common ones */
+const CHANGE_KEYS = {
+    rollout: [
+        'percent',
+        'minSupportedVersion',
+    ],
+    disable: [],
+    add: [
+        'state',
+        'percent',
+        'minSupportedVersion',
+        'description',
+    ],
+};
+const ADD_STATES = [
+    'internal',
+    'enabled',
+    'disabled',
 ];
-const VERSION = /^\d+(\.\d+){1,3}$/;
 
 /**
- * @typedef {{ platform: import('./config-conditions.mjs').Platform, feature: string, subfeature: string, change: 'rollout' | 'disable' | 'add', percent?: number, state?: 'internal' | 'enabled' | 'disabled', minSupportedVersion?: string, description?: string }} FlagRequest
+ * @typedef {import('./config-conditions.mjs').Version} Version
+ * @typedef {{ platform: import('./config-conditions.mjs').Platform, feature: string, subfeature: string, change: 'rollout' | 'disable' | 'add', percent?: number, state?: 'internal' | 'enabled' | 'disabled', minSupportedVersion?: Version, description?: string }} FlagRequest
  */
+
+/** @param {unknown} value */
+const isPercent = (value) => typeof value === 'number' && value > 0 && value <= 100;
+
+/** @param {unknown} value - a dotted version, or a build number on Android */
+const isVersion = (value) =>
+    typeof value === 'number' ? Number.isInteger(value) && value > 0 : typeof value === 'string' && VERSION.test(value);
 
 /**
  * @param {string} text
@@ -54,6 +80,7 @@ const VERSION = /^\d+(\.\d+){1,3}$/;
  * @returns {FlagRequest}
  */
 export function parseRequest(text, file) {
+    if (!file.endsWith('.json')) throw new Error(`${file}: request files must end in .json`);
     let request;
     try {
         request = JSON.parse(text);
@@ -61,8 +88,13 @@ export function parseRequest(text, file) {
         throw new Error(`${file} is not valid JSON`);
     }
     if (request === null || typeof request !== 'object' || Array.isArray(request)) throw new Error(`${file} must be a JSON object`);
-    const unknown = Object.keys(request).filter((key) => !KEYS.includes(key));
-    if (unknown.length > 0) throw new Error(`${file} has unknown keys: ${unknown.join(', ')}`);
+    if (!Object.hasOwn(CHANGE_KEYS, request.change)) throw new Error(`${file}: change must be rollout, disable or add`);
+    const allowed = [
+        ...COMMON_KEYS,
+        ...CHANGE_KEYS[request.change],
+    ];
+    const extra = Object.keys(request).filter((key) => !allowed.includes(key));
+    if (extra.length > 0) throw new Error(`${file}: change "${request.change}" doesn't take ${extra.join(', ')}`);
     if (!PLATFORMS.includes(request.platform)) throw new Error(`${file}: platform must be one of ${PLATFORMS.join(', ')}`);
     for (const key of [
         'feature',
@@ -70,35 +102,15 @@ export function parseRequest(text, file) {
     ]) {
         if (typeof request[key] !== 'string' || !NAME.test(request[key])) throw new Error(`${file}: ${key} must be a feature name`);
     }
-    const percentValid = typeof request.percent === 'number' && request.percent > 0 && request.percent <= 100;
-    if (request.change !== 'add') {
-        const extra = ADD_ONLY.filter((key) => request[key] !== undefined);
-        if (extra.length > 0) throw new Error(`${file}: ${extra.join(', ')} only go with change "add"`);
-    }
+    if (request.minSupportedVersion !== undefined && !isVersion(request.minSupportedVersion))
+        throw new Error(`${file}: minSupportedVersion must look like 7.220.0 (or a build number on Android)`);
+    if (request.change === 'rollout' && !isPercent(request.percent)) throw new Error(`${file}: percent must be above 0 and at most 100`);
     if (request.change === 'add') {
-        if (
-            ![
-                'internal',
-                'enabled',
-                'disabled',
-            ].includes(request.state)
-        )
-            throw new Error(`${file}: state must be internal, enabled or disabled`);
-        if (request.percent !== undefined && (request.state !== 'enabled' || !percentValid))
+        if (!ADD_STATES.includes(request.state)) throw new Error(`${file}: state must be ${ADD_STATES.join(', ')}`);
+        if (request.percent !== undefined && (request.state !== 'enabled' || !isPercent(request.percent)))
             throw new Error(`${file}: percent goes only with state "enabled", above 0 and at most 100`);
-        if (
-            request.minSupportedVersion !== undefined &&
-            (typeof request.minSupportedVersion !== 'string' || !VERSION.test(request.minSupportedVersion))
-        )
-            throw new Error(`${file}: minSupportedVersion must look like 7.220.0`);
         if (request.description !== undefined && (typeof request.description !== 'string' || request.description.length > 300))
             throw new Error(`${file}: description must be text of at most 300 characters`);
-    } else if (request.change === 'rollout') {
-        if (!percentValid) throw new Error(`${file}: percent must be above 0 and at most 100`);
-    } else if (request.change === 'disable') {
-        if (request.percent !== undefined) throw new Error(`${file}: disable takes no percent`);
-    } else {
-        throw new Error(`${file}: change must be rollout, disable or add`);
     }
     return request;
 }
@@ -120,36 +132,89 @@ function overrideLocation(ws, request) {
     return location;
 }
 
+/** @param {FlagRequest} request */
+const requestName = (request) => `${request.platform}: ${request.feature}.${request.subfeature}`;
+
+/**
+ * Apply one request to the workspace.
+ *
+ * @param {Workspace} ws
+ * @param {FlagRequest} request
+ * @returns {string} what changed
+ */
+export function applyRequest(ws, request) {
+    if (request.change === 'add') return addRequest(ws, request);
+    if (request.change === 'disable') return disableRequest(ws, request);
+    return rolloutRequest(ws, request);
+}
+
 /**
  * @param {Workspace} ws
  * @param {FlagRequest} request
- * @returns {string} what changed, one line
  */
-export function applyRequest(ws, request) {
-    const { platform, feature, subfeature: slot } = request;
-    if (request.change === 'add') return addRequest(ws, request);
+function disableRequest(ws, request) {
     const location = overrideLocation(ws, request);
     const subfeature = valueAt(ws.parse(location.file), location.path);
-    const name = `${platform}: ${feature}.${slot}`;
-    const steps = subfeature.rollout?.steps ?? [];
+    if (subfeature.state === 'disabled') throw new Error(`${requestName(request)} is already disabled`);
+    setSubfeatureState(ws, {
+        parent: request.feature,
+        slot: request.subfeature,
+        state: 'disabled',
+        platforms: [
+            request.platform,
+        ],
+    });
+    return `${requestName(request)} disabled (was ${subfeature.state})`;
+}
 
-    if (request.change === 'disable') {
-        if (subfeature.state === 'disabled') throw new Error(`${name} is already disabled`);
-        setSubfeatureState(ws, {
-            parent: feature,
-            slot,
-            state: 'disabled',
+/**
+ * Clients notice internal ↔ enabled only through a higher minSupportedVersion (REVIEW.md).
+ *
+ * @param {string} name
+ * @param {Version | undefined} current
+ * @param {Version | undefined} next
+ * @returns {Version}
+ */
+function bumpedVersion(name, current, next) {
+    if (next === undefined)
+        throw new Error(
+            `${name} goes from internal to enabled, which needs a higher minSupportedVersion${current === undefined ? '' : ` than ${current}`} in the request`,
+        );
+    if (current !== undefined && compareVersions(next, current) <= 0)
+        throw new Error(`${name}: minSupportedVersion must be above ${current}`);
+    return next;
+}
+
+/**
+ * @param {Workspace} ws
+ * @param {FlagRequest} request
+ */
+function rolloutRequest(ws, request) {
+    const name = requestName(request);
+    const location = overrideLocation(ws, request);
+    const subfeature = valueAt(ws.parse(location.file), location.path);
+    const percent = /** @type {number} */ (request.percent);
+    const steps = subfeature.rollout?.steps ?? [];
+    const enabling = subfeature.state === 'internal';
+
+    if (subfeature.state === 'disabled') throw new Error(`${name} is disabled; turn it back on by hand`);
+    if (!enabling && request.minSupportedVersion !== undefined)
+        throw new Error(`${name} is already enabled; change its minSupportedVersion by hand`);
+    const version = enabling ? bumpedVersion(name, subfeature.minSupportedVersion, request.minSupportedVersion) : undefined;
+
+    /** @type {string[]} */
+    let warnings = [];
+    if (steps.length > 0) {
+        warnings = appendRolloutStep(ws, {
+            parent: request.feature,
+            slot: request.subfeature,
+            percent,
+            allowDecrease: false,
             platforms: [
-                platform,
+                request.platform,
             ],
         });
-        return `${name} disabled (was ${subfeature.state})`;
-    }
-
-    const percent = /** @type {number} */ (request.percent);
-    if (subfeature.state === 'disabled') throw new Error(`${name} is disabled; turn it back on by hand`);
-    if (steps.length === 0) {
-        if (subfeature.state !== 'internal') throw new Error(`${name} has no rollout, so it already reaches every user`);
+    } else if (enabling) {
         ws.edit(
             location.file,
             [
@@ -162,54 +227,58 @@ export function applyRequest(ws, request) {
                 ],
             },
         );
-        ws.edit(
-            location.file,
-            [
-                ...location.path,
-                'state',
-            ],
-            'enabled',
-        );
-        return `${name} rolled out to ${percent}% (was internal only)`;
+    } else {
+        throw new Error(`${name} has no rollout, so it already reaches every user`);
     }
-    const warnings = appendRolloutStep(ws, {
-        parent: feature,
-        slot,
-        percent,
-        allowDecrease: false,
-        platforms: [
-            platform,
-        ],
-    });
-    if (subfeature.state === 'internal')
+    if (enabling) {
+        setSubfeatureState(ws, {
+            parent: request.feature,
+            slot: request.subfeature,
+            state: 'enabled',
+            platforms: [
+                request.platform,
+            ],
+        });
         ws.edit(
             location.file,
             [
                 ...location.path,
-                'state',
+                'minSupportedVersion',
             ],
-            'enabled',
+            version,
         );
-    const was = steps[steps.length - 1].percent;
+    }
+    const was = steps.length > 0 ? `${steps[steps.length - 1].percent}%` : 'no rollout';
     return [
-        `${name} raised to ${percent}% (was ${was}%${subfeature.state === 'internal' ? ', internal only' : ''})`,
-        ...warnings.map((w) => `Warning: ${w}`),
+        `${name} ${enabling ? `enabled from ${version} and rolled out` : 'raised'} to ${percent}% (was ${enabling ? 'internal, ' : ''}${was})`,
+        ...warnings.map((warning) => `Warning: ${warning}`),
     ].join('\n');
 }
 
 /**
  * @param {Workspace} ws
  * @param {FlagRequest} request
- * @returns {string}
  */
 function addRequest(ws, request) {
-    const { platform, feature, subfeature: slot, state, percent, minSupportedVersion, description } = request;
+    const { platform, feature, subfeature: slot, state, percent, description } = request;
+    const name = requestName(request);
+    if (feature === EXPERIMENTS_FEATURE) throw new Error(`${name}: create experiments with \`node scripts/experiment.mjs create\``);
     if (locateSubfeature(ws, feature, slot).some((l) => l.platforms.includes(platform)))
-        throw new Error(`${platform}: ${feature}.${slot} already exists; change it with "rollout" or "disable"`);
+        throw new Error(`${name} already exists; change it with "rollout" or "disable"`);
+    // Sub-features are evaluated on their own, so they carry at least the parent's gating (REVIEW.md)
+    const parentVersion = mergedFeature(ws, feature, platform)?.minSupportedVersion;
+    if (
+        request.minSupportedVersion !== undefined &&
+        parentVersion !== undefined &&
+        compareVersions(request.minSupportedVersion, parentVersion) < 0
+    )
+        throw new Error(`${name}: minSupportedVersion is below ${feature}'s ${parentVersion}`);
+    const version = request.minSupportedVersion ?? parentVersion;
+
     /** @type {Record<string, unknown>} */
     const config = { state };
     if (description !== undefined) config.description = description;
-    if (minSupportedVersion !== undefined) config.minSupportedVersion = minSupportedVersion;
+    if (version !== undefined) config.minSupportedVersion = version;
     if (percent !== undefined)
         config.rollout = {
             steps: [
@@ -217,13 +286,18 @@ function addRequest(ws, request) {
             ],
         };
     addSubfeature(ws, feature, platform, slot, /** @type {any} */ (config));
-    const reach = state === 'enabled' ? (percent === undefined ? 'enabled for everyone' : `enabled for ${percent}%`) : state;
-    return `${platform}: ${feature}.${slot} added, ${reach}${minSupportedVersion ? ` from ${minSupportedVersion}` : ''}`;
+
+    const reach = state !== 'enabled' ? state : percent === undefined ? 'enabled for everyone' : `enabled for ${percent}%`;
+    const from =
+        version === undefined ? '' : ` from ${version}${request.minSupportedVersion === undefined ? ` (${feature}'s minimum)` : ''}`;
+    return `${name} added, ${reach}${from}`;
 }
 
 /**
+ * Every file in flag-requests/, so a misnamed one fails instead of being skipped.
+ *
  * @param {string} root
- * @returns {string[]} request files relative to root
+ * @returns {string[]} relative to root
  */
 export function requestFiles(root) {
     let names;
@@ -232,10 +306,7 @@ export function requestFiles(root) {
     } catch {
         return [];
     }
-    return names
-        .filter((name) => name.endsWith('.json'))
-        .sort()
-        .map((name) => `${REQUESTS_DIR}/${name}`);
+    return names.sort().map((name) => `${REQUESTS_DIR}/${name}`);
 }
 
 async function main() {

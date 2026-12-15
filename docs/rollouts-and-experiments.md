@@ -16,7 +16,7 @@ A sub-feature's `rollout.steps[].percent` (0–100) enrols that share of users. 
 | Lower | The same with `--allow-decrease`. Only Android un-enrols users |
 | Halt | Set the sub-feature's `state` to `disabled`; everyone enrolled loses it |
 
-A tool that can only send small commits can commit a request instead, such as `flag-requests/<name>.json` with `{ "platform": "ios", "feature": "<feature>", "subfeature": "<sub-feature>", "change": "rollout", "percent": 25 }` (or `"change": "disable"`, or `"change": "add"` with `state`, and optionally `percent`, `minSupportedVersion` and `description`, to create a sub-feature). On the PR, `apply-flag-requests.yml` applies it with `scripts/apply-flag-requests.mjs` (the rollout above, or a first step for an `internal` sub-feature), deletes it and pushes the result.
+A tool that can only send small commits can commit a request instead, such as `flag-requests/<name>.json` with `{ "platform": "ios", "feature": "<feature>", "subfeature": "<sub-feature>", "change": "rollout", "percent": 25 }` (or `"change": "disable"`, or `"change": "add"` with `state`, and optionally `percent`, `minSupportedVersion` and `description`, to create a sub-feature). On the PR, `apply-flag-requests.yml` applies it with `scripts/apply-flag-requests.mjs` (the rollout above; rolling out an `internal` sub-feature enables it, so the request also needs a higher `minSupportedVersion`), deletes it and pushes the result.
 
 For how clients process rollouts, see [this Asana task](https://app.asana.com/0/1198194956794324/1204934761241565/f).
 
