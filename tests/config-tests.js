@@ -339,13 +339,16 @@ const contentScopeScriptsVersionFormat = {
     matches: (value) => typeof value === 'string' && /^\d+\.\d+\.\d+$/.test(value),
 };
 
-// C-S-S before this release fails any condition block carrying the C-S-S version keys, so a lower value never takes effect.
+// C-S-S releases before this fail any condition block that uses the C-S-S version keys, so a lower min acts as this
+// release and a lower max matches no client.
 const FIRST_CONTENT_SCOPE_SCRIPTS_VERSION_GATED_RELEASE = '20.4.0';
 
-// Extensions before this release send C-S-S no platform version, so condition blocks judged as extension never match on min/maxSupportedVersion.
+// Extensions before this release don't send C-S-S their version, so a condition block that applies to the extension never
+// matches on minSupportedVersion or maxSupportedVersion there.
 const FIRST_EXTENSION_RELEASE_SENDING_VERSION = '2026.11.5';
 
-// Feature and sub-feature entries, whose version bounds the extension enforces itself.
+// Matches feature and sub-feature entries. The extension checks their version bounds itself, so they're exempt from the
+// extension floor.
 const FEATURE_ENTRY_PATH = /^features\.[^.]+(\.features\.[^.]+)?$/;
 
 /**
@@ -353,7 +356,7 @@ const FEATURE_ENTRY_PATH = /^features\.[^.]+(\.features\.[^.]+)?$/;
  * @param {unknown} value
  * @param {string} key a min or max version key
  * @param {string} floor the first release where the key takes effect
- * @param {string} release what that release is, e.g. "C-S-S release that reads it"
+ * @param {string} release what that release is, e.g., "C-S-S release that reads it"
  * @returns {string}
  */
 function belowFirstReleaseFailure(valuePath, value, key, floor, release) {
@@ -374,10 +377,10 @@ function versionPlatform(name) {
 }
 
 /**
- * Lists every version value in a config that is not in its platform's format, every C-S-S version
+ * Lists every version value in a config that isn't in its platform's format, every C-S-S version
  * below the first release that reads it, and every extension condition-block version below the
- * first extension release that sends its version. A condition block with an `injectName` is judged
- * by that platform, since base config ships every platform's blocks.
+ * first extension release that sends its version. A condition block with an `injectName` is checked
+ * against that platform's format, since base config includes every platform's blocks.
  * @param {unknown} node
  * @param {string} platform the built config's key into appVersionFormats
  * @param {string} nodePath
