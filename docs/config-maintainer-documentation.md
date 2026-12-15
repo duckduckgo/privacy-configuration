@@ -25,9 +25,9 @@
 
 ## Platform-Specific Changes
 
-1. Make changes in the appropriate override file in the `overrides/` directory (`<platform>-override.json`).
+1. Each platform keeps one file per feature in `overrides/<platform>/`, named like the feature's file in `features/` (for example `overrides/ios/ai-chat.json` overrides `features/ai-chat.json`). A feature with no base file uses its key in kebab case (`newTabReturnHatch` → `new-tab-return-hatch.json`). The file holds the feature object itself, with no `features` wrapper. Keys that are not features, such as `unprotectedTemporary` and `experimentalVariants`, stay in `overrides/<platform>-override.json`.
 2. To change a feature's state:
-   - Ensure the feature is listed under `features` in the override file.
+   - Ensure the platform has a file for the feature in `overrides/<platform>/`.
    - Add a `state` key if it doesn't exist.
    - Set `state` to the desired value.
    - If `state` is "disabled" or missing, the feature won't appear in the generated file.

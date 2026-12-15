@@ -2,7 +2,7 @@ import tldts from 'tldts';
 import crypto from 'crypto';
 import fs from 'fs';
 import { parse as parseJsonc } from 'jsonc-parser';
-import { LISTS_DIR, UNPROTECTED_LIST_NAME } from './constants.js';
+import { LISTS_DIR, OVERRIDE_DIR, UNPROTECTED_LIST_NAME } from './constants.js';
 
 /**
  * Read and parse a JSONC file (JSON with comments).
@@ -84,6 +84,91 @@ function addPathRule(rules, rule) {
     }
 }
 
+/**
+ * The config key of the feature stored in a file: ai-chat.json holds aiChat.
+ *
+ * @param {string} fileName
+ * @returns {string}
+ */
+export function featureKeyFromFileName(fileName) {
+    return fileName.replace(/[.]json$/, '').replace(/-([a-z0-9])/g, (match) => match[1].toUpperCase());
+}
+
+/**
+ * The file name a feature is stored under: its file name in features/ when it has one, so a platform's
+ * override file sits under the same name as the base file, and the key in kebab case otherwise.
+ *
+ * @param {string} key - feature key, such as aiChat
+ * @param {string[]} baseFileNames - file names in features/
+ * @returns {string}
+ */
+export function featureFileName(key, baseFileNames) {
+    const baseName = baseFileNames.find((name) => name.endsWith('.json') && featureKeyFromFileName(name) === key);
+    if (baseName !== undefined) return baseName;
+    const name = `${key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}.json`;
+    if (featureKeyFromFileName(name) !== key) {
+        throw new Error(`Feature key ${key} has no file name that maps back to it`);
+    }
+    return name;
+}
+
+/**
+ * The directory holding a platform's per-feature override files, such as overrides/ios or
+ * overrides/browsers/chrome.
+ *
+ * @param {string} platform
+ */
+export function overrideFeatureDir(platform) {
+    return `${OVERRIDE_DIR}/${platform}`;
+}
+
+/**
+ * The file holding a platform's settings that are not features, such as unprotectedTemporary.
+ *
+ * @param {string} platform
+ */
+export function platformOverrideFile(platform) {
+    return `${OVERRIDE_DIR}/${platform}-override.json`;
+}
+
+/**
+ * Read a platform's overrides: the features from overrides/<platform>/<feature>.json, and every other
+ * top-level key from overrides/<platform>-override.json. Either may be missing, but not both.
+ *
+ * @param {string} platform
+ * @returns {{ features: Record<string, any>, [key: string]: any }}
+ */
+export function readPlatformOverride(platform) {
+    const file = platformOverrideFile(platform);
+    const dir = overrideFeatureDir(platform);
+    const hasFile = fs.existsSync(file);
+    const hasDir = fs.existsSync(dir);
+    if (!hasFile && !hasDir) {
+        throw new Error(`No overrides for ${platform}: expected ${file} or ${dir}/`);
+    }
+    const override = hasFile ? readJsoncFile(file) : {};
+    if ('features' in override) {
+        throw new Error(`${file} must not hold features: put each in ${dir}/<feature>.json`);
+    }
+
+    const baseFileNames = fs.readdirSync(LISTS_DIR);
+    const features = {};
+    if (hasDir) {
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
+            if (!entry.isFile() || !entry.name.endsWith('.json')) {
+                throw new Error(`${dir}/${entry.name} is not a feature override: ${dir}/ only holds <feature>.json files`);
+            }
+            const key = featureKeyFromFileName(entry.name);
+            const expected = featureFileName(key, baseFileNames);
+            if (entry.name !== expected) {
+                throw new Error(`${dir}/${entry.name} should be named ${expected}, to match ${LISTS_DIR}/`);
+            }
+            features[key] = readJsoncFile(`${dir}/${entry.name}`);
+        }
+    }
+    return { ...override, features };
+}
+
 export function getBaseFeatureConfigs() {
     const features = {};
     // Grab all exception lists
@@ -92,9 +177,7 @@ export function getBaseFeatureConfigs() {
     });
     for (const jsonList of jsonListNames) {
         const listData = readJsoncFile(`${LISTS_DIR}/${jsonList}`);
-        const configKey = jsonList.replace(/[.]json$/, '').replace(/-([a-z0-9])/g, function (g) {
-            return g[1].toUpperCase();
-        });
+        const configKey = featureKeyFromFileName(jsonList);
 
         delete listData._meta;
         features[configKey] = listData;

@@ -785,7 +785,7 @@ describe('tracker-allowlist-validator', () => {
 
         function overridePath(platform) {
             const raw = platform.replace('extension-', 'browsers/');
-            return `overrides/${raw}-override.json`;
+            return `overrides/${raw}/tracker-allowlist.json`;
         }
 
         function ruleSource(tracker, rule, overrideTrackers) {
@@ -855,7 +855,7 @@ describe('tracker-allowlist-validator', () => {
                 let overrideTrackers = null;
                 if (fs.existsSync(ovrFile)) {
                     const override = readJsoncFile(ovrFile);
-                    overrideTrackers = override.features?.trackerAllowlist?.settings?.allowlistedTrackers || null;
+                    overrideTrackers = override.settings?.allowlistedTrackers || null;
                 }
 
                 const newErrors = validateAllowlist(allowlistedTrackers).filter(

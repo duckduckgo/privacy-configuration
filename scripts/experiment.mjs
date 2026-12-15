@@ -26,7 +26,7 @@ import {
     maxVersion,
     sameVersionFamily,
 } from './config-conditions.mjs';
-import { Workspace, buildConfigs, copyWorkingTree, isShallowClone, overrideFile, usedInHistory } from './config-files.mjs';
+import { Workspace, buildConfigs, copyWorkingTree, isShallowClone, usedInHistory } from './config-files.mjs';
 
 /**
  * @typedef {import('./config-conditions.mjs').Platform} Platform
@@ -169,9 +169,7 @@ export function pickSlot(inUse, usedBefore) {
  * @returns {Set<string>} contentScopeExperiments subfeatures in any override
  */
 export function slotsInUse(ws) {
-    return new Set(
-        PLATFORMS.flatMap((platform) => Object.keys(ws.parse(overrideFile(platform)).features?.[EXPERIMENTS_FEATURE]?.features ?? {})),
-    );
+    return new Set(PLATFORMS.flatMap((platform) => Object.keys(ws.override(platform, EXPERIMENTS_FEATURE)?.features ?? {})));
 }
 
 /**
@@ -217,16 +215,14 @@ export function locateSubfeature(ws, parent, slot) {
     const baseFile = ws.featureFile(parent);
     const base = baseFile === undefined ? undefined : ws.parse(baseFile);
     for (const platform of PLATFORMS) {
-        const file = overrideFile(platform);
-        const feature = ws.parse(file).features?.[parent];
+        const file = ws.overrideFile(platform, parent);
+        const feature = ws.override(platform, parent);
         if (feature?.features !== undefined) {
             if (feature.features[slot] !== undefined)
                 addLocation(
                     locations,
                     file,
                     [
-                        'features',
-                        parent,
                         'features',
                         slot,
                     ],
@@ -261,14 +257,12 @@ export function locateSettings(ws, feature, platforms) {
     /** @type {Location[]} */
     const locations = [];
     for (const platform of platforms) {
-        const file = overrideFile(platform);
-        if (ws.parse(file).features?.[feature]?.settings !== undefined) {
+        const file = ws.overrideFile(platform, feature);
+        if (ws.override(platform, feature)?.settings !== undefined) {
             addLocation(
                 locations,
                 file,
                 [
-                    'features',
-                    feature,
                     'settings',
                 ],
                 platform,
@@ -300,7 +294,7 @@ export function locateSettings(ws, feature, platforms) {
 export function mergedFeature(ws, feature, platform) {
     const baseFile = ws.featureFile(feature);
     const base = baseFile === undefined ? {} : ws.parse(baseFile);
-    const override = ws.parse(overrideFile(platform)).features?.[feature];
+    const override = ws.override(platform, feature);
     if (override === undefined && base.state === undefined) return undefined;
     const merged = { ...base, ...override };
     return { state: merged.state, minSupportedVersion: merged.minSupportedVersion, settings: merged.settings ?? {} };
@@ -467,18 +461,12 @@ export function appendChanges(ws, location, changes) {
  * @param {Subfeature} config
  */
 export function addSubfeature(ws, parent, platform, slot, config) {
-    const file = overrideFile(platform);
-    const feature = ws.parse(file).features?.[parent];
+    const file = ws.overrideFile(platform, parent);
+    const feature = ws.override(platform, parent);
     if (feature === undefined) {
-        if (parent !== EXPERIMENTS_FEATURE) throw new Error(`${parent} is not in ${file}; add it before adding subfeatures`);
-        ws.edit(
-            file,
-            [
-                'features',
-                parent,
-            ],
-            { state: 'enabled', exceptions: [], features: { [slot]: config } },
-        );
+        if (parent !== EXPERIMENTS_FEATURE)
+            throw new Error(`${parent} is not overridden on ${platform}; add ${file} before adding subfeatures`);
+        ws.write(file, `${JSON.stringify({ state: 'enabled', exceptions: [], features: { [slot]: config } }, null, 4)}\n`);
     } else if (feature.features === undefined) {
         const baseFile = ws.featureFile(parent);
         const baseSubfeatures = baseFile === undefined ? undefined : ws.parse(baseFile).features;
@@ -489,8 +477,6 @@ export function addSubfeature(ws, parent, platform, slot, config) {
             file,
             [
                 'features',
-                parent,
-                'features',
             ],
             { [slot]: config },
         );
@@ -500,8 +486,6 @@ export function addSubfeature(ws, parent, platform, slot, config) {
         ws.edit(
             file,
             [
-                'features',
-                parent,
                 'features',
                 slot,
             ],
@@ -710,9 +694,9 @@ export function createExperiment(ws, options) {
             if (DEDICATED_BUNDLE_FEATURES[platform]?.includes(feature)) {
                 throw new Error(`${feature} also loads in its own C-S-S bundle on ${platform}, which an off block does not cover`);
             }
-            const file = overrideFile(platform);
-            if (ws.parse(file).features?.[feature] === undefined)
-                throw new Error(`${feature} is not in ${file}; add it before enabling it`);
+            const file = ws.overrideFile(platform, feature);
+            if (ws.override(platform, feature) === undefined)
+                throw new Error(`${feature} is not overridden on ${platform}; add ${file} before enabling it`);
             if (merged.get(platform)?.minSupportedVersion === undefined) {
                 throw new Error(
                     `${feature} has no minSupportedVersion on ${platform}; add one first, or enabling it reaches clients too old to apply the off block`,
@@ -721,8 +705,6 @@ export function createExperiment(ws, options) {
             ws.edit(
                 file,
                 [
-                    'features',
-                    feature,
                     'state',
                 ],
                 'enabled',
@@ -903,19 +885,16 @@ function allConditionalChanges(ws) {
             });
     }
     for (const platform of PLATFORMS) {
-        const file = overrideFile(platform);
         for (const [
             feature,
-            config,
-        ] of Object.entries(ws.parse(file).features ?? {})) {
-            const changes = /** @type {any} */ (config)?.settings?.conditionalChanges;
+            file,
+        ] of Object.entries(ws.overrideFiles(platform))) {
+            const changes = ws.parse(file)?.settings?.conditionalChanges;
             if (Array.isArray(changes))
                 lists.push({
                     file,
                     feature,
                     path: [
-                        'features',
-                        feature,
                         'settings',
                         'conditionalChanges',
                     ],
@@ -1008,20 +987,14 @@ export function removeExperiment(ws, parent, slot, { ship = false } = {}) {
     for (const location of locateSubfeature(ws, parent, slot)) {
         const remaining = Object.keys(valueAt(ws.parse(location.file), location.path.slice(0, -1)) ?? {});
         if (parent === EXPERIMENTS_FEATURE && location.file.startsWith('overrides/') && remaining.length === 1) {
-            ws.edit(
-                location.file,
-                [
-                    'features',
-                    parent,
-                ],
-                undefined,
-            );
+            ws.remove(location.file);
         } else {
             ws.edit(location.file, location.path, undefined);
         }
         lines.push(`Removed ${slot} from ${location.file}`);
     }
     for (const { file, feature, path, changes } of lists) {
+        if (!ws.exists(file)) continue;
         const indices = experimentChangeIndices(changes, slot);
         const offBlocks = orphanedOffBlocks(changes, indices);
         const removed = [
@@ -1047,12 +1020,10 @@ export function removeExperiment(ws, parent, slot, { ship = false } = {}) {
             lines.push(`Removed the ${feature} off block for ${platforms.join(', ')} from ${file}`);
             if (ship) continue;
             for (const platform of platforms) {
-                if (ws.parse(overrideFile(platform)).features?.[feature] !== undefined) {
+                if (ws.override(platform, feature) !== undefined) {
                     ws.edit(
-                        overrideFile(platform),
+                        ws.overrideFile(platform, feature),
                         [
-                            'features',
-                            feature,
                             'state',
                         ],
                         'disabled',

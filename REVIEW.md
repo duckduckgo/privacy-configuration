@@ -100,7 +100,7 @@ If a PR modifies a `webDetection` detector (its `match`, `triggers`, or `actions
 
 - **Rule File**: `.cursor/rules/user-agent-client-hints.mdc` - Cross-platform UA/client-hint mitigation guidance
 - **Schemas**: `schema/features/custom-user-agent.ts`, `schema/features/client-brand-hint.ts`, `schema/features/ua-ch-brands.ts`
-- **Configurations**: `overrides/windows-override.json`, `overrides/android-override.json`, `overrides/ios-override.json`, `overrides/macos-override.json`
+- **Configurations**: `overrides/<platform>/custom-user-agent.json`, `overrides/<platform>/client-brand-hint.json` and `overrides/<platform>/ua-ch-brands.json` for windows, android, ios and macos
 
 ## Adding New Features to This File
 

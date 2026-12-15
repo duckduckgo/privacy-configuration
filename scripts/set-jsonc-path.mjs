@@ -33,8 +33,8 @@ Array indices are not supported.
 
 Examples:
   echo '"enabled"' | node scripts/set-jsonc-path.mjs features/foo.json state > features/foo.json
-  cat patch.jsonc | node scripts/set-jsonc-path.mjs overrides/ios-override.json features.autofill.settings
-  echo '"18_7"' | node scripts/set-jsonc-path.mjs overrides/ios-override.json features.customUserAgent.settings.safariVersionMappings.26
+  cat patch.jsonc | node scripts/set-jsonc-path.mjs overrides/ios/autofill.json settings
+  echo '"18_7"' | node scripts/set-jsonc-path.mjs overrides/ios/custom-user-agent.json settings.safariVersionMappings.26
 `);
 }
 

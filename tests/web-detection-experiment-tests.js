@@ -447,8 +447,9 @@ describe('web-detection-experiment', () => {
     describe('create on the real config (dry run)', () => {
         const files = [
             'features/web-detection.json',
-            'overrides/android-override.json',
-            'overrides/windows-override.json',
+            'overrides/android/content-scope-experiments.json',
+            'overrides/android/web-detection.json',
+            'overrides/windows/web-detection.json',
         ];
 
         /**
@@ -527,26 +528,19 @@ describe('web-detection-experiment', () => {
         const files = /** @type {Record<string, string>} */ ({
             'features/web-detection.json': JSON.stringify({ state: 'enabled', exceptions: [], settings: fixtureSettings() }),
             'features/content-scope-experiments.json': '{ "state": "disabled", "exceptions": [] }',
-            'overrides/android-override.json': '{ "features": { "webDetection": { "state": "enabled", "minSupportedVersion": 100 } } }',
-            'overrides/windows-override.json': JSON.stringify({
-                features: {
-                    webDetection: {
-                        state: 'enabled',
-                        minSupportedVersion: '0.147.0',
-                        settings: { detectors: { groupA: fixtureSettings().detectors.groupA } },
-                    },
-                },
+            'overrides/android/web-detection.json': '{ "state": "enabled", "minSupportedVersion": 100 }',
+            'overrides/windows/web-detection.json': JSON.stringify({
+                state: 'enabled',
+                minSupportedVersion: '0.147.0',
+                settings: { detectors: { groupA: fixtureSettings().detectors.groupA } },
             }),
-            'overrides/ios-override.json': '{ "features": {} }',
-            'overrides/macos-override.json': '{ "features": {} }',
-            'overrides/extension-override.json': '{ "features": {} }',
         });
 
         /**
          * @param {Partial<import('../scripts/web-detection-experiment.mjs').CreateOptions>} options
          */
         const run = (options) => {
-            const ws = new Workspace((file) => files[file], {
+            const ws = Workspace.fromFiles(files, {
                 webDetection: 'features/web-detection.json',
                 contentScopeExperiments: 'features/content-scope-experiments.json',
             });
@@ -576,7 +570,7 @@ describe('web-detection-experiment', () => {
         it('patches the settings each platform reads, and only the detectors they have', () => {
             const { ws, slices } = run({});
             const base = ws.parse('features/web-detection.json').settings.conditionalChanges;
-            const windows = ws.parse('overrides/windows-override.json').features.webDetection.settings.conditionalChanges;
+            const windows = ws.parse('overrides/windows/web-detection.json').settings.conditionalChanges;
             expect(experimentChangeIndices(base, 'contentScopeExperiment12')).to.have.length(3);
             expect(windows).to.have.length(2);
             expect(JSON.stringify(windows)).to.not.contain('groupB');
@@ -589,8 +583,7 @@ describe('web-detection-experiment', () => {
 
         it('describes only what the experiment cannot change', () => {
             const { ws } = run({});
-            const { description } =
-                ws.parse('overrides/android-override.json').features.contentScopeExperiments.features.contentScopeExperiment12;
+            const { description } = ws.parse('overrides/android/content-scope-experiments.json').features.contentScopeExperiment12;
             expect(description).to.equal('Web detection disable split by detector, seed test: control weight 1800, 3 × weight 1000');
         });
 

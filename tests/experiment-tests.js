@@ -51,51 +51,35 @@ const FILES = {
     }
 }
 `,
-    'overrides/android-override.json': `{
+    'overrides/android/web-detection.json': `// Android web detection
+{ "state": "enabled", "minSupportedVersion": 52700000 }
+`,
+    'overrides/android/sub-test.json': `{ "state": "enabled" }
+`,
+    'overrides/android/content-scope-experiments.json': `{
+    "state": "enabled",
+    "exceptions": [],
     "features": {
-        // Android web detection
-        "webDetection": { "state": "enabled", "minSupportedVersion": 52700000 },
-        "subTest": { "state": "enabled" },
-        "contentScopeExperiments": {
-            "state": "enabled",
-            "exceptions": [],
-            "features": {
-                "contentScopeExperiment5": { "state": "enabled", "cohorts": [{ "name": "control", "weight": 1 }] }
-            }
-        }
+        "contentScopeExperiment5": { "state": "enabled", "cohorts": [{ "name": "control", "weight": 1 }] }
     }
 }
 `,
-    'overrides/ios-override.json': `{
-    "features": {
-        "webDetection": { "state": "disabled", "minSupportedVersion": "7.214.0" }
-    }
+    'overrides/ios/web-detection.json': `{ "state": "disabled", "minSupportedVersion": "7.214.0" }
+`,
+    'overrides/macos/web-detection.json': `{ "state": "enabled", "minSupportedVersion": "1.184.0" }
+`,
+    'overrides/macos/sub-test.json': `{ "state": "enabled", "features": {} }
+`,
+    'overrides/macos/content-scope-experiments.json': `{
+    "state": "enabled",
+    "exceptions": [],
+    "features": { "contentScopeExperiment6": { "state": "disabled", "cohorts": [{ "name": "control", "weight": 1 }] } }
 }
 `,
-    'overrides/macos-override.json': `{
-    "features": {
-        "webDetection": { "state": "enabled", "minSupportedVersion": "1.184.0" },
-        "subTest": { "state": "enabled", "features": {} },
-        "contentScopeExperiments": {
-            "state": "enabled",
-            "exceptions": [],
-            "features": { "contentScopeExperiment6": { "state": "disabled", "cohorts": [{ "name": "control", "weight": 1 }] } }
-        }
-    }
-}
-`,
-    'overrides/windows-override.json': `{
-    "features": {
-        "webDetection": {
-            "state": "disabled",
-            "minSupportedVersion": "0.147.0",
-            "settings": { "detectors": {} }
-        }
-    }
-}
-`,
-    'overrides/extension-override.json': `{
-    "features": {}
+    'overrides/windows/web-detection.json': `{
+    "state": "disabled",
+    "minSupportedVersion": "0.147.0",
+    "settings": { "detectors": {} }
 }
 `,
 };
@@ -107,11 +91,7 @@ const FEATURE_FILES = {
 };
 
 function workspace() {
-    return new Workspace((file) => {
-        const text = /** @type {Record<string, string>} */ (FILES)[file];
-        if (text === undefined) throw new Error(`No fixture for ${file}`);
-        return text;
-    }, FEATURE_FILES);
+    return Workspace.fromFiles(FILES, FEATURE_FILES);
 }
 
 /** @type {import('../scripts/experiment.mjs').CreateOptions} */
@@ -247,10 +227,8 @@ describe('experiment', () => {
             const locations = locateSubfeature(workspace(), 'contentScopeExperiments', 'contentScopeExperiment5');
             expect(locations).to.deep.equal([
                 {
-                    file: 'overrides/android-override.json',
+                    file: 'overrides/android/content-scope-experiments.json',
                     path: [
-                        'features',
-                        'contentScopeExperiments',
                         'features',
                         'contentScopeExperiment5',
                     ],
@@ -294,7 +272,7 @@ describe('experiment', () => {
                     ],
                 ],
                 [
-                    'overrides/windows-override.json',
+                    'overrides/windows/web-detection.json',
                     [
                         'windows',
                     ],
@@ -331,7 +309,7 @@ describe('experiment', () => {
         it('adds the slot to each override, creating contentScopeExperiments where missing', () => {
             const ws = workspace();
             createExperiment(ws, { ...CREATE, enableFeatures: [] });
-            const windows = ws.parse('overrides/windows-override.json').features.contentScopeExperiments;
+            const windows = ws.parse('overrides/windows/content-scope-experiments.json');
             expect(windows).to.deep.equal({
                 state: 'enabled',
                 exceptions: [],
@@ -349,7 +327,7 @@ describe('experiment', () => {
                     },
                 },
             });
-            expect(ws.read('overrides/android-override.json')).to.contain('// Android web detection');
+            expect(ws.read('overrides/android/web-detection.json')).to.contain('// Android web detection');
         });
 
         it('refuses an existing slot, an undeclared Android slot, and hiding base subfeatures', () => {
@@ -376,14 +354,14 @@ describe('experiment', () => {
                     ],
                     enableFeatures: [],
                 }),
-            ).to.throw('is not in overrides/ios-override.json');
+            ).to.throw('missing is not overridden on ios; add overrides/ios/missing.json');
         });
 
         it('control production: treatment on, everyone else as production', () => {
             const ws = workspace();
             const { warnings } = createExperiment(ws, CREATE);
-            expect(ws.parse('overrides/ios-override.json').features.webDetection.state).to.equal('enabled');
-            expect(ws.parse('overrides/windows-override.json').features.webDetection.state).to.equal('enabled');
+            expect(ws.parse('overrides/ios/web-detection.json').state).to.equal('enabled');
+            expect(ws.parse('overrides/windows/web-detection.json').state).to.equal('enabled');
             for (const [
                 platform,
                 production,
@@ -426,7 +404,7 @@ describe('experiment', () => {
             expect(on.condition).to.deep.equal([
                 { experiment: { experimentName: 'contentScopeExperiment12', cohort: 'treatment' } },
             ]);
-            const windows = ws.parse('overrides/windows-override.json').features.webDetection.settings.conditionalChanges;
+            const windows = ws.parse('overrides/windows/web-detection.json').settings.conditionalChanges;
             expect(windows[0].condition).to.deep.equal([
                 { injectName: 'windows' },
             ]);
@@ -516,9 +494,9 @@ describe('experiment', () => {
             const files = {
                 ...FILES,
                 'features/duck-ai-data-clearing.json': '{ "state": "disabled", "exceptions": [], "settings": {} }',
-                'overrides/android-override.json': '{ "features": { "duckAiDataClearing": { "state": "disabled" } } }',
+                'overrides/android/duck-ai-data-clearing.json': '{ "state": "disabled" }',
             };
-            const ws = new Workspace((file) => /** @type {Record<string, string>} */ (files)[file], {
+            const ws = Workspace.fromFiles(files, {
                 ...FEATURE_FILES,
                 duckAiDataClearing: 'features/duck-ai-data-clearing.json',
             });
@@ -563,9 +541,9 @@ describe('experiment', () => {
             ]) {
                 const files = {
                     ...FILES,
-                    'overrides/android-override.json': `{ "features": { "webDetection": { "state": "${state}", "minSupportedVersion": 52700000 } } }`,
+                    'overrides/android/web-detection.json': `{ "state": "${state}", "minSupportedVersion": 52700000 }`,
                 };
-                const ws = new Workspace((file) => /** @type {Record<string, string>} */ (files)[file], FEATURE_FILES);
+                const ws = Workspace.fromFiles(files, FEATURE_FILES);
                 expect(() =>
                     createExperiment(ws, {
                         ...CREATE,
@@ -581,9 +559,9 @@ describe('experiment', () => {
         it('refuses to turn on a feature with no minSupportedVersion', () => {
             const files = {
                 ...FILES,
-                'overrides/android-override.json': '{ "features": { "webDetection": { "state": "disabled" } } }',
+                'overrides/android/web-detection.json': '{ "state": "disabled" }',
             };
-            const ws = new Workspace((file) => /** @type {Record<string, string>} */ (files)[file], FEATURE_FILES);
+            const ws = Workspace.fromFiles(files, FEATURE_FILES);
             expect(() =>
                 createExperiment(ws, {
                     ...CREATE,
@@ -628,9 +606,7 @@ describe('experiment', () => {
             createExperiment(ws, CREATE);
             const options = { parent: 'contentScopeExperiments', slot: 'contentScopeExperiment12', allowDecrease: false };
             appendRolloutStep(ws, { ...options, percent: 25 });
-            expect(
-                ws.parse('overrides/ios-override.json').features.contentScopeExperiments.features.contentScopeExperiment12.rollout.steps,
-            ).to.deep.equal([
+            expect(ws.parse('overrides/ios/content-scope-experiments.json').features.contentScopeExperiment12.rollout.steps).to.deep.equal([
                 { percent: 10 },
                 { percent: 25 },
             ]);
@@ -683,10 +659,9 @@ describe('experiment', () => {
                 'macos',
                 'windows',
             ]) {
-                expect(
-                    ws.parse(`overrides/${platform}-override.json`).features.contentScopeExperiments.features.contentScopeExperiment12
-                        .state,
-                ).to.equal('disabled');
+                expect(ws.parse(`overrides/${platform}/content-scope-experiments.json`).features.contentScopeExperiment12.state).to.equal(
+                    'disabled',
+                );
             }
         });
     });
@@ -696,7 +671,9 @@ describe('experiment', () => {
             const ws = workspace();
             createExperiment(ws, CREATE);
             const status = experimentStatus(ws, 'contentScopeExperiments', 'contentScopeExperiment12');
-            expect(status).to.contain('| ios | overrides/ios-override.json | enabled | 10% | control 50%, treatment 50% | 7.214.0 |');
+            expect(status).to.contain(
+                '| ios | overrides/ios/content-scope-experiments.json | enabled | 10% | control 50%, treatment 50% | 7.214.0 |',
+            );
             expect(status).to.contain('- webDetection in features/web-detection.json: 1');
         });
 
@@ -785,6 +762,8 @@ describe('experiment', () => {
                 expect(ws.parse(file), file).to.deep.equal(parseJsonc(original, file));
             }
             expect(ws.read('features/web-detection.json')).to.contain('// Base web detection');
+            expect(ws.exists('overrides/ios/content-scope-experiments.json')).to.equal(false);
+            expect(ws.pending().get('overrides/windows/content-scope-experiments.json')).to.equal(null);
         });
 
         it('ships the features create turned on with ship', () => {
@@ -793,7 +772,7 @@ describe('experiment', () => {
             const lines = removeExperiment(ws, 'contentScopeExperiments', 'contentScopeExperiment12', { ship: true });
             expect(lines).to.include('webDetection ios: users outside experiments now load it');
             expect(lines).to.include('webDetection windows: users outside experiments now load it');
-            expect(ws.parse('overrides/windows-override.json').features.webDetection.state).to.equal('enabled');
+            expect(ws.parse('overrides/windows/web-detection.json').state).to.equal('enabled');
             expect(webDetectionLoads(ws, 'windows', undefined)).to.equal(true);
         });
 
@@ -809,9 +788,9 @@ describe('experiment', () => {
                 expect(webDetectionLoads(ws, platform, undefined), platform).to.equal(false);
             }
             const lines = removeExperiment(ws, 'contentScopeExperiments', 'contentScopeExperiment13');
-            expect(lines).to.include('Removed the webDetection off block for windows from overrides/windows-override.json');
+            expect(lines).to.include('Removed the webDetection off block for windows from overrides/windows/web-detection.json');
             expect(webDetectionLoads(ws, 'windows', undefined)).to.equal(false);
-            expect(ws.parse('overrides/windows-override.json').features.webDetection.state).to.equal('disabled');
+            expect(ws.parse('overrides/windows/web-detection.json').state).to.equal('disabled');
         });
     });
 });

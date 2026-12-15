@@ -1,10 +1,9 @@
 import { expect } from 'chai';
 import fs from 'fs';
-import path from 'path';
 import { createValidator, formatErrors } from './schema-validation.js';
 import platforms from './../platforms.js';
 import { immutableJSONPatch } from 'immutable-json-patch';
-import { getBaseFeatureConfigs, readJsoncFile } from '../util.js';
+import { getBaseFeatureConfigs, readJsoncFile, readPlatformOverride } from '../util.js';
 import { CURRENT_CONFIG_VERSION } from '../constants.js';
 
 const platformOutput = platforms.map((item) => item.replace('browsers/', 'extension-'));
@@ -212,8 +211,7 @@ describe('Config schema tests', () => {
     it('All subfeatures must be defined in their overrides files if they apply', () => {
         const baseFeatures = getBaseFeatureConfigs();
         for (const platform of platforms) {
-            const dirname = import.meta.dirname;
-            const overrideConfig = readJsoncFile(path.join(dirname, `/../overrides/${platform}-override.json`));
+            const overrideConfig = readPlatformOverride(platform);
             // Skip over extension platforms:
             if (platform.startsWith('browsers/')) {
                 continue;

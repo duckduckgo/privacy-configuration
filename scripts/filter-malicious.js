@@ -40,10 +40,10 @@ class ConfigProcessor {
         this.inputPath = options.inputPath || 'overrides/';
         this.defaultConfig = options.defaultConfig || 'features/malicious-site-protection.json';
         this.platforms = [
-            { name: 'ios', configFile: 'ios-config.json', overrideFile: 'ios-override.json' },
-            { name: 'macos', configFile: 'macos-config.json', overrideFile: 'macos-override.json' },
-            { name: 'windows', configFile: 'windows-config.json', overrideFile: 'windows-override.json' },
-            { name: 'android', configFile: 'android-config.json', overrideFile: 'android-override.json' },
+            { name: 'ios', configFile: 'ios-config.json', overrideFile: 'ios/malicious-site-protection.json' },
+            { name: 'macos', configFile: 'macos-config.json', overrideFile: 'macos/malicious-site-protection.json' },
+            { name: 'windows', configFile: 'windows-config.json', overrideFile: 'windows/malicious-site-protection.json' },
+            { name: 'android', configFile: 'android-config.json', overrideFile: 'android/malicious-site-protection.json' },
         ];
     }
 
@@ -174,12 +174,12 @@ class ConfigProcessor {
     async updateOverrideConfig(updatedExceptions, platform) {
         const overridePath = path.join(this.inputPath, platform.overrideFile);
         const overrideConfig = await this.loadConfig(overridePath);
-        if (overrideConfig?.features?.maliciousSiteProtection?.exceptions) {
-            const updatedOverrideExceptions = overrideConfig.features.maliciousSiteProtection.exceptions.filter((exception) => {
+        if (overrideConfig?.exceptions) {
+            const updatedOverrideExceptions = overrideConfig.exceptions.filter((exception) => {
                 return updatedExceptions.some((updated) => updated.domain === exception.domain);
             });
-            if (updatedOverrideExceptions.length !== overrideConfig.features.maliciousSiteProtection.exceptions.length) {
-                overrideConfig.features.maliciousSiteProtection.exceptions = updatedOverrideExceptions;
+            if (updatedOverrideExceptions.length !== overrideConfig.exceptions.length) {
+                overrideConfig.exceptions = updatedOverrideExceptions;
                 await this.saveConfig(overridePath, overrideConfig);
                 return true;
             }

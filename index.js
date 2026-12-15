@@ -14,11 +14,11 @@ import {
     stripReasons,
     getBaseFeatureConfigs,
     readJsoncFile,
+    readPlatformOverride,
 } from './util.js';
 import { arrayWebDetectionBuckets } from './web-detection-util.js';
 
 import {
-    OVERRIDE_DIR,
     GENERATED_DIR,
     LISTS_DIR,
     BROWSERS_SUBDIR,
@@ -267,7 +267,6 @@ async function buildPlatforms() {
 
     for (const platform of platforms) {
         let platformConfig = JSON.parse(JSON.stringify(defaultConfig));
-        const overridePath = `${OVERRIDE_DIR}/${platform}-override.json`;
 
         // Use extension config as the base for browser configs
         // Extension comes first in the list of platforms so its config should be defined
@@ -276,7 +275,8 @@ async function buildPlatforms() {
         }
 
         // Handle feature overrides
-        const platformOverride = readJsoncFile(overridePath); // throws error on missing platform file
+        // Features from overrides/<platform>/<feature>.json, other keys from overrides/<platform>-override.json
+        const platformOverride = readPlatformOverride(platform); // throws error on missing platform overrides
         for (const key of Object.keys(platformConfig.features)) {
             if (platformOverride.features[key]) {
                 // Override existing keys

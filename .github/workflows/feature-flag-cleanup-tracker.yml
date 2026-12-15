@@ -4,8 +4,8 @@ on:
     pull_request:
         types: [closed]
         paths:
-            - 'overrides/android-override.json'
-            - 'overrides/windows-override.json'
+            - 'overrides/android/*.json'
+            - 'overrides/windows/*.json'
             - 'features/**/*.json'
 
 jobs:
@@ -18,12 +18,12 @@ jobs:
                 platform:
                     - name: 'Android'
                       config_file: 'android-config.json'
-                      override_file: 'overrides/android-override.json'
+                      override_file: 'overrides/android/'
                       asana_project: '${{ vars.GH_ANDROID_INTERNAL_WORK_PROJECT_ID }}'
                       asana_section: '${{ vars.GH_ANDROID_FEATURE_FLAG_MAINTENANCE_SECTION_ID }}'
                     - name: 'Windows'
                       config_file: 'windows-config.json'
-                      override_file: 'overrides/windows-override.json'
+                      override_file: 'overrides/windows/'
                       asana_project: '${{ vars.GH_WINDOWS_PROJECT_ID }}'
                       asana_section: '${{ vars.GH_WINDOWS_FEATURE_FLAGS_SECTION_ID }}'
         name: ${{ matrix.platform.name }} cleanup task

@@ -1,0 +1,34 @@
+{
+    "state": "enabled",
+    "exceptions": [
+        {
+            "domain": "musiciansfriend.com",
+            "reason": "https://github.com/duckduckgo/privacy-configuration/pull/4073"
+        }
+    ],
+    "settings": {
+        "gpcHeaderEnabledSites": [
+            "global-privacy-control.glitch.me",
+            "globalprivacycontrol.org",
+            "washingtonpost.com",
+            "nytimes.com",
+            "privacytests.org",
+            "privacytests2.org",
+            "privacy-test-pages.site"
+        ],
+        "conditionalChanges": [
+            {
+                "condition": {
+                    "injectName": "android-adsjs"
+                },
+                "patchSettings": [
+                    {
+                        "op": "add",
+                        "path": "/additionalCheck",
+                        "value": "disabled"
+                    }
+                ]
+            }
+        ]
+    }
+}
