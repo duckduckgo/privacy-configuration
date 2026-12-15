@@ -1,6 +1,7 @@
 import { expect } from 'chai';
 import { PLATFORMS } from '../scripts/config-conditions.mjs';
-import { ROOT, Workspace } from '../scripts/config-files.mjs';
+import { ROOT, Workspace, buildConfigs, copyWorkingTree } from '../scripts/config-files.mjs';
+import { createValidator, formatErrors } from './schema-validation.js';
 import { applyRequest, parseRequest, requestFiles } from '../scripts/apply-flag-requests.mjs';
 
 const IOS = `{
@@ -357,6 +358,111 @@ describe('apply-flag-requests', () => {
             expect(() => applyRequest(workspace(), add({ subfeature: 'rolling' }))).to.throw('already exists');
             expect(() => applyRequest(workspace(), add({ feature: 'sharedFeature' }))).to.throw('would hide the subfeatures');
             expect(() => applyRequest(workspace(), add({ feature: 'notThere' }))).to.throw('add it before adding subfeatures');
+        });
+    });
+
+    describe('on the real repository', () => {
+        /** The first iOS feature with its own sub-feature list, so new ones can be added under it */
+        function iosParent(/** @type {Workspace} */ ws) {
+            const [
+                feature,
+                config,
+            ] = /** @type {[string, any]} */ (
+                Object.entries(ws.parse('overrides/ios-override.json').features).find(
+                    ([
+                        ,
+                        f,
+                    ]) => Object.keys(f.features ?? {}).length > 0,
+                )
+            );
+            return { feature, version: /** @type {string | undefined} */ (config.minSupportedVersion) };
+        }
+
+        /** A version one minor step above `version` */
+        const nextVersion = (/** @type {string | undefined} */ version) => {
+            const [
+                major = '7',
+                minor = '0',
+            ] = (version ?? '').split('.');
+            return `${major}.${Number(minor) + 1}.0`;
+        };
+
+        it('builds a valid iOS config with every kind of request applied', async function () {
+            this.timeout(120000);
+            const ws = Workspace.fromRepository();
+            const { feature, version } = iosParent(ws);
+            const bumped = nextVersion(version);
+            const request = (/** @type {Partial<FlagRequest>} */ fields) =>
+                /** @type {FlagRequest} */ ({ platform: 'ios', feature, ...fields });
+
+            // Arrange each starting state explicitly with the script itself, then change it
+            for (const [
+                subfeature,
+                state,
+            ] of [
+                [
+                    'testInternal',
+                    'internal',
+                ],
+                [
+                    'testRolling',
+                    'enabled',
+                ],
+                [
+                    'testOff',
+                    'enabled',
+                ],
+            ]) {
+                applyRequest(ws, request({ subfeature, change: 'add', state, ...(state === 'enabled' ? { percent: 5 } : {}) }));
+            }
+            applyRequest(ws, request({ subfeature: 'testNew', change: 'add', state: 'enabled', percent: 1 }));
+            applyRequest(ws, request({ subfeature: 'testInternal', change: 'rollout', percent: 10, minSupportedVersion: bumped }));
+            applyRequest(ws, request({ subfeature: 'testRolling', change: 'rollout', percent: 25 }));
+            applyRequest(ws, request({ subfeature: 'testOff', change: 'disable' }));
+
+            const built = (
+                await buildConfigs(copyWorkingTree(ws.pending()), [
+                    'ios',
+                ])
+            ).get('ios');
+            const validate = createValidator('CurrentGenericConfig');
+            expect(validate(built)).to.equal(true, formatErrors(validate.errors));
+
+            const subfeatures = built.features[feature].features;
+            expect(subfeatures.testInternal).to.deep.include({
+                state: 'enabled',
+                minSupportedVersion: bumped,
+                rollout: {
+                    steps: [
+                        { percent: 10 },
+                    ],
+                },
+            });
+            expect(subfeatures.testRolling).to.deep.include({
+                state: 'enabled',
+                rollout: {
+                    steps: [
+                        { percent: 5 },
+                        { percent: 25 },
+                    ],
+                },
+            });
+            expect(subfeatures.testOff.state).to.equal('disabled');
+            expect(subfeatures.testNew).to.deep.include({
+                state: 'enabled',
+                rollout: {
+                    steps: [
+                        { percent: 1 },
+                    ],
+                },
+            });
+            for (const name of [
+                'testInternal',
+                'testRolling',
+                'testOff',
+                'testNew',
+            ])
+                expect(subfeatures[name].minSupportedVersion, name).to.equal(name === 'testInternal' ? bumped : version);
         });
     });
 
