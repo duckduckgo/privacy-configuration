@@ -40,6 +40,10 @@ const IOS = `{
                 "off": {
                     "state": "disabled"
                 },
+                "internalLow": {
+                    "state": "internal",
+                    "minSupportedVersion": "7.100.0"
+                },
                 "noState": {
                     "rollout": { "steps": [{ "percent": 10 }] }
                 }
@@ -134,6 +138,14 @@ describe('apply-flag-requests', () => {
                 ]),
             ).to.throw('JSON object');
             expect(() => parse({ ...valid, change: 'enable' })).to.throw('change must be rollout, disable or add');
+            expect(() =>
+                parse({
+                    ...valid,
+                    change: [
+                        'rollout',
+                    ],
+                }),
+            ).to.throw('change must be rollout, disable or add');
             expect(() => parse({ ...valid, foo: 1 })).to.throw('change "rollout" doesn\'t take foo');
             expect(() => parse({ ...valid, state: 'enabled' })).to.throw("doesn't take state");
             expect(() => parse({ ...valid, change: 'disable' })).to.throw('change "disable" doesn\'t take percent');
@@ -197,6 +209,32 @@ describe('apply-flag-requests', () => {
                     ],
                 },
             });
+        });
+
+        it("keeps an enabled sub-feature at least at the parent's minimum", () => {
+            const ws = workspace();
+            expect(() => applyRequest(ws, rollout({ subfeature: 'internalLow', minSupportedVersion: '7.120.0' }))).to.throw(
+                "below aiChat's 7.155.0",
+            );
+            expect(applyRequest(ws, rollout({ subfeature: 'internalLow', minSupportedVersion: '7.160.0' }))).to.contain(
+                'enabled from 7.160.0',
+            );
+        });
+
+        it('rejects an unknown change', () => {
+            expect(() =>
+                applyRequest(
+                    workspace(),
+                    /** @type {any} */ (
+                        rollout({
+                            subfeature: 'rolling',
+                            change: [
+                                'rollout',
+                            ],
+                        })
+                    ),
+                ),
+            ).to.throw('unknown change');
         });
 
         it('enables an internal sub-feature at its current percent without a new step', () => {
@@ -305,6 +343,9 @@ describe('apply-flag-requests', () => {
     });
 
     it('no flag requests are left in the repository', () => {
-        expect(requestFiles(ROOT), 'apply-flag-requests.yml applies and deletes these; see its run on the PR').to.deep.equal([]);
+        expect(
+            requestFiles(ROOT),
+            'apply-flag-requests.yml applies and deletes these on PRs from branches in this repository (not forks); see its run and comment on the PR',
+        ).to.deep.equal([]);
     });
 });

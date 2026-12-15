@@ -79,13 +79,14 @@ jobs:
                   HEAD_REF: ${{ github.event.pull_request.head.ref }}
               run: gh api --method POST "/repos/${{ github.repository }}/actions/workflows/tests.yml/dispatches" -f ref="$HEAD_REF"
 
+            # The output echoes request contents, so backticks are dropped to keep it inside the code block
             - name: Say what changed on the PR
               if: steps.push.outputs.pushed == 'true'
               env:
                   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
                   PR: ${{ github.event.pull_request.number }}
               run: |
-                  { echo "Applied the flag request, tests are running on the new commit:"; echo; echo '```'; cat "$RUNNER_TEMP/result.txt"; echo '```'; } > "$RUNNER_TEMP/comment.md"
+                  { echo "Applied the flag request, tests are running on the new commit:"; echo; echo '```'; tr -d '`' < "$RUNNER_TEMP/result.txt"; echo '```'; } > "$RUNNER_TEMP/comment.md"
                   gh pr comment "$PR" --repo "${{ github.repository }}" --body-file "$RUNNER_TEMP/comment.md"
 
             - name: Explain on the PR
@@ -99,7 +100,7 @@ jobs:
               run: |
                   {
                     if [[ "$APPLY_OUTCOME" == "failure" ]]; then
-                      echo "The flag request could not be applied, so nothing changed:"; echo; echo '```'; cat "$RUNNER_TEMP/result.txt"; echo '```'
+                      echo "The flag request could not be applied, so nothing changed:"; echo; echo '```'; tr -d '`' < "$RUNNER_TEMP/result.txt"; echo '```'
                     elif [[ "$PUSHED" == "true" ]]; then
                       echo "The flag request was applied, but [a later step failed]($RUN_URL)."
                     else

@@ -97,7 +97,8 @@ export function parseRequest(text, file) {
         throw new Error('not valid JSON');
     }
     if (request === null || typeof request !== 'object' || Array.isArray(request)) throw new Error('must be a JSON object');
-    if (!Object.hasOwn(CHANGE_KEYS, request.change)) throw new Error('change must be rollout, disable or add');
+    if (typeof request.change !== 'string' || !Object.hasOwn(CHANGE_KEYS, request.change))
+        throw new Error('change must be rollout, disable or add');
     const allowed = [
         ...COMMON_KEYS,
         ...CHANGE_KEYS[request.change],
@@ -189,9 +190,16 @@ function setState(ws, request, state) {
  * @returns {string} what changed
  */
 export function applyRequest(ws, request) {
-    if (request.change === 'add') return addRequest(ws, request);
-    if (request.change === 'disable') return disableRequest(ws, request);
-    return rolloutRequest(ws, request);
+    switch (request.change) {
+        case 'add':
+            return addRequest(ws, request);
+        case 'disable':
+            return disableRequest(ws, request);
+        case 'rollout':
+            return rolloutRequest(ws, request);
+        default:
+            throw new Error(`unknown change ${JSON.stringify(request.change)}`);
+    }
 }
 
 /**
@@ -203,6 +211,19 @@ function disableRequest(ws, request) {
     if (subfeature.state === 'disabled') throw new Error(`${name} is already disabled`);
     setState(ws, request, 'disabled');
     return `${name} disabled (was ${subfeature.state})`;
+}
+
+/**
+ * Sub-features are evaluated on their own, so they carry at least the parent's gating (REVIEW.md).
+ *
+ * @param {Workspace} ws
+ * @param {FlagRequest} request
+ * @param {Version} version
+ */
+function checkParentGate(ws, request, version) {
+    const parent = parentVersion(ws, request);
+    if (parent !== undefined && compareToGate(requestName(request), version, parent) < 0)
+        throw new Error(`${requestName(request)}: minSupportedVersion is below ${request.feature}'s ${parent}`);
 }
 
 /**
@@ -243,6 +264,7 @@ function rolloutRequest(ws, request) {
     const version = enabling
         ? bumpedVersion(name, subfeature.minSupportedVersion ?? parentVersion(ws, request), request.minSupportedVersion)
         : undefined;
+    if (version !== undefined) checkParentGate(ws, request, version);
 
     if (last === undefined) {
         ws.edit(
@@ -296,11 +318,8 @@ function addRequest(ws, request) {
     if (feature === EXPERIMENTS_FEATURE) throw new Error(`${name}: create experiments with \`node scripts/experiment.mjs create\``);
     if (locateSubfeature(ws, feature, slot).some((l) => l.platforms.includes(platform)))
         throw new Error(`${name} already exists; change it with "rollout" or "disable"`);
-    // Sub-features are evaluated on their own, so they carry at least the parent's gating (REVIEW.md)
-    const parent = parentVersion(ws, request);
-    if (request.minSupportedVersion !== undefined && parent !== undefined && compareToGate(name, request.minSupportedVersion, parent) < 0)
-        throw new Error(`${name}: minSupportedVersion is below ${feature}'s ${parent}`);
-    const version = request.minSupportedVersion ?? parent;
+    if (request.minSupportedVersion !== undefined) checkParentGate(ws, request, request.minSupportedVersion);
+    const version = request.minSupportedVersion ?? parentVersion(ws, request);
 
     /** @type {Record<string, unknown>} */
     const config = { state };
