@@ -76,19 +76,21 @@ export const ACTION_KEYS = [
  * Every name an `api` may read: each prefix of the `path`, and the path joined by `.` to each
  * name a `field` path or a predicate reads from its items or values. A `method` is called
  * through `args`, as the last name of a path, or read as a function before `apply`, `call` or
- * `bind`, or as the last name of an `args` entry; a `property` is read.
+ * `bind`, or as the last name of an `args` entry; a `property` is read; a `namespace` is read only
+ * before another name, so config can't pass a builtin object such as `Reflect` on as a value.
  *
  * C-S-S reads any name config gives, so this list is the review point. A detector reading a name
  * not listed adds it here in the same change. Names reading user data or URLs, such as
- * `document.cookie` and `.name` on `resource` entries, stay off the list.
+ * `document.cookie` and `.name` on `resource` entries, stay off the list, and names that let a
+ * detector do more than read the page go on RESTRICTED_APIS in restricted-apis.js.
  *
- * @type {Record<string, 'method' | 'property'>}
+ * @type {Record<string, 'method' | 'property' | 'namespace'>}
  */
 export const API_ALLOWLIST = {
-    Math: 'property',
+    Math: 'namespace',
     'Math.max': 'method',
     'Math.max.apply': 'method',
-    Number: 'property',
+    Number: 'namespace',
     'Number.isFinite': 'method',
     'Number.isNaN': 'method',
     PerformanceObserver: 'property',
@@ -96,7 +98,7 @@ export const API_ALLOWLIST = {
     'PerformanceObserver.supportedEntryTypes.includes': 'method',
     PerformanceResourceTiming: 'property',
     'PerformanceResourceTiming.prototype': 'property',
-    Reflect: 'property',
+    Reflect: 'namespace',
     'Reflect.has': 'method',
     document: 'property',
     'document.fonts': 'property',

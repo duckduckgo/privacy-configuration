@@ -273,30 +273,8 @@
                         }
                     ]
                 },
-                "contentScopeExperiment9": {
-                    "state": "enabled",
-                    "minSupportedVersion": "1.210.0",
-                    "description": "Detector performance monitoring: treatment measures Web Detection detector execution time (detectorPerf); control does not",
-                    "rollout": {
-                        "steps": [
-                            {
-                                "percent": 10
-                            }
-                        ]
-                    },
-                    "cohorts": [
-                        {
-                            "name": "control",
-                            "weight": 1
-                        },
-                        {
-                            "name": "treatment",
-                            "weight": 1
-                        }
-                    ]
-                },
                 "contentScopeExperiment11": {
-                    "state": "enabled",
+                    "state": "disabled",
                     "description": "Page load detectors: treatment also runs the first batch of slow, broken and empty page detectors (webDetection); control runs the live detectors",
                     "minSupportedVersion": "1.216.0",
                     "rollout": {
@@ -557,6 +535,7 @@
                     "settings": {
                         "id": "nngceckbapebfimnlniiiahkandclblb",
                         "name": "Bitwarden Password Manager",
+                        "shortName": "Bitwarden",
                         "publisher": "Bitwarden Inc.",
                         "publisherUri": "https://bitwarden.com/",
                         "iconUri": "https://staticcdn.duckduckgo.com/d5c04536-5379-4709-8d19-d13fdd456ff6/extensions/bitwarden-80.png",
@@ -570,6 +549,7 @@
                     "settings": {
                         "id": "aeblfdkhhhdcdjpifhhbdiojplfjncoa",
                         "name": "1Password – Password Manager",
+                        "shortName": "1Password",
                         "publisher": "AgileBits Inc",
                         "publisherUri": "https://1password.com/",
                         "iconUri": "https://staticcdn.duckduckgo.com/d5c04536-5379-4709-8d19-d13fdd456ff6/extensions/onepassword-80.png",
@@ -583,6 +563,7 @@
                     "settings": {
                         "id": "hdokiejnpimakedhajhdlcegeplioahd",
                         "name": "LastPass: Free Password Manager",
+                        "shortName": "LastPass",
                         "publisher": "LastPass",
                         "publisherUri": "https://lastpass.com/",
                         "iconUri": "https://staticcdn.duckduckgo.com/d5c04536-5379-4709-8d19-d13fdd456ff6/extensions/lastpass-80.png",
@@ -604,6 +585,62 @@
                         "order": 4
                     }
                 },
+                "protonPass": {
+                    "state": "internal",
+                    "settings": {
+                        "id": "ghmbeldphafepmbegfdlkpapadhbakde",
+                        "name": "[Testing] Proton Pass: Free Password Manager",
+                        "shortName": "Proton Pass",
+                        "publisher": "Proton AG",
+                        "publisherUri": "https://proton.me/pass",
+                        "iconUri": "https://staticcdn.duckduckgo.com/d5c04536-5379-4709-8d19-d13fdd456ff6/extensions/protonpass-80.png",
+                        "cwsUri": "https://chromewebstore.google.com/detail/proton-pass-free-password/ghmbeldphafepmbegfdlkpapadhbakde",
+                        "categoryId": "password-manager",
+                        "order": 5
+                    }
+                },
+                "dashlane": {
+                    "state": "internal",
+                    "settings": {
+                        "id": "fdjamakpfbbddfjaooikfcpapjohcfmg",
+                        "name": "[Testing] Dashlane — Password Manager",
+                        "shortName": "Dashlane",
+                        "publisher": "Dashlane SAS",
+                        "publisherUri": "https://www.dashlane.com/",
+                        "iconUri": "https://staticcdn.duckduckgo.com/d5c04536-5379-4709-8d19-d13fdd456ff6/extensions/dashlane-80.png",
+                        "cwsUri": "https://chromewebstore.google.com/detail/dashlane-%E2%80%94-password-manag/fdjamakpfbbddfjaooikfcpapjohcfmg",
+                        "categoryId": "password-manager",
+                        "order": 6
+                    }
+                },
+                "roboForm": {
+                    "state": "internal",
+                    "settings": {
+                        "id": "pnlccmojcmeohlpggmfnbbiapkmbliob",
+                        "name": "[Testing] RoboForm Password Manager",
+                        "shortName": "RoboForm",
+                        "publisher": "Siber Systems Inc",
+                        "publisherUri": "https://www.roboform.com/",
+                        "iconUri": "https://staticcdn.duckduckgo.com/d5c04536-5379-4709-8d19-d13fdd456ff6/extensions/roboform-80.png",
+                        "cwsUri": "https://chromewebstore.google.com/detail/roboform-password-manager/pnlccmojcmeohlpggmfnbbiapkmbliob",
+                        "categoryId": "password-manager",
+                        "order": 7
+                    }
+                },
+                "nordPass": {
+                    "state": "internal",
+                    "settings": {
+                        "id": "eiaeiblijfjekdanodkjadfinkhbfgcd",
+                        "name": "[Testing] NordPass® Password Manager & Digital Vault",
+                        "shortName": "NordPass",
+                        "publisher": "NordPass",
+                        "publisherUri": "https://nordpass.com/",
+                        "iconUri": "https://staticcdn.duckduckgo.com/d5c04536-5379-4709-8d19-d13fdd456ff6/extensions/nordpass-80.png",
+                        "cwsUri": "https://chromewebstore.google.com/detail/nordpass%C2%AE-password-manage/eiaeiblijfjekdanodkjadfinkhbfgcd",
+                        "categoryId": "password-manager",
+                        "order": 8
+                    }
+                },
                 "darkReader": {
                     "state": "internal",
                     "settings": {
@@ -614,7 +651,7 @@
                         "iconUri": "https://staticcdn.duckduckgo.com/d5c04536-5379-4709-8d19-d13fdd456ff6/extensions/darkreader-80.png",
                         "cwsUri": "https://chromewebstore.google.com/detail/dark-reader/eimadpbcbfnmbkopoojfekhnkhdbieeh",
                         "categoryId": "accessibility",
-                        "order": 5
+                        "order": 9
                     }
                 }
             }
@@ -892,6 +929,11 @@
                     "state": "enabled",
                     "description": "New Duck.ai chats start on the user's default model from Duck.ai settings, else the /models default, instead of the last pick",
                     "minSupportedVersion": "1.218.0"
+                },
+                "duckAiScreenshot": {
+                    "state": "enabled",
+                    "description": "Add Screenshot in the Duck.ai web app, captured natively through the captureScreenshot message",
+                    "minSupportedVersion": "1.220.0"
                 }
             },
             "settings": {
@@ -1019,6 +1061,15 @@
                     "state": "enabled",
                     "minSupportedVersion": "1.196.0"
                 },
+                "userAssistance": {
+                    "state": "internal",
+                    "minSupportedVersion": "1.221.0",
+                    "settings": {
+                        "enabledBrokers": [
+                            "beenverified.com"
+                        ]
+                    }
+                },
                 "challengeSolver": {
                     "state": "enabled",
                     "rollout": {
@@ -1039,10 +1090,22 @@
                     },
                     "settings": {
                         "enabledBrokers": [
-                            "clustal.org",
                             "usa-people-search.com",
-                            "fastbackgroundcheck.com",
-                            "truepeoplesearch.com"
+                            "truepeoplesearch.com",
+                            "advancedbackgroundchecks.com",
+                            "fastpeoplesearch.com",
+                            "searchpeoplefree.com",
+                            "peoplefinders.com",
+                            "spyfly.com",
+                            "kidslivesafe.com",
+                            "americaphonebook.com",
+                            "unitedstatesphonebook.com",
+                            "mylife.com",
+                            "nationalpublicdata.com",
+                            "nictusa.com",
+                            "menstoppingviolence.org",
+                            "peoplesearchnow.com",
+                            "smartbackgroundchecks.com"
                         ],
                         "autoPassWaitSeconds": 5,
                         "checkboxOffsetPoints": 20,
@@ -1315,7 +1378,7 @@
                     ]
                 },
                 "tdsNextExperiment019": {
-                    "state": "enabled",
+                    "state": "disabled",
                     "rollout": {
                         "steps": [
                             {
@@ -1527,10 +1590,6 @@
             "state": "enabled",
             "exceptions": [
                 {
-                    "domain": "postnl.nl",
-                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/4648"
-                },
-                {
                     "domain": "mumsnet.com",
                     "reason": "https://github.com/duckduckgo/privacy-configuration/pull/5119"
                 }
@@ -1565,6 +1624,23 @@
                             },
                             {
                                 "percent": 5
+                            },
+                            {
+                                "percent": 50
+                            },
+                            {
+                                "percent": 100
+                            }
+                        ]
+                    }
+                },
+                "heuristicHitTest": {
+                    "state": "enabled",
+                    "minSupportedVersion": "1.217.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 20
                             },
                             {
                                 "percent": 50
@@ -2239,6 +2315,10 @@
                 {
                     "domain": "publicmediasignin.org",
                     "reason": "https://github.com/duckduckgo/privacy-configuration/pull/2312"
+                },
+                {
+                    "domain": "app.ramp.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6573"
                 }
             ]
         },
@@ -2506,6 +2586,10 @@
                     {
                         "domain": "ml.com",
                         "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6445"
+                    },
+                    {
+                        "domain": "hbomax.com",
+                        "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6715"
                     }
                 ],
                 "webViewDefault": [
@@ -2520,6 +2604,10 @@
                     {
                         "domain": "nationalmssociety.org",
                         "reason": "https://github.com/duckduckgo/privacy-configuration/issues/1963"
+                    },
+                    {
+                        "domain": "my.fedex.com",
+                        "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6697"
                     }
                 ]
             }
@@ -2903,6 +2991,76 @@
                             }
                         ]
                     },
+                    "facebook.net": {
+                        "rules": [
+                            {
+                                "rule": "connect.facebook.net/en_US/sdk.js",
+                                "domains": [
+                                    "vinted.at",
+                                    "vinted.be",
+                                    "vinted.com",
+                                    "vinted.co.uk",
+                                    "vinted.cz",
+                                    "vinted.de",
+                                    "vinted.dk",
+                                    "vinted.es",
+                                    "vinted.fi",
+                                    "vinted.fr",
+                                    "vinted.gr",
+                                    "vinted.hr",
+                                    "vinted.hu",
+                                    "vinted.it",
+                                    "vinted.lt",
+                                    "vinted.lu",
+                                    "vinted.nl",
+                                    "vinted.pl",
+                                    "vinted.pt",
+                                    "vinted.ro",
+                                    "vinted.se",
+                                    "vinted.sk",
+                                    "vinted.ie",
+                                    "vinted.si",
+                                    "vinted.ee",
+                                    "vinted.lv",
+                                    "vinted.bg",
+                                    "etsy.com",
+                                    "shein.com",
+                                    "instacart.com",
+                                    "duolingo.com",
+                                    "tiktok.com",
+                                    "trustpilot.com",
+                                    "issuu.com",
+                                    "wix.com",
+                                    "mediafire.com",
+                                    "pexels.com",
+                                    "agoda.com",
+                                    "udemy.com",
+                                    "9gag.com"
+                                ],
+                                "reason": [
+                                    "multiple vinted domains, etsy.com, shein.com, instacart.com, duolingo.com, tiktok.com, trustpilot.com, issuu.com, wix.com, mediafire.com, pexels.com, agoda.com, udemy.com, 9gag.com - https://github.com/duckduckgo/privacy-configuration/pull/6713"
+                                ]
+                            },
+                            {
+                                "rule": "connect.facebook.net/en/sdk.js",
+                                "domains": [
+                                    "coursera.org"
+                                ],
+                                "reason": [
+                                    "coursera.org - https://github.com/duckduckgo/privacy-configuration/pull/6713"
+                                ]
+                            },
+                            {
+                                "rule": "connect.facebook.net/en_GB/sdk.js",
+                                "domains": [
+                                    "agoda.com"
+                                ],
+                                "reason": [
+                                    "agoda.com - https://github.com/duckduckgo/privacy-configuration/pull/6713"
+                                ]
+                            }
+                        ]
+                    },
                     "featureassets.org": {
                         "rules": [
                             {
@@ -3244,6 +3402,10 @@
                             "weight": 1
                         }
                     ]
+                },
+                "stripeInternationalSubscriptionWithdrawal": {
+                    "state": "enabled",
+                    "minSupportedVersion": "1.220.0"
                 }
             }
         },
@@ -3351,8 +3513,12 @@
         "macOSBrowserConfig": {
             "state": "enabled",
             "features": {
+                "startupFailureMetrics": {
+                    "state": "enabled"
+                },
                 "hangReporting": {
-                    "state": "disabled"
+                    "state": "enabled",
+                    "minSupportedVersion": "1.219.0"
                 },
                 "pageSignals": {
                     "state": "enabled",
@@ -3414,6 +3580,17 @@
                 "moreProminentUpdates": {
                     "state": "enabled",
                     "minSupportedVersion": "1.219.0"
+                },
+                "appStoreBothDefaultBrowserAndDockCTA": {
+                    "state": "enabled",
+                    "minSupportedVersion": "1.219.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 50
+                            }
+                        ]
+                    }
                 },
                 "semaphoreAlwaysVisible": {
                     "state": "enabled"
@@ -3505,6 +3682,20 @@
                         }
                     ]
                 },
+                "onboardingFavoritesStepExperiment": {
+                    "state": "enabled",
+                    "minSupportedVersion": "1.220.0",
+                    "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 1
+                        },
+                        {
+                            "name": "treatment",
+                            "weight": 1
+                        }
+                    ]
+                },
                 "onboardingChromeExtension": {
                     "state": "enabled",
                     "minSupportedVersion": "1.202.0",
@@ -3518,6 +3709,20 @@
                 "newTabPageRebranding": {
                     "state": "enabled",
                     "minSupportedVersion": "1.203.0"
+                },
+                "fastTrackingParameterFilter": {
+                    "state": "enabled",
+                    "minSupportedVersion": "1.218.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 25
+                            },
+                            {
+                                "percent": 100
+                            }
+                        ]
+                    }
                 }
             }
         },
@@ -3834,6 +4039,14 @@
                             "staticAd": true,
                             "buffering": true
                         }
+                    },
+                    "segmentSkip": {
+                        "state": "enabled",
+                        "fireDetectionEvents": {
+                            "buttonPlacementError": true,
+                            "segmentHighlightError": true,
+                            "segmentSkipError": true
+                        }
                     }
                 }
             }
@@ -3930,26 +4143,18 @@
                 }
             }
         },
-        "sponsorBlock": {
-            "state": "internal",
-            "minSupportedVersion": "1.216.0",
-            "features": {
-                "mvpEnabled": {
-                    "state": "internal"
-                }
-            }
-        },
         "segmentSkip": {
-            "state": "internal",
-            "minSupportedVersion": "1.216.0",
+            "state": "enabled",
+            "minSupportedVersion": "1.220.0",
             "features": {
-                "mvpEnabled": {
-                    "state": "internal"
+                "softLaunchEnabled": {
+                    "state": "enabled",
+                    "minSupportedVersion": "1.220.0"
                 }
             }
         },
         "detectorPerf": {
-            "state": "enabled"
+            "state": "disabled"
         },
         "trackerProtection": {
             "state": "enabled",
@@ -4276,6 +4481,68 @@
                             "thresholdMs": {
                                 "template": "data",
                                 "dataKey": "thresholdMs"
+                            }
+                        }
+                    },
+                    "webTelemetry_segmentSkip_errors_hour": {
+                        "state": "enabled",
+                        "trigger": {
+                            "period": {
+                                "hours": 1
+                            }
+                        },
+                        "parameters": {
+                            "buttonPlacementError": {
+                                "template": "counter",
+                                "source": "segmentSkip_buttonPlacementError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentHighlightError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentHighlightError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentSkipError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentSkipError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            }
+                        }
+                    },
+                    "webTelemetry_segmentSkip_errors_day": {
+                        "state": "enabled",
+                        "trigger": {
+                            "period": {
+                                "days": 1
+                            }
+                        },
+                        "parameters": {
+                            "buttonPlacementError": {
+                                "template": "counter",
+                                "source": "segmentSkip_buttonPlacementError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentHighlightError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentHighlightError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentSkipError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentSkipError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
                             }
                         }
                     }

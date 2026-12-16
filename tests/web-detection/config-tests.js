@@ -12,6 +12,7 @@ import {
 } from './clients.js';
 import { detectorNameErrors, detectorViews, forEachWebDetectionConfig, latestConfigs, viewErrors } from './configs.js';
 import { ACTION_KEYS, BRANCH_KEYS } from './validator/grammar.js';
+import { RESTRICTED_API_DETECTORS } from './validator/restricted-apis.js';
 import { validateDetector } from './validator/validate.js';
 import { bucketWarnings, itemWalkWarnings, repeatedEventWarnings } from './validator/warnings.js';
 
@@ -103,6 +104,22 @@ describe('webDetection config tests', () => {
             expect(errors.map((error) => error.split(':').slice(0, 2).join(':'))).to.deep.equal([
                 'conditionalChanges[0]: detectors.g.gated',
             ]);
+        });
+
+        it('registers only detectors in config for restricted APIs', () => {
+            const detectors = new Set(
+                latestConfigs.flatMap((config) =>
+                    detectorViews(config).flatMap(({ detectors: groups }) =>
+                        Object.entries(groups).flatMap(
+                            ([
+                                group,
+                                entries,
+                            ]) => Object.keys(entries).map((id) => `${group}.${id}`),
+                        ),
+                    ),
+                ),
+            );
+            expect(Object.keys(RESTRICTED_API_DETECTORS).filter((key) => !detectors.has(key))).to.deep.equal([]);
         });
 
         it('exercises every generated config (sanity)', () => {
@@ -283,6 +300,8 @@ describe('webDetection config tests', () => {
 
         // The last iOS and macOS releases carrying C-S-S before 19.0.0, which read `fireEvent` and
         // `breakageReportData` from an `actions` object only. iOS 7.246.0 and macOS 1.216.0 carry 20.5.0.
+        // These releases don't read `minContentScopeScriptsVersion`, which C-S-S reads from 20.4.0, so
+        // their views leave the C-S-S release unset.
         //
         // Remove once Apple's webDetection minSupportedVersion is above these.
         const PRE_EXPRESSION_APPLE_VERSIONS = {
@@ -294,7 +313,7 @@ describe('webDetection config tests', () => {
             const platform = config.name.includes('ios') ? 'ios' : 'macos';
             const version = PRE_EXPRESSION_APPLE_VERSIONS[platform];
             it(`${config.name} gives apple-isolated ${version} every enabled detector's actions as an object`, () => {
-                const detectors = clientViews(config.body, platform, version)
+                const detectors = clientViews(config.body, platform, version, { contentScopeScriptsVersion: undefined })
                     .filter(({ injectName }) => injectName === 'apple-isolated')
                     .flatMap((view) => Object.entries(view.detectors));
                 /** @type {string[]} */

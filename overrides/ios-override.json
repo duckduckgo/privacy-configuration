@@ -93,7 +93,7 @@
             "state": "enabled",
             "minSupportedVersion": "7.146.0",
             "settings": {
-                "includeToken": true
+                "includeToken": false
             }
         },
         "additionalCampaignPixelParams": {
@@ -285,6 +285,18 @@
                     "state": "enabled",
                     "minSupportedVersion": "7.242.0"
                 },
+                "newChatHints": {
+                    "state": "enabled",
+                    "description": "Shows feature hints on blank Duck.ai new chats",
+                    "minSupportedVersion": "7.250.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 5
+                            }
+                        ]
+                    }
+                },
                 "nativeStoragePathMigration": {
                     "state": "enabled",
                     "minSupportedVersion": "7.222.0",
@@ -452,6 +464,11 @@
                     "description": "Warn users as they approach their daily/weekly Duck.ai limits",
                     "minSupportedVersion": "7.238.0"
                 },
+                "voiceInExistingChat": {
+                    "state": "enabled",
+                    "description": "The Duck.ai chat input voice button continues the current chat instead of starting a new one",
+                    "minSupportedVersion": "7.250.0"
+                },
                 "unifiedToggleInputAttachmentPrivacy": {
                     "state": "enabled",
                     "description": "Privacy disclosure shown when an image or file is attached in Duck.ai",
@@ -494,6 +511,11 @@
                     "description": "Contextual Duck.ai chat shown as a sidebar beside the page on iPad",
                     "minSupportedVersion": "7.246.0"
                 },
+                "iPadNativeChatInput": {
+                    "state": "enabled",
+                    "description": "Native Duck.ai chat input in the iPad full-tab chat",
+                    "minSupportedVersion": "7.253.0"
+                },
                 "supportsSyncChatsDeletion": {
                     "state": "enabled",
                     "minSupportedVersion": "7.208.2"
@@ -518,6 +540,11 @@
                     "state": "enabled",
                     "minSupportedVersion": "7.235.0"
                 },
+                "tabHomeButton": {
+                    "state": "enabled",
+                    "description": "iPhone: a home button in the Duck.ai tab header opens a new Search tab. Needs tabHandoffImprovements",
+                    "minSupportedVersion": "7.250.0"
+                },
                 "unifiedToggleInputPastedText": {
                     "state": "enabled",
                     "description": "Turns long pastes in the native Duck.ai inputs into pasted-text attachments",
@@ -534,6 +561,24 @@
                             },
                             {
                                 "percent": 25
+                            },
+                            {
+                                "percent": 100
+                            }
+                        ]
+                    }
+                },
+                "unifiedToggleInputSimplifiedPromptBox": {
+                    "state": "enabled",
+                    "description": "Simplifies the Duck.ai prompt box on iPhone: one attach menu holds attachments and tools, and Customize Responses moves to Duck.ai settings",
+                    "minSupportedVersion": "7.249.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 5
+                            },
+                            {
+                                "percent": 25
                             }
                         ]
                     }
@@ -542,6 +587,17 @@
                     "state": "enabled",
                     "description": "New Duck.ai chats start on the user's default model from Duck.ai settings, else the /models default, instead of the last pick",
                     "minSupportedVersion": "7.248.0"
+                },
+                "swipeChromeRefinements": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.246.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 100
+                            }
+                        ]
+                    }
                 }
             },
             "settings": {
@@ -996,7 +1052,7 @@
                     ]
                 },
                 "tdsNextExperiment019": {
-                    "state": "enabled",
+                    "state": "disabled",
                     "rollout": {
                         "steps": [
                             {
@@ -1301,30 +1357,8 @@
                         }
                     ]
                 },
-                "contentScopeExperiment9": {
-                    "state": "enabled",
-                    "minSupportedVersion": "7.240.0",
-                    "description": "Detector performance monitoring: treatment measures Web Detection detector execution time (detectorPerf); control does not",
-                    "rollout": {
-                        "steps": [
-                            {
-                                "percent": 10
-                            }
-                        ]
-                    },
-                    "cohorts": [
-                        {
-                            "name": "control",
-                            "weight": 1
-                        },
-                        {
-                            "name": "treatment",
-                            "weight": 1
-                        }
-                    ]
-                },
                 "contentScopeExperiment11": {
-                    "state": "enabled",
+                    "state": "disabled",
                     "description": "Page load detectors: treatment also runs the first batch of slow, broken and empty page detectors (webDetection); control runs the live detectors",
                     "minSupportedVersion": "7.246.0",
                     "rollout": {
@@ -1473,12 +1507,12 @@
             "state": "enabled",
             "exceptions": [
                 {
-                    "domain": "postnl.nl",
-                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/4648"
-                },
-                {
                     "domain": "mumsnet.com",
                     "reason": "https://github.com/duckduckgo/privacy-configuration/pull/5119"
+                },
+                {
+                    "domain": "reddit.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6655"
                 }
             ],
             "features": {
@@ -1525,6 +1559,17 @@
                             },
                             {
                                 "percent": 100
+                            }
+                        ]
+                    }
+                },
+                "heuristicHitTest": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.247.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 10
                             }
                         ]
                     }
@@ -3112,10 +3157,67 @@
                             {
                                 "rule": "connect.facebook.net/en_US/sdk.js",
                                 "domains": [
-                                    "solitaired.com"
+                                    "vinted.at",
+                                    "vinted.be",
+                                    "vinted.com",
+                                    "vinted.co.uk",
+                                    "vinted.cz",
+                                    "vinted.de",
+                                    "vinted.dk",
+                                    "vinted.es",
+                                    "vinted.fi",
+                                    "vinted.fr",
+                                    "vinted.gr",
+                                    "vinted.hr",
+                                    "vinted.hu",
+                                    "vinted.it",
+                                    "vinted.lt",
+                                    "vinted.lu",
+                                    "vinted.nl",
+                                    "vinted.pl",
+                                    "vinted.pt",
+                                    "vinted.ro",
+                                    "vinted.se",
+                                    "vinted.sk",
+                                    "vinted.ie",
+                                    "vinted.si",
+                                    "vinted.ee",
+                                    "vinted.lv",
+                                    "vinted.bg",
+                                    "etsy.com",
+                                    "shein.com",
+                                    "instacart.com",
+                                    "duolingo.com",
+                                    "tiktok.com",
+                                    "trustpilot.com",
+                                    "issuu.com",
+                                    "wix.com",
+                                    "mediafire.com",
+                                    "pexels.com",
+                                    "agoda.com",
+                                    "udemy.com",
+                                    "9gag.com"
                                 ],
                                 "reason": [
-                                    "solitaired.com - https://github.com/duckduckgo/privacy-configuration/pull/2329"
+                                    "multiple vinted domains, etsy.com, shein.com, instacart.com, duolingo.com, tiktok.com, trustpilot.com, issuu.com, wix.com, mediafire.com, pexels.com, agoda.com, udemy.com, 9gag.com - https://github.com/duckduckgo/privacy-configuration/pull/6713"
+                                ]
+                            },
+                            {
+                                "rule": "connect.facebook.net/en/sdk.js",
+                                "domains": [
+                                    "coursera.org"
+                                ],
+                                "reason": [
+                                    "coursera.org - https://github.com/duckduckgo/privacy-configuration/pull/6713"
+                                ]
+                            },
+                            {
+                                "rule": "connect.facebook.net/en_GB/sdk.js",
+                                "domains": [
+                                    "agoda.com"
+                                ],
+                                "reason": [
+                                    "agoda.com - https://github.com/duckduckgo/privacy-configuration/pull/6713"
                                 ]
                             }
                         ]
@@ -3174,11 +3276,19 @@
                                     "thespruce.com",
                                     "topsecretrecipes.com",
                                     "travelandleisure.com",
-                                    "verywellhealth.com"
+                                    "verywellhealth.com",
+                                    "baerskintactical.com",
+                                    "cargurus.com",
+                                    "feverup.com",
+                                    "financebuzz.com",
+                                    "homes.com",
+                                    "kayak.com",
+                                    "olight.com"
                                 ],
                                 "reason": [
                                     "architecturaldesigns.com - https://github.com/duckduckgo/privacy-configuration/pull/5632",
-                                    "Selected Dotdash properties - https://github.com/duckduckgo/privacy-configuration/pull/6080"
+                                    "Selected Dotdash properties - https://github.com/duckduckgo/privacy-configuration/pull/6080",
+                                    "baerskintactical.com, feverup.com, financebuzz.com, homes.com, olight.com - same iOS 18/26 crash pattern as Dotdash - https://github.com/duckduckgo/privacy-configuration/pull/6698"
                                 ]
                             }
                         ]
@@ -3387,6 +3497,43 @@
                     }
                 ]
             }
+        },
+        "favicon": {
+            "state": "enabled",
+            "exceptions": [
+                {
+                    "domain": "polybuzz.ai",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6723"
+                },
+                {
+                    "domain": "archiveofourown.org",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6723"
+                },
+                {
+                    "domain": "auth.octopus.energy",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6723"
+                },
+                {
+                    "domain": "belgiantrain.be",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6723"
+                },
+                {
+                    "domain": "character.ai",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6723"
+                },
+                {
+                    "domain": "jdsports.co.uk",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6723"
+                },
+                {
+                    "domain": "ozon.ru",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6723"
+                },
+                {
+                    "domain": "truthsocial.com",
+                    "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6723"
+                }
+            ]
         },
         "breakageReporting": {
             "state": "enabled",
@@ -3626,6 +3773,23 @@
                 "vpnMenuItem": {
                     "state": "enabled"
                 },
+                "authBackupToken": {
+                    "state": "enabled",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 5
+                            },
+                            {
+                                "percent": 50
+                            },
+                            {
+                                "percent": 100
+                            }
+                        ]
+                    },
+                    "minSupportedVersion": "7.249.0"
+                },
                 "tierMessagingEnabled": {
                     "state": "enabled",
                     "rollout": {
@@ -3651,12 +3815,9 @@
                     "minSupportedVersion": "7.210.0"
                 },
                 "performanceOptimizedPaywalls": {
-                    "state": "disabled",
+                    "state": "enabled",
+                    "minSupportedVersion": "7.242.0",
                     "cohorts": [
-                        {
-                            "name": "control",
-                            "weight": 1
-                        },
                         {
                             "name": "treatment",
                             "weight": 1
@@ -3756,12 +3917,53 @@
                     ],
                     "minSupportedVersion": "7.246.0"
                 },
+                "onboardingVPNDownloadReasonExperiment": {
+                    "state": "enabled",
+                    "targets": [
+                        {
+                            "localeLanguage": "en",
+                            "localeCountry": "US"
+                        }
+                    ],
+                    "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 1
+                        },
+                        {
+                            "name": "treatment",
+                            "weight": 1
+                        }
+                    ],
+                    "minSupportedVersion": "7.249.0"
+                },
                 "subscriptionConcurrentExperiments": {
                     "state": "enabled"
+                },
+                "stripeInternationalSubscriptionWithdrawal": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.249.0"
                 },
                 "subscriptionCancellationFlow": {
                     "state": "enabled",
                     "minSupportedVersion": "7.247.0"
+                },
+                "authBackgroundTokenRefresh": {
+                    "state": "enabled",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 5
+                            }
+                        ]
+                    },
+                    "minSupportedVersion": "7.250.0"
+                },
+                "subscriptionWebViewAllowedDomains": {
+                    "state": "enabled",
+                    "settings": {
+                        "additionalAllowedDomains": []
+                    }
                 }
             }
         },
@@ -3937,12 +4139,22 @@
                         "timeWindowSeconds": 180
                     }
                 },
+                "startupFailureMetrics": {
+                    "state": "enabled"
+                },
                 "iPhoneDuoLaunchReporting": {
+                    "state": "enabled"
+                },
+                "atRiskSearchCount": {
                     "state": "enabled"
                 },
                 "contextualOnboardingTimeLimit": {
                     "state": "enabled",
                     "minSupportedVersion": "7.247.0"
+                },
+                "searchSubmitPageCover": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.248.0"
                 },
                 "floatingUIiOS26": {
                     "state": "enabled",
@@ -4119,8 +4331,15 @@
                     }
                 },
                 "newTabPageRedesign": {
-                    "state": "internal",
-                    "minSupportedVersion": "7.242.0"
+                    "state": "enabled",
+                    "minSupportedVersion": "7.250.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 5
+                            }
+                        ]
+                    }
                 },
                 "defaultExistingIPhoneUsersToNewTabAfterIdle": {
                     "state": "enabled",
@@ -4283,6 +4502,35 @@
                 "idleReturnNewTabPageAtLaunch": {
                     "state": "enabled",
                     "minSupportedVersion": "7.246.0"
+                },
+                "idleReturnNewTabPageOnForeground": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.248.0"
+                },
+                "blankFrameOptimizations": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.250.0",
+                    "cohorts": [
+                        {
+                            "name": "control",
+                            "weight": 1
+                        },
+                        {
+                            "name": "treatment",
+                            "weight": 1
+                        }
+                    ]
+                },
+                "newTabTransition": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.247.0",
+                    "rollout": {
+                        "steps": [
+                            {
+                                "percent": 100
+                            }
+                        ]
+                    }
                 }
             }
         },
@@ -4376,6 +4624,10 @@
                 "deferredSecureVaultInit": {
                     "state": "enabled",
                     "minSupportedVersion": "7.231.0"
+                },
+                "emailOptOut": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.250.0"
                 }
             },
             "minSupportedVersion": "7.201.1"
@@ -4667,6 +4919,14 @@
                             "staticAd": true,
                             "buffering": true
                         }
+                    },
+                    "segmentSkip": {
+                        "state": "enabled",
+                        "fireDetectionEvents": {
+                            "buttonPlacementError": true,
+                            "segmentHighlightError": true,
+                            "segmentSkipError": true
+                        }
                     }
                 },
                 "conditionalChanges": [
@@ -4783,26 +5043,18 @@
                 }
             }
         },
-        "sponsorBlock": {
-            "state": "internal",
-            "minSupportedVersion": "7.246.0",
-            "features": {
-                "mvpEnabled": {
-                    "state": "internal"
-                }
-            }
-        },
         "segmentSkip": {
-            "state": "internal",
-            "minSupportedVersion": "7.246.0",
+            "state": "enabled",
+            "minSupportedVersion": "7.250.0",
             "features": {
-                "mvpEnabled": {
-                    "state": "internal"
+                "softLaunchEnabled": {
+                    "state": "enabled",
+                    "minSupportedVersion": "7.250.0"
                 }
             }
         },
         "detectorPerf": {
-            "state": "enabled"
+            "state": "disabled"
         },
         "trackerProtection": {
             "state": "enabled",
@@ -5129,6 +5381,68 @@
                             "thresholdMs": {
                                 "template": "data",
                                 "dataKey": "thresholdMs"
+                            }
+                        }
+                    },
+                    "webTelemetry_segmentSkip_errors_hour": {
+                        "state": "enabled",
+                        "trigger": {
+                            "period": {
+                                "hours": 1
+                            }
+                        },
+                        "parameters": {
+                            "buttonPlacementError": {
+                                "template": "counter",
+                                "source": "segmentSkip_buttonPlacementError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentHighlightError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentHighlightError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentSkipError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentSkipError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            }
+                        }
+                    },
+                    "webTelemetry_segmentSkip_errors_day": {
+                        "state": "enabled",
+                        "trigger": {
+                            "period": {
+                                "days": 1
+                            }
+                        },
+                        "parameters": {
+                            "buttonPlacementError": {
+                                "template": "counter",
+                                "source": "segmentSkip_buttonPlacementError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentHighlightError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentHighlightError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
+                            },
+                            "segmentSkipError": {
+                                "template": "counter",
+                                "source": "segmentSkip_segmentSkipError",
+                                "buckets": {
+                                    "1+": { "gte": 1 }
+                                }
                             }
                         }
                     }
