@@ -147,7 +147,7 @@ const listData = readJsoncFile(`${LISTS_DIR}/${UNPROTECTED_LIST_NAME}`);
 addExceptionsToUnprotected(listData.exceptions);
 addExceptionsToUnprotected(defaultConfig.features.contentBlocking.exceptions);
 
-// Include global unprotected-temporary.json exceptions into selected features domain exceptions
+// Include global unprotected-temporary.jsonc exceptions into selected features domain exceptions
 const featuresToIncludeTempUnprotectedExceptions = [
     'ampLinks',
     'autoconsent',
@@ -275,7 +275,7 @@ async function buildPlatforms() {
         }
 
         // Handle feature overrides
-        // Features from overrides/<platform>/<feature>.json, other keys from overrides/<platform>-override.json
+        // Features from overrides/<platform>/<feature>.jsonc, other keys from overrides/<platform>-override.jsonc
         const platformOverride = readPlatformOverride(platform); // throws error on missing platform overrides
         for (const key of Object.keys(platformConfig.features)) {
             if (platformOverride.features[key]) {

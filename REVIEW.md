@@ -58,7 +58,7 @@ This is a **warning**, not a block.
 - **Rule File**: `.cursor/rules/element-hiding.mdc` - Developer guidance and decision tree
 - **Schema**: `schema/features/element-hiding.ts` - TypeScript type definitions
 - **Implementation**: `https://github.com/duckduckgo/content-scope-scripts/blob/main/injected/src/features/element-hiding.js` - JavaScript runtime logic
-- **Configuration**: `features/element-hiding.json` - Rule definitions and domain-specific overrides
+- **Configuration**: `features/element-hiding.jsonc` - Rule definitions and domain-specific overrides
 
 ## Request Blocklist Feature Validation
 
@@ -66,7 +66,7 @@ This is a **warning**, not a block.
 
 - **Rule File**: `.cursor/rules/request-blocklist.mdc` - Developer guidance
 - **Schema**: `schema/features/request-blocklist.ts` - TypeScript type definitions
-- **Configuration**: `features/request-blocklist.json` - Request blocking rule definitions
+- **Configuration**: `features/request-blocklist.jsonc` - Request blocking rule definitions
 
 ## Tracker Allowlist Feature Validation
 
@@ -74,7 +74,7 @@ This is a **warning**, not a block.
 
 - **Rule File**: `.cursor/rules/tracker-allowlist.mdc` - Mitigation Guidance
 - **Schema**: `schema/features/tracker-allowlist.ts` - TypeScript type definitions
-- **Configuration**: `features/tracker-allowlist.json` - Tracker allowlist rule definitions
+- **Configuration**: `features/tracker-allowlist.jsonc` - Tracker allowlist rule definitions
 - **Tests**: `tests/tracker-allowlist-tests.js` - Unit tests enforcing ordering, propagation, and duplicate detection
 - **Matching algorithm**: [tracker_allowlist_matching_tests.json](https://github.com/duckduckgo/privacy-reference-tests/blob/main/tracker-radar-tests/TR-domain-matching/tracker_allowlist_matching_tests.json) - Client matching is subdomain-aware, not pure string prefix. A subdomain rule does not match the parent domain.
 
@@ -100,7 +100,7 @@ If a PR modifies a `webDetection` detector (its `match`, `triggers`, or `actions
 
 - **Rule File**: `.cursor/rules/user-agent-client-hints.mdc` - Cross-platform UA/client-hint mitigation guidance
 - **Schemas**: `schema/features/custom-user-agent.ts`, `schema/features/client-brand-hint.ts`, `schema/features/ua-ch-brands.ts`
-- **Configurations**: `overrides/<platform>/custom-user-agent.json`, `overrides/<platform>/client-brand-hint.json` and `overrides/<platform>/ua-ch-brands.json` for windows, android, ios and macos
+- **Configurations**: `overrides/<platform>/custom-user-agent.jsonc`, `overrides/<platform>/client-brand-hint.jsonc` and `overrides/<platform>/ua-ch-brands.jsonc` for windows, android, ios and macos
 
 ## Adding New Features to This File
 

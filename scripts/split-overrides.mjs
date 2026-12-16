@@ -1,8 +1,8 @@
 /**
  * One-off migration: split each platform's overrides/<platform>-override.json into one file per feature,
- * overrides/<platform>/<feature>.json, named like the feature's file in features/. Keys other than
- * `features` (unprotectedTemporary, experimentalVariants) stay in overrides/<platform>-override.json,
- * which is left as {} when nothing else is in it.
+ * overrides/<platform>/<feature>.jsonc, named like the feature's file in features/. Keys other than
+ * `features` (unprotectedTemporary, experimentalVariants) move to overrides/<platform>-override.jsonc,
+ * which is left as {} when nothing else is in it. The old .json file is deleted.
  *
  * Each feature's JSONC text, comments included, is moved as it is and reformatted with prettier. The
  * script then reads the result back with the build's own loader and checks that every platform's
@@ -18,13 +18,13 @@
  * Usage: node scripts/split-overrides.mjs [platform ...]   (default: every platform)
  */
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { isDeepStrictEqual } from 'util';
 import { createScanner, parseTree, printParseErrorCode, SyntaxKind } from 'jsonc-parser';
 import * as prettier from 'prettier';
 import allPlatforms from '../platforms.js';
-import { LISTS_DIR } from '../constants.js';
+import { LISTS_DIR, OVERRIDE_DIR } from '../constants.js';
 import { editJsonc, ROOT } from './config-files.mjs';
 import { featureFileName, overrideFeatureDir, platformOverrideFile, readJsoncFile, readPlatformOverride } from '../util.js';
 
@@ -79,7 +79,9 @@ function strayComments(text, start, end, nodes) {
  * @returns {Promise<string[]>} files written
  */
 async function splitPlatform(platform, baseFileNames) {
-    const file = platformOverrideFile(platform);
+    // The monolith as main has it, from before the split and the rename to .jsonc.
+    const file = `${OVERRIDE_DIR}/${platform}-override.json`;
+    const platformFile = platformOverrideFile(platform);
     const dir = overrideFeatureDir(platform);
     if (!existsSync(join(ROOT, file))) {
         console.log(`${platform}: no ${file}, skipping`);
@@ -118,10 +120,13 @@ async function splitPlatform(platform, baseFileNames) {
         written.push(target);
     }
 
+    if (existsSync(join(ROOT, platformFile))) {
+        throw new Error(`${platformFile} already exists; resolve ${platform} by hand, then rerun`);
+    }
     writeFileSync(
-        join(ROOT, file),
+        join(ROOT, platformFile),
         await format(
-            file,
+            platformFile,
             editJsonc(
                 text,
                 [
@@ -131,6 +136,7 @@ async function splitPlatform(platform, baseFileNames) {
             ),
         ),
     );
+    rmSync(join(ROOT, file));
 
     // Read it back the way index.js does, from the repository root.
     const cwd = process.cwd();

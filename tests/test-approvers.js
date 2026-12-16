@@ -36,7 +36,7 @@ describe('approvers', () => {
             const text = '# comment\nfeatures/\nindex.js someone@example.com\nmissing/ @example-org/team';
             expect(
                 validateOwnersFile(text, [
-                    'features/a.json',
+                    'features/a.jsonc',
                     'index.js',
                 ]),
             ).to.deep.equal([
@@ -52,12 +52,12 @@ describe('approvers', () => {
 
         it('matches everything with *', () => {
             expect(matches('*', 'index.js')).to.equal(true);
-            expect(matches('*', 'features/a.json')).to.equal(true);
+            expect(matches('*', 'features/a.jsonc')).to.equal(true);
         });
 
         it('anchors patterns containing a slash before the end to the root', () => {
-            expect(matches('features/a.json', 'features/a.json')).to.equal(true);
-            expect(matches('features/a.json', 'schema/features/a.json')).to.equal(false);
+            expect(matches('features/a.jsonc', 'features/a.jsonc')).to.equal(true);
+            expect(matches('features/a.jsonc', 'schema/features/a.jsonc')).to.equal(false);
             expect(matches('/*.js', 'index.js')).to.equal(true);
             expect(matches('/*.js', 'scripts/experiment.js')).to.equal(false);
         });
@@ -70,30 +70,30 @@ describe('approvers', () => {
         });
 
         it('keeps * within one path segment', () => {
-            expect(matches('features/fingerprinting-*', 'features/fingerprinting-canvas.json')).to.equal(true);
-            expect(matches('features/fingerprinting-*', 'features/other.json')).to.equal(false);
+            expect(matches('features/fingerprinting-*', 'features/fingerprinting-canvas.jsonc')).to.equal(true);
+            expect(matches('features/fingerprinting-*', 'features/other.jsonc')).to.equal(false);
         });
     });
 
     describe('ownersFor', () => {
         it('uses the last matching line', () => {
-            expect(ownersFor(approverRules, 'overrides/windows-override.json')).to.include('@duckduckgo/platform-windows');
-            expect(ownersFor(approverRules, 'overrides/android-override.json')).to.not.include('@duckduckgo/platform-windows');
+            expect(ownersFor(approverRules, 'overrides/windows-override.jsonc')).to.include('@duckduckgo/platform-windows');
+            expect(ownersFor(approverRules, 'overrides/android-override.jsonc')).to.not.include('@duckduckgo/platform-windows');
         });
     });
 
     describe('filesNeedingApprovers', () => {
         it('keeps only files dax owns in CODEOWNERS', () => {
             const files = filesNeedingApprovers(codeownersRules, [
-                'features/a.json',
-                'features/dax-updates.json',
+                'features/a.jsonc',
+                'features/dax-updates.jsonc',
                 'schema/features/a.ts',
                 'index.js',
                 '.github/APPROVERS',
             ]);
             expect(files).to.deep.equal([
-                'features/a.json',
-                'features/dax-updates.json',
+                'features/a.jsonc',
+                'features/dax-updates.jsonc',
                 'schema/features/a.ts',
             ]);
         });
@@ -102,7 +102,7 @@ describe('approvers', () => {
     describe('ownersToResolve', () => {
         it('lists owners without dax', () => {
             const owners = ownersToResolve(approverRules, [
-                'features/fingerprinting-canvas.json',
+                'features/fingerprinting-canvas.jsonc',
             ]);
             expect(owners).to.include('@owner-alpha');
             expect(owners).to.not.include('@daxtheduck');
@@ -111,8 +111,8 @@ describe('approvers', () => {
 
     describe('uncoveredFiles', () => {
         const files = [
-            'overrides/windows-override.json',
-            'overrides/ios-override.json',
+            'overrides/windows-override.jsonc',
+            'overrides/ios-override.jsonc',
         ];
 
         it('lists files no approver can approve', () => {
@@ -121,7 +121,7 @@ describe('approvers', () => {
                     'windows-one',
                 ]),
             ).to.deep.equal([
-                'overrides/ios-override.json',
+                'overrides/ios-override.jsonc',
             ]);
         });
 
@@ -139,7 +139,7 @@ describe('approvers', () => {
                     approverRules,
                     membersOf,
                     [
-                        'features/fingerprinting-canvas.json',
+                        'features/fingerprinting-canvas.jsonc',
                     ],
                     [
                         'Owner-Alpha',
@@ -219,8 +219,8 @@ describe('approvers', () => {
 
     describe('isAutoApprovable', () => {
         it('allows features and overrides but not schema or docs', () => {
-            expect(isAutoApprovable(approverRules, 'features/a.json')).to.equal(true);
-            expect(isAutoApprovable(approverRules, 'overrides/windows-override.json')).to.equal(true);
+            expect(isAutoApprovable(approverRules, 'features/a.jsonc')).to.equal(true);
+            expect(isAutoApprovable(approverRules, 'overrides/windows-override.jsonc')).to.equal(true);
             expect(isAutoApprovable(approverRules, 'schema/features/a.ts')).to.equal(false);
             expect(isAutoApprovable(approverRules, 'docs/readme.md')).to.equal(false);
             expect(isAutoApprovable(approverRules, 'features/notes.md')).to.equal(false);
@@ -234,7 +234,7 @@ describe('approvers', () => {
         it('prefers a platform owner over the fallback teams', () => {
             expect(
                 pick([
-                    'overrides/windows-override.json',
+                    'overrides/windows-override.jsonc',
                 ]).reviewers,
             ).to.deep.equal([
                 'windows-lead',
@@ -245,7 +245,7 @@ describe('approvers', () => {
             expect(
                 pick(
                     [
-                        'overrides/windows-override.json',
+                        'overrides/windows-override.jsonc',
                     ],
                     [
                         'windows-lead',
@@ -271,7 +271,7 @@ describe('approvers', () => {
             expect(
                 pick(
                     [
-                        'overrides/windows-override.json',
+                        'overrides/windows-override.jsonc',
                     ],
                     [],
                     openRequests,
@@ -284,8 +284,8 @@ describe('approvers', () => {
         it('picks one specific owner per platform', () => {
             const { reviewers, unassignable } = pick(
                 [
-                    'overrides/windows-override.json',
-                    'overrides/ios-override.json',
+                    'overrides/windows-override.jsonc',
+                    'overrides/ios-override.jsonc',
                 ],
                 [
                     'windows-lead',
@@ -300,7 +300,7 @@ describe('approvers', () => {
 
         it('falls back to the global teams when there is no specific owner', () => {
             const { reviewers } = pick([
-                'features/a.json',
+                'features/a.jsonc',
             ]);
             expect(reviewers).to.have.lengthOf(1);
             expect(reviewers[0]).to.be.oneOf([
@@ -320,13 +320,13 @@ describe('approvers', () => {
             ];
             const { reviewers, unassignable } = pick(
                 [
-                    'features/a.json',
+                    'features/a.jsonc',
                 ],
                 everyone,
             );
             expect(reviewers).to.deep.equal([]);
             expect(unassignable).to.deep.equal([
-                'features/a.json',
+                'features/a.jsonc',
             ]);
         });
     });

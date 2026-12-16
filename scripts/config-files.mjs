@@ -10,7 +10,7 @@ import { fileURLToPath } from 'url';
 import { promisify } from 'util';
 import { applyEdits, modify } from 'jsonc-parser';
 import * as prettier from 'prettier';
-import { CURRENT_CONFIG_VERSION } from '../constants.js';
+import { CONFIG_FILE_EXT, CURRENT_CONFIG_VERSION } from '../constants.js';
 import { featureFileName, featureKeyFromFileName, overrideFeatureDir } from '../util.js';
 import { parseJsonc } from './set-jsonc-path.mjs';
 
@@ -111,8 +111,8 @@ export function listFeatureFiles() {
     /** @type {Record<string, string>} */
     const files = {};
     for (const name of readdirSync(resolve(ROOT, 'features'))) {
-        if (!name.endsWith('.json')) continue;
-        const key = name.replace(/[.]json$/, '').replace(/-([a-z0-9])/g, (match) => match[1].toUpperCase());
+        if (!name.endsWith(CONFIG_FILE_EXT)) continue;
+        const key = featureKeyFromFileName(name);
         files[key] = `features/${name}`;
     }
     return files;
@@ -317,7 +317,7 @@ export class Workspace {
      */
     overrideFiles(platform) {
         const dir = overrideFeatureDir(platform);
-        const names = new Set(this.lister(dir).filter((name) => name.endsWith('.json')));
+        const names = new Set(this.lister(dir).filter((name) => name.endsWith(CONFIG_FILE_EXT)));
         for (const [
             file,
             text,

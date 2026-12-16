@@ -422,7 +422,7 @@ describe('web-detection-experiment', () => {
             appendChanges(
                 ws,
                 {
-                    file: 'features/web-detection.json',
+                    file: 'features/web-detection.jsonc',
                     path: [
                         'settings',
                     ],
@@ -430,7 +430,7 @@ describe('web-detection-experiment', () => {
                 },
                 changes,
             );
-            const added = ws.read('features/web-detection.json');
+            const added = ws.read('features/web-detection.jsonc');
             const parsed = /** @type {any} */ (parseJsonc(added, 'added'));
             expect(parsed.settings.conditionalChanges).to.have.length(3);
             expect(parsed.settings.conditionalChanges.slice(1)).to.deep.equal(changes);
@@ -446,10 +446,10 @@ describe('web-detection-experiment', () => {
 
     describe('create on the real config (dry run)', () => {
         const files = [
-            'features/web-detection.json',
-            'overrides/android/content-scope-experiments.json',
-            'overrides/android/web-detection.json',
-            'overrides/windows/web-detection.json',
+            'features/web-detection.jsonc',
+            'overrides/android/content-scope-experiments.jsonc',
+            'overrides/android/web-detection.jsonc',
+            'overrides/windows/web-detection.jsonc',
         ];
 
         /**
@@ -526,10 +526,10 @@ describe('web-detection-experiment', () => {
     describe('create on fixture files', () => {
         /** Windows declares its own settings, with groupA only. */
         const files = /** @type {Record<string, string>} */ ({
-            'features/web-detection.json': JSON.stringify({ state: 'enabled', exceptions: [], settings: fixtureSettings() }),
-            'features/content-scope-experiments.json': '{ "state": "disabled", "exceptions": [] }',
-            'overrides/android/web-detection.json': '{ "state": "enabled", "minSupportedVersion": 100 }',
-            'overrides/windows/web-detection.json': JSON.stringify({
+            'features/web-detection.jsonc': JSON.stringify({ state: 'enabled', exceptions: [], settings: fixtureSettings() }),
+            'features/content-scope-experiments.jsonc': '{ "state": "disabled", "exceptions": [] }',
+            'overrides/android/web-detection.jsonc': '{ "state": "enabled", "minSupportedVersion": 100 }',
+            'overrides/windows/web-detection.jsonc': JSON.stringify({
                 state: 'enabled',
                 minSupportedVersion: '0.147.0',
                 settings: { detectors: { groupA: fixtureSettings().detectors.groupA } },
@@ -541,8 +541,8 @@ describe('web-detection-experiment', () => {
          */
         const run = (options) => {
             const ws = Workspace.fromFiles(files, {
-                webDetection: 'features/web-detection.json',
-                contentScopeExperiments: 'features/content-scope-experiments.json',
+                webDetection: 'features/web-detection.jsonc',
+                contentScopeExperiments: 'features/content-scope-experiments.jsonc',
             });
             const result = create(
                 {
@@ -569,8 +569,8 @@ describe('web-detection-experiment', () => {
 
         it('patches the settings each platform reads, and only the detectors they have', () => {
             const { ws, slices } = run({});
-            const base = ws.parse('features/web-detection.json').settings.conditionalChanges;
-            const windows = ws.parse('overrides/windows/web-detection.json').settings.conditionalChanges;
+            const base = ws.parse('features/web-detection.jsonc').settings.conditionalChanges;
+            const windows = ws.parse('overrides/windows/web-detection.jsonc').settings.conditionalChanges;
             expect(experimentChangeIndices(base, 'contentScopeExperiment12')).to.have.length(3);
             expect(windows).to.have.length(2);
             expect(JSON.stringify(windows)).to.not.contain('groupB');
@@ -583,7 +583,7 @@ describe('web-detection-experiment', () => {
 
         it('describes only what the experiment cannot change', () => {
             const { ws } = run({});
-            const { description } = ws.parse('overrides/android/content-scope-experiments.json').features.contentScopeExperiment12;
+            const { description } = ws.parse('overrides/android/content-scope-experiments.jsonc').features.contentScopeExperiment12;
             expect(description).to.equal('Web detection disable split by detector, seed test: control weight 1800, 3 × weight 1000');
         });
 

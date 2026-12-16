@@ -191,7 +191,7 @@ describe('detectorPerf config tests', () => {
                     expect(sources.has(type)).to.equal(
                         true,
                         `detectorPerf can emit '${type}' but no eventHub telemetry parameter consumes it — ` +
-                            `add matching parameters to features/event-hub.json or remove the threshold edge`,
+                            `add matching parameters to features/event-hub.jsonc or remove the threshold edge`,
                     );
                 }
             });

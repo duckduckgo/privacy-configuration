@@ -218,14 +218,14 @@ describe('findMergeableConditionalChanges', () => {
 });
 
 describe('conditional changes in features and overrides', () => {
-    // Each file holds one feature: features/<feature>.json and overrides/<platform>/<feature>.json.
+    // Each file holds one feature: features/<feature>.jsonc and overrides/<platform>/<feature>.jsonc.
     for (const dir of [
         'features',
         ...platforms.map((platform) => overrideFeatureDir(platform)).filter((dir) => existsSync(dir)),
     ]) {
-        for (const file of readdirSync(dir).filter((name) => name.endsWith('.json'))) {
+        for (const file of readdirSync(dir).filter((name) => name.endsWith('.jsonc'))) {
             it(`${dir}/${file} has no entries that could be merged into one`, () => {
-                const features = { [file.replace(/\.json$/, '')]: readJsoncFile(`${dir}/${file}`) };
+                const features = { [file.replace(/\.jsonc$/, '')]: readJsoncFile(`${dir}/${file}`) };
                 const found = Object.entries(features).flatMap(
                     ([
                         name,

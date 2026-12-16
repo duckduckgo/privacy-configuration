@@ -4,7 +4,7 @@
  * Safely replace a value at a dot-notation path in a JSONC file.
  *
  * Usage:
- *   echo '"enabled"' | node scripts/set-jsonc-path.mjs features/foo.json state > features/foo.json
+ *   echo '"enabled"' | node scripts/set-jsonc-path.mjs features/foo.jsonc state > features/foo.jsonc
  *
  * Paths use dot notation for object properties only (e.g. foo.bar, buckets.0.gte).
  * Array indices are not supported.
@@ -32,9 +32,9 @@ Paths use dot notation for object properties (e.g. features.autofill.settings).
 Array indices are not supported.
 
 Examples:
-  echo '"enabled"' | node scripts/set-jsonc-path.mjs features/foo.json state > features/foo.json
-  cat patch.jsonc | node scripts/set-jsonc-path.mjs overrides/ios/autofill.json settings
-  echo '"18_7"' | node scripts/set-jsonc-path.mjs overrides/ios/custom-user-agent.json settings.safariVersionMappings.26
+  echo '"enabled"' | node scripts/set-jsonc-path.mjs features/foo.jsonc state > features/foo.jsonc
+  cat patch.jsonc | node scripts/set-jsonc-path.mjs overrides/ios/autofill.jsonc settings
+  echo '"18_7"' | node scripts/set-jsonc-path.mjs overrides/ios/custom-user-agent.jsonc settings.safariVersionMappings.26
 `);
 }
 

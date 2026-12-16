@@ -2,7 +2,7 @@ import tldts from 'tldts';
 import crypto from 'crypto';
 import fs from 'fs';
 import { parse as parseJsonc } from 'jsonc-parser';
-import { LISTS_DIR, OVERRIDE_DIR, UNPROTECTED_LIST_NAME } from './constants.js';
+import { CONFIG_FILE_EXT, LISTS_DIR, OVERRIDE_DIR, UNPROTECTED_LIST_NAME } from './constants.js';
 
 /**
  * Read and parse a JSONC file (JSON with comments).
@@ -85,13 +85,28 @@ function addPathRule(rules, rule) {
 }
 
 /**
- * The config key of the feature stored in a file: ai-chat.json holds aiChat.
+ * The config key of the feature stored in a file: ai-chat.jsonc holds aiChat.
  *
  * @param {string} fileName
  * @returns {string}
  */
 export function featureKeyFromFileName(fileName) {
-    return fileName.replace(/[.]json$/, '').replace(/-([a-z0-9])/g, (match) => match[1].toUpperCase());
+    return fileName.slice(0, -CONFIG_FILE_EXT.length).replace(/-([a-z0-9])/g, (match) => match[1].toUpperCase());
+}
+
+/**
+ * Throw unless a file in features/ or overrides/ has the JSONC extension. Files from before the rename
+ * to .jsonc, such as from a stale branch, would otherwise be skipped or misread.
+ *
+ * @param {string} file - path, for the message
+ */
+function assertConfigFileExt(file) {
+    if (file.endsWith('.json')) {
+        throw new Error(`${file} should be named ${file}c: files in ${LISTS_DIR}/ and ${OVERRIDE_DIR}/ are ${CONFIG_FILE_EXT}`);
+    }
+    if (!file.endsWith(CONFIG_FILE_EXT)) {
+        throw new Error(`${file} is not a ${CONFIG_FILE_EXT} file: ${LISTS_DIR}/ and ${OVERRIDE_DIR}/ only hold ${CONFIG_FILE_EXT} files`);
+    }
 }
 
 /**
@@ -103,9 +118,9 @@ export function featureKeyFromFileName(fileName) {
  * @returns {string}
  */
 export function featureFileName(key, baseFileNames) {
-    const baseName = baseFileNames.find((name) => name.endsWith('.json') && featureKeyFromFileName(name) === key);
+    const baseName = baseFileNames.find((name) => name.endsWith(CONFIG_FILE_EXT) && featureKeyFromFileName(name) === key);
     if (baseName !== undefined) return baseName;
-    const name = `${key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}.json`;
+    const name = `${key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}${CONFIG_FILE_EXT}`;
     if (featureKeyFromFileName(name) !== key) {
         throw new Error(`Feature key ${key} has no file name that maps back to it`);
     }
@@ -128,12 +143,12 @@ export function overrideFeatureDir(platform) {
  * @param {string} platform
  */
 export function platformOverrideFile(platform) {
-    return `${OVERRIDE_DIR}/${platform}-override.json`;
+    return `${OVERRIDE_DIR}/${platform}-override${CONFIG_FILE_EXT}`;
 }
 
 /**
- * Read a platform's overrides: the features from overrides/<platform>/<feature>.json, and every other
- * top-level key from overrides/<platform>-override.json. Either may be missing, but not both.
+ * Read a platform's overrides: the features from overrides/<platform>/<feature>.jsonc, and every other
+ * top-level key from overrides/<platform>-override.jsonc. Either may be missing, but not both.
  *
  * @param {string} platform
  * @returns {{ features: Record<string, any>, [key: string]: any }}
@@ -141,6 +156,8 @@ export function platformOverrideFile(platform) {
 export function readPlatformOverride(platform) {
     const file = platformOverrideFile(platform);
     const dir = overrideFeatureDir(platform);
+    const legacyFile = `${OVERRIDE_DIR}/${platform}-override.json`;
+    if (fs.existsSync(legacyFile)) assertConfigFileExt(legacyFile);
     const hasFile = fs.existsSync(file);
     const hasDir = fs.existsSync(dir);
     if (!hasFile && !hasDir) {
@@ -148,7 +165,7 @@ export function readPlatformOverride(platform) {
     }
     const override = hasFile ? readJsoncFile(file) : {};
     if ('features' in override) {
-        throw new Error(`${file} must not hold features: put each in ${dir}/<feature>.json`);
+        throw new Error(`${file} must not hold features: put each in ${dir}/<feature>${CONFIG_FILE_EXT}`);
     }
 
     const baseFileNames = fs.readdirSync(LISTS_DIR);
@@ -157,9 +174,10 @@ export function readPlatformOverride(platform) {
         for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
             // Hidden files are editor and OS leftovers, such as .DS_Store or vim's .ai-chat.json.swp.
             if (entry.name.startsWith('.')) continue;
-            if (!entry.isFile() || !entry.name.endsWith('.json')) {
-                throw new Error(`${dir}/${entry.name} is not a feature override: ${dir}/ only holds <feature>.json files`);
+            if (!entry.isFile()) {
+                throw new Error(`${dir}/${entry.name} is not a feature override: ${dir}/ only holds <feature>${CONFIG_FILE_EXT} files`);
             }
+            assertConfigFileExt(`${dir}/${entry.name}`);
             const key = featureKeyFromFileName(entry.name);
             const expected = featureFileName(key, baseFileNames);
             if (entry.name !== expected) {
@@ -175,9 +193,10 @@ export function getBaseFeatureConfigs() {
     const features = {};
     // Grab all exception lists
     const jsonListNames = fs.readdirSync(LISTS_DIR).filter((listName) => {
-        return listName !== UNPROTECTED_LIST_NAME && listName !== '_template.json';
+        return listName !== UNPROTECTED_LIST_NAME && listName !== `_template${CONFIG_FILE_EXT}` && !listName.startsWith('.');
     });
     for (const jsonList of jsonListNames) {
+        assertConfigFileExt(`${LISTS_DIR}/${jsonList}`);
         const listData = readJsoncFile(`${LISTS_DIR}/${jsonList}`);
         const configKey = featureKeyFromFileName(jsonList);
 

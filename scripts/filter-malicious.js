@@ -38,12 +38,12 @@ class ConfigProcessor {
         this.apiBaseUrl = options.apiBaseUrl || 'https://duckduckgo.com/api/protection/v2';
         this.outputPath = options.outputPath || `generated/v${CURRENT_CONFIG_VERSION}/`;
         this.inputPath = options.inputPath || 'overrides/';
-        this.defaultConfig = options.defaultConfig || 'features/malicious-site-protection.json';
+        this.defaultConfig = options.defaultConfig || 'features/malicious-site-protection.jsonc';
         this.platforms = [
-            { name: 'ios', configFile: 'ios-config.json', overrideFile: 'ios/malicious-site-protection.json' },
-            { name: 'macos', configFile: 'macos-config.json', overrideFile: 'macos/malicious-site-protection.json' },
-            { name: 'windows', configFile: 'windows-config.json', overrideFile: 'windows/malicious-site-protection.json' },
-            { name: 'android', configFile: 'android-config.json', overrideFile: 'android/malicious-site-protection.json' },
+            { name: 'ios', configFile: 'ios-config.json', overrideFile: 'ios/malicious-site-protection.jsonc' },
+            { name: 'macos', configFile: 'macos-config.json', overrideFile: 'macos/malicious-site-protection.jsonc' },
+            { name: 'windows', configFile: 'windows-config.json', overrideFile: 'windows/malicious-site-protection.jsonc' },
+            { name: 'android', configFile: 'android-config.json', overrideFile: 'android/malicious-site-protection.jsonc' },
         ];
     }
 

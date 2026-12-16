@@ -20,9 +20,9 @@ describe('auto-approval files', () => {
         it('allows only JSON files on a @daxtheduck line', () => {
             expect(
                 filesBlockingAutoApproval(approverRules, [
-                    'features/a.json',
-                    'overrides/windows-override.json',
-                    'features/fingerprinting-canvas.json',
+                    'features/a.jsonc',
+                    'overrides/windows-override.jsonc',
+                    'features/fingerprinting-canvas.jsonc',
                 ]),
             ).to.deep.equal([]);
         });
@@ -42,11 +42,11 @@ describe('auto-approval files', () => {
         it('blocks JSON files outside the @daxtheduck lines', () => {
             expect(
                 filesBlockingAutoApproval(approverRules, [
-                    'schema/features/a.json',
+                    'schema/features/a.jsonc',
                     'generated/v5/config.json',
                 ]),
             ).to.deep.equal([
-                'schema/features/a.json',
+                'schema/features/a.jsonc',
                 'generated/v5/config.json',
             ]);
         });
@@ -56,13 +56,13 @@ describe('auto-approval files', () => {
         it('includes the old path of a rename', async () => {
             const github = fakeGithub({
                 files: [
-                    { filename: 'features/a.json', previous_filename: 'schema/features/a.json' },
+                    { filename: 'features/a.jsonc', previous_filename: 'schema/features/a.jsonc' },
                 ],
             });
             const { paths, complete } = await listPullFiles(github, { owner: 'o', repo: 'r', pullNumber: 1, changedFiles: 1 });
             expect(paths).to.deep.equal([
-                'features/a.json',
-                'schema/features/a.json',
+                'features/a.jsonc',
+                'schema/features/a.jsonc',
             ]);
             expect(complete).to.equal(true);
         });
@@ -70,7 +70,7 @@ describe('auto-approval files', () => {
         it('is incomplete when the API lists fewer files than the PR changes', async () => {
             const github = fakeGithub({
                 files: [
-                    { filename: 'features/a.json' },
+                    { filename: 'features/a.jsonc' },
                 ],
             });
             const { complete } = await listPullFiles(github, { owner: 'o', repo: 'r', pullNumber: 1, changedFiles: 3001 });
@@ -140,7 +140,7 @@ describe('auto-approval files', () => {
             expect(
                 await check({
                     files: [
-                        { filename: 'features/a.json' },
+                        { filename: 'features/a.jsonc' },
                     ],
                 }),
             ).to.equal(true);
@@ -150,7 +150,7 @@ describe('auto-approval files', () => {
             expect(
                 await check({
                     files: [
-                        { filename: 'features/a.json' },
+                        { filename: 'features/a.jsonc' },
                         { filename: 'util.js' },
                     ],
                 }),
@@ -161,7 +161,7 @@ describe('auto-approval files', () => {
             expect(
                 await check({
                     files: [
-                        { filename: 'features/a.json' },
+                        { filename: 'features/a.jsonc' },
                     ],
                     changedFiles: 2,
                 }),
