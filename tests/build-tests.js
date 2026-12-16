@@ -937,6 +937,13 @@ describe('per-feature override files', () => {
             expect(() => readPlatformOverride('ios')).to.throw('is not a feature override');
         });
 
+        it('ignores hidden files', () => {
+            fs.writeFileSync('overrides/ios-override.json', '{}');
+            fs.writeFileSync('overrides/ios/.DS_Store', '');
+            fs.writeFileSync('overrides/ios/.ai-chat.json.swp', '');
+            expect(readPlatformOverride('ios')).to.deep.equal({ features: {} });
+        });
+
         it('refuses a platform with no overrides at all', () => {
             expect(() => readPlatformOverride('macos')).to.throw('No overrides for macos');
         });

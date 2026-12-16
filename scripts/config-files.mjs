@@ -149,7 +149,7 @@ export function listRepoDir(dir) {
     const dirpath = resolve(ROOT, dir);
     return existsSync(dirpath)
         ? readdirSync(dirpath, { withFileTypes: true })
-              .filter((entry) => entry.isFile())
+              .filter((entry) => entry.isFile() && !entry.name.startsWith('.'))
               .map((entry) => entry.name)
         : [];
 }

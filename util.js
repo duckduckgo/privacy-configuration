@@ -155,6 +155,8 @@ export function readPlatformOverride(platform) {
     const features = {};
     if (hasDir) {
         for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
+            // Hidden files are editor and OS leftovers, such as .DS_Store or vim's .ai-chat.json.swp.
+            if (entry.name.startsWith('.')) continue;
             if (!entry.isFile() || !entry.name.endsWith('.json')) {
                 throw new Error(`${dir}/${entry.name} is not a feature override: ${dir}/ only holds <feature>.json files`);
             }
