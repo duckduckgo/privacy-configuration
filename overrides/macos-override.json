@@ -1582,6 +1582,24 @@
                                 }
                             }
                         ]
+                    },
+                    {
+                        // https://github.com/duckduckgo/privacy-configuration/pull/6761
+                        "domain": "my.fedex.com",
+                        "patchSettings": [
+                            {
+                                "op": "add",
+                                "path": "/apiChanges/adrum-disable",
+                                "value": {
+                                    "type": "descriptor",
+                                    "value": {
+                                        "type": "boolean",
+                                        "value": true
+                                    },
+                                    "define": true
+                                }
+                            }
+                        ]
                     }
                 ]
             }
