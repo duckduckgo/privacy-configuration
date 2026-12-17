@@ -4,7 +4,7 @@ import path from 'path';
 import { createValidator, formatErrors } from './schema-validation.js';
 import platforms from './../platforms.js';
 import { immutableJSONPatch } from 'immutable-json-patch';
-import { getBaseFeatureConfigs, readJsoncFile } from '../util.js';
+import { eventHubTelemetries, getBaseFeatureConfigs, readJsoncFile } from '../util.js';
 import { CURRENT_CONFIG_VERSION } from '../constants.js';
 
 const platformOutput = platforms.map((item) => item.replace('browsers/', 'extension-'));
@@ -328,16 +328,19 @@ const IMMEDIATE_TRIGGER_TYPES = [
 ];
 const isImmediateTriggerType = (type) => IMMEDIATE_TRIGGER_TYPES.includes(type);
 
-describe('EventHub validation tests', () => {
+// Each eventHub telemetry map of each latest config.
+// A subfeature's telemetry follows every rule the feature's own follows so the validation tests run over both.
+function* eventHubTelemetriesByConfig() {
     for (const config of latestConfigs) {
-        const eventHub = /** @type {import('../schema/features/event-hub').EventHubFeature<number> | undefined} */ (
-            config.body.features?.eventHub
-        );
-        if (!eventHub?.settings?.telemetry) continue;
+        for (const { path, telemetry } of eventHubTelemetries(config.body)) {
+            yield { config, path, telemetry };
+        }
+    }
+}
 
-        const telemetry = eventHub.settings.telemetry;
-
-        describe(`${config.name} eventHub`, () => {
+describe('EventHub validation tests', () => {
+    for (const { config, path, telemetry } of eventHubTelemetriesByConfig()) {
+        describe(`${config.name} ${path}`, () => {
             it('telemetry entry names should be valid pixel names', () => {
                 // Segments of [a-zA-Z][a-zA-Z0-9]* separated by underscores,
                 // e.g. "webTelemetry_adwalls_day" (at least two segments must
@@ -377,6 +380,28 @@ describe('EventHub validation tests', () => {
                         expect(trigger.period, `Period telemetry '${name}' is missing trigger.period`).to.be.an('object');
                         expect(trigger.source, `Period telemetry '${name}' must not specify a trigger-level source`).to.equal(undefined);
                     }
+                }
+            });
+
+            // Clients read `maxDelay` as integer seconds; the build converts any authored unit.
+            it('maxDelay is published as whole seconds, on an immediate trigger', () => {
+                for (const [
+                    name,
+                    entry,
+                ] of Object.entries(telemetry)) {
+                    const maxDelay = /** @type {{ maxDelay?: Record<string, number> }} */ (entry.trigger).maxDelay;
+                    if (maxDelay === undefined) continue;
+                    expect(
+                        isImmediateTriggerType(entry.trigger.type),
+                        `Telemetry '${name}' may carry maxDelay only on an immediate trigger`,
+                    ).to.equal(true);
+                    expect(Object.keys(maxDelay), `Telemetry '${name}' maxDelay must be collapsed to { seconds }`).to.deep.equal([
+                        'seconds',
+                    ]);
+                    expect(
+                        Number.isInteger(maxDelay.seconds) && maxDelay.seconds > 0,
+                        `Telemetry '${name}' maxDelay.seconds must be a positive integer`,
+                    ).to.equal(true);
                 }
             });
 
@@ -756,6 +781,241 @@ describe('EventHub telemetry override merge', () => {
     });
 });
 
+// The first app version on each platform that reads each Event Hub capability.
+const EVENT_HUB_CAPABILITY_VERSIONS = {
+    // Telemetry declared in the settings of an eventHub subfeature.
+    subfeatures: { android: null, ios: null, macos: null, windows: '0.184.0' },
+    // `maxDelay` on an immediate trigger. A client that does not read it sends the pixel undelayed.
+    maxDelay: { android: null, ios: null, macos: null, windows: '0.184.0' },
+};
+
+/**
+ * @param {{ name: string }} config - a generated config
+ * @returns {string} the platform the config is built for
+ */
+const configPlatform = (config) => (config.name.split('/').pop() ?? '').replace(/-config\.json$/, '');
+
+/**
+ * @param {(number | string)[]} versions
+ * @returns {number | string | undefined} the highest of the versions, or undefined if there are none
+ */
+const latestOf = (versions) => versions.reduce((a, b) => (a === undefined || compareVersions(b, a) > 0 ? b : a), undefined);
+
+/**
+ * Each use of an Event Hub capability that can reach a client, with the lowest app version it reaches. An entry
+ * reaches a client while it, its subfeature and the eventHub feature are all enabled.
+ *
+ * @param {Record<string, any>} eventHub - the eventHub feature of a generated config
+ * @returns {{ capability: string, label: string, minVersion: number | string | undefined }[]}
+ */
+function eventHubCapabilityUses(eventHub) {
+    if (eventHub.state === 'disabled') return [];
+
+    const holders = [
+        { path: 'eventHub', holder: eventHub, isSubFeature: false },
+        ...Object.entries(eventHub.features ?? {}).map(
+            ([
+                name,
+                subFeature,
+            ]) => ({
+                path: `eventHub.features.${name}`,
+                holder: subFeature,
+                isSubFeature: true,
+            }),
+        ),
+    ];
+    const uses = [];
+    for (const { path, holder, isSubFeature } of holders) {
+        if (holder.state === 'disabled') continue;
+        const minVersion = latestOf(
+            [
+                eventHub.minSupportedVersion,
+                holder.minSupportedVersion,
+            ].filter((v) => v !== undefined),
+        );
+        const entries = Object.entries(holder.settings?.telemetry ?? {}).filter(
+            ([
+                ,
+                entry,
+            ]) => entry.state === 'enabled',
+        );
+        if (isSubFeature && entries.length > 0) {
+            uses.push({ capability: 'subfeatures', label: path, minVersion });
+        }
+        for (const [
+            name,
+            entry,
+        ] of entries) {
+            if (entry.trigger?.maxDelay !== undefined) {
+                uses.push({ capability: 'maxDelay', label: `${path} '${name}'`, minVersion });
+            }
+        }
+    }
+    return uses;
+}
+
+/**
+ * @param {Record<string, any>} eventHub - the eventHub feature of a generated config
+ * @param {string} platform
+ * @returns {string[]} each capability use that can reach an app version which does not read it
+ */
+function eventHubCapabilityErrors(eventHub, platform) {
+    return eventHubCapabilityUses(eventHub).flatMap(({ capability, label, minVersion }) => {
+        const supported = EVENT_HUB_CAPABILITY_VERSIONS[capability][platform];
+        if (supported === null || supported === undefined) {
+            return [
+                `${label} uses ${capability}, which no ${platform} release reads yet`,
+            ];
+        }
+        if (minVersion === undefined || typeof minVersion !== typeof supported || compareVersions(minVersion, supported) < 0) {
+            return [
+                `${label} uses ${capability}, so it must be limited to ${platform} ${supported} and later, not ${minVersion ?? 'every version'}`,
+            ];
+        }
+        return [];
+    });
+}
+
+/**
+ * Finds telemetry names declared more than once for the same app version
+ *
+ * A name may appear in eventHub.settings and in several subfeatures only if their version ranges don't overlap.
+ * Each range runs from minSupportedVersion to maxSupportedVersion. eventHub.settings uses the
+ * feature's own bounds. State is ignored, because a disabled subfeature can be enabled later.
+ *
+ * @param {Record<string, any>} eventHub - the eventHub feature of a config
+ * @returns {string[]} one error for each overlapping pair
+ */
+function eventHubOverlapErrors(eventHub) {
+    const declarations = [
+        { path: 'eventHub', holder: eventHub },
+        ...Object.entries(eventHub.features ?? {}).map(
+            ([
+                name,
+                subFeature,
+            ]) => ({ path: `eventHub.features.${name}`, holder: subFeature }),
+        ),
+    ].flatMap(({ path, holder }) =>
+        Object.keys(holder.settings?.telemetry ?? {}).map((name) => ({
+            name,
+            path,
+            min: holder.minSupportedVersion,
+            max: holder.maxSupportedVersion,
+        })),
+    );
+
+    // Two ranges share a release unless one ends before the other starts.
+    const endsBefore = (a, b) => a.max !== undefined && b.min !== undefined && compareVersions(a.max, b.min) < 0;
+    const errors = [];
+    declarations.forEach((a, i) => {
+        for (const b of declarations.slice(i + 1)) {
+            if (a.name === b.name && !endsBefore(a, b) && !endsBefore(b, a)) {
+                errors.push(`'${a.name}' is declared in ${a.path} and ${b.path} for overlapping versions`);
+            }
+        }
+    });
+    return errors;
+}
+
+describe('EventHub subfeatures', () => {
+    for (const config of latestConfigs) {
+        const eventHub = config.body.features?.eventHub;
+        if (!eventHub) continue;
+
+        describe(`${config.name} eventHub`, () => {
+            it('declares each telemetry name for disjoint version ranges', () => {
+                expect(eventHubOverlapErrors(eventHub)).to.deep.equal([]);
+            });
+
+            it('enables subfeature telemetry and maxDelay only on app versions that read them', () => {
+                expect(eventHubCapabilityErrors(eventHub, configPlatform(config))).to.deep.equal([]);
+            });
+
+            // Subfeature settings are typed as the feature's settings, so a delayed entry in a subfeature validates.
+            it('a delayed entry in a subfeature validates against the full config schema', () => {
+                const body = structuredClone(config.body);
+                body.features.eventHub.features = {
+                    eventHub001: {
+                        state: 'enabled',
+                        settings: {
+                            telemetry: {
+                                webTelemetry_delayedTest_immediate: {
+                                    state: 'enabled',
+                                    trigger: { type: 'immediate', source: 'testEvent', maxDelay: { seconds: 3600 } },
+                                    parameters: {},
+                                },
+                            },
+                        },
+                    },
+                };
+
+                const validate = createValidator(platformSpecificSchemas[config.name] || 'CurrentGenericConfig');
+                expect(validate(body), formatErrors(validate.errors)).to.equal(true);
+            });
+        });
+    }
+
+    // The subfeature cases of the Event Hub config format
+    describe('specification', () => {
+        const entry = () => ({
+            state: 'enabled',
+            trigger: { period: { seconds: 86400 } },
+            parameters: { count: { template: 'counter', source: 'exampleEvent', buckets: { '0+': { gte: 0 } } } },
+        });
+        const subFeature = (telemetry, bounds = {}) => ({ state: 'enabled', ...bounds, settings: { telemetry } });
+        const eventHubWith = (features, telemetry = {}) => ({ state: 'enabled', settings: { telemetry }, features });
+
+        it('one name in two unbounded subfeatures is rejected', () => {
+            const eventHub = eventHubWith({
+                eventHub001: subFeature({ webTelemetry_example_day: entry() }),
+                eventHub002: subFeature({ webTelemetry_example_day: entry() }),
+            });
+            expect(eventHubOverlapErrors(eventHub)).to.have.length(1);
+        });
+
+        // maxSupportedVersion is inclusive, so adjacent ranges end one release before the next starts.
+        it('adjacent ranges are accepted', () => {
+            const eventHub = eventHubWith({
+                eventHub001: subFeature({ webTelemetry_example_day: entry() }, { maxSupportedVersion: '1.9.0' }),
+                eventHub002: subFeature({ webTelemetry_example_day: entry() }, { minSupportedVersion: '1.10.0' }),
+            });
+            expect(eventHubOverlapErrors(eventHub)).to.deep.equal([]);
+        });
+
+        it('overlapping ranges are rejected', () => {
+            const eventHub = eventHubWith({
+                eventHub001: subFeature({ webTelemetry_example_day: entry() }, { maxSupportedVersion: '1.10.0' }),
+                eventHub002: subFeature({ webTelemetry_example_day: entry() }, { minSupportedVersion: '1.9.0' }),
+            });
+            expect(eventHubOverlapErrors(eventHub)).to.have.length(1);
+        });
+
+        it('one name in top-level settings and a subfeature is rejected', () => {
+            const eventHub = eventHubWith(
+                { eventHub001: subFeature({ webTelemetry_example_day: entry() }) },
+                { webTelemetry_example_day: entry() },
+            );
+            expect(eventHubOverlapErrors(eventHub)).to.have.length(1);
+        });
+
+        it('a disabled subfeature takes part', () => {
+            const eventHub = eventHubWith({
+                eventHub001: subFeature({ webTelemetry_example_day: entry() }),
+                eventHub002: { ...subFeature({ webTelemetry_example_day: entry() }), state: 'disabled' },
+            });
+            expect(eventHubOverlapErrors(eventHub)).to.have.length(1);
+        });
+
+        it('distinct names in unbounded subfeatures are accepted', () => {
+            const eventHub = eventHubWith({
+                eventHub001: subFeature({ webTelemetry_example_day: entry() }),
+                eventHub002: subFeature({ webTelemetry_example_week: entry() }),
+            });
+            expect(eventHubOverlapErrors(eventHub)).to.deep.equal([]);
+        });
+    });
+});
+
 describe('webInterferenceDetection interferenceTypes override merge', () => {
     // Android declares only its platform-specific interference types in its override; the build
     // must merge in the base types so the platform does not drift as base types change.
@@ -991,6 +1251,22 @@ describe('EventHub schema source rules', () => {
             const settings = immediateEntry({ template: 'data', dataKey: 'loginState' }, type);
             expect(validate(settings), formatErrors(validate.errors)).to.equal(true);
         }
+    });
+
+    it('accepts maxDelay on an immediate trigger', () => {
+        const settings = immediateEntry({ template: 'data', dataKey: 'loginState' }, 'immediate');
+        settings.telemetry.test_pixel_immediate.trigger.maxDelay = { seconds: 3600 };
+        expect(validate(settings), formatErrors(validate.errors)).to.equal(true);
+    });
+
+    it('rejects maxDelay on an immediate_v2 or period trigger', () => {
+        const immediateV2 = immediateEntry({ template: 'data', dataKey: 'loginState' }, 'immediate_v2');
+        immediateV2.telemetry.test_pixel_immediate.trigger.maxDelay = { seconds: 3600 };
+        expect(validate(immediateV2)).to.equal(false);
+
+        const period = periodEntry({ template: 'counter', source: 'someStream', buckets: { '0+': { gte: 0 } } });
+        period.telemetry.test_pixel_day.trigger.maxDelay = { seconds: 3600 };
+        expect(validate(period)).to.equal(false);
     });
 
     it('rejects an unknown immediate trigger spelling', () => {

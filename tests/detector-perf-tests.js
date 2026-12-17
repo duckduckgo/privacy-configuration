@@ -1,6 +1,7 @@
 import { expect } from 'chai';
 import fs from 'fs';
 import platforms from '../platforms.js';
+import { eventHubTelemetries } from '../util.js';
 
 const platformOutput = platforms.map((item) => item.replace('browsers/', 'extension-'));
 
@@ -103,27 +104,30 @@ function expectedEventTypes(settings, detectorGroups) {
 
 /**
  * Collect every eventHub source that consumes an event: parameter sources
- * (period counters/data) and immediate trigger sources.
+ * (period counters/data) and immediate trigger sources, in the eventHub
+ * feature's settings and every subfeature's.
  *
- * @param {Record<string, any> | undefined} telemetry
+ * @param {Record<string, any>} configBody
  * @returns {Map<string, string[]>} source → telemetry entry names
  */
-function collectSources(telemetry) {
+function collectSources(configBody) {
     const sources = new Map();
-    for (const [
-        entryName,
-        entry,
-    ] of Object.entries(telemetry ?? {})) {
-        if (IMMEDIATE_TRIGGER_TYPES.includes(entry.trigger?.type) && entry.trigger.source) {
-            const entries = sources.get(entry.trigger.source) ?? [];
-            entries.push(entryName);
-            sources.set(entry.trigger.source, entries);
-        }
-        for (const param of Object.values(entry.parameters ?? {})) {
-            if (!param.source) continue;
-            const entries = sources.get(param.source) ?? [];
-            entries.push(entryName);
-            sources.set(param.source, entries);
+    for (const { telemetry } of eventHubTelemetries(configBody)) {
+        for (const [
+            entryName,
+            entry,
+        ] of Object.entries(telemetry)) {
+            if (IMMEDIATE_TRIGGER_TYPES.includes(entry.trigger?.type) && entry.trigger.source) {
+                const entries = sources.get(entry.trigger.source) ?? [];
+                entries.push(entryName);
+                sources.set(entry.trigger.source, entries);
+            }
+            for (const param of Object.values(entry.parameters ?? {})) {
+                if (!param.source) continue;
+                const entries = sources.get(param.source) ?? [];
+                entries.push(entryName);
+                sources.set(param.source, entries);
+            }
         }
     }
     return sources;
@@ -185,7 +189,7 @@ describe('detectorPerf config tests', () => {
             });
 
             it('every emittable event type has an eventHub parameter source', () => {
-                const sources = collectSources(config.body.features?.eventHub?.settings?.telemetry);
+                const sources = collectSources(config.body);
                 for (const type of expectedEventTypes(settings, detectorGroups)) {
                     if (isAndroid && type === 'detectorPerf_severe') continue;
                     expect(sources.has(type)).to.equal(
@@ -197,7 +201,7 @@ describe('detectorPerf config tests', () => {
             });
 
             it('every detectorPerf eventHub source is an emittable event type (no stale entries)', () => {
-                const sources = collectSources(config.body.features?.eventHub?.settings?.telemetry);
+                const sources = collectSources(config.body);
                 const expected = expectedEventTypes(settings, detectorGroups);
                 for (const [
                     source,
@@ -225,15 +229,16 @@ describe('detectorPerf config tests', () => {
     it('android configs contain no immediate-trigger telemetry entries', () => {
         for (const config of latestConfigs) {
             if (!config.name.includes('android')) continue;
-            const telemetry = config.body.features?.eventHub?.settings?.telemetry ?? {};
-            for (const [
-                entryName,
-                entry,
-            ] of Object.entries(telemetry)) {
-                expect(entry.trigger?.type).to.not.be.oneOf(
-                    IMMEDIATE_TRIGGER_TYPES,
-                    `${config.name}: telemetry entry '${entryName}' uses an immediate trigger, which Android's EventHub parser rejects wholesale`,
-                );
+            for (const { path, telemetry } of eventHubTelemetries(config.body)) {
+                for (const [
+                    entryName,
+                    entry,
+                ] of Object.entries(telemetry)) {
+                    expect(entry.trigger?.type).to.not.be.oneOf(
+                        IMMEDIATE_TRIGGER_TYPES,
+                        `${config.name}: ${path} telemetry entry '${entryName}' uses an immediate trigger, which Android's EventHub parser rejects wholesale`,
+                    );
+                }
             }
         }
     });
