@@ -1,5 +1,5 @@
 ---
-globs: features/element-hiding.json,overrides/**/*.json
+globs: features/element-hiding.jsonc,overrides/**/*.jsonc
 alwaysApply: false
 description: Element hiding mitigation decision guide and rule type reference for privacy-configuration. Use this when working with element-hiding rules and mitigations.
 ---
@@ -8,7 +8,7 @@ description: Element hiding mitigation decision guide and rule type reference fo
 ## Schema & Configuration References
 
 - **Schema**: `schema/features/element-hiding.ts` - TypeScript type definitions
-- **Configuration**: `features/element-hiding.json` - Rule definitions and domain-specific overrides
+- **Configuration**: `features/element-hiding.jsonc` - Rule definitions and domain-specific overrides
 
 ## Type Definitions
 
@@ -90,7 +90,7 @@ When validation fails, provide clear, actionable error messages:
 
 ```
 ❌ **Element Hiding Validation Error**
-**File**: `features/element-hiding.json`
+**File**: `features/element-hiding.jsonc`
 **Location**: `domains[0].rules[0]`
 **Error**: Missing required field 'selector' for rule type 'hide-empty'
 **Fix**: Add `"selector": ".your-selector"` to the rule

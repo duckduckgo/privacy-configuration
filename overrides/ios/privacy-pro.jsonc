@@ -1,0 +1,397 @@
+{
+    "state": "enabled",
+    "features": {
+        "isLaunched": {
+            "state": "enabled",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 1
+                    },
+                    {
+                        "percent": 10
+                    },
+                    {
+                        "percent": 30
+                    },
+                    {
+                        "percent": 50
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            },
+            "minSupportedVersion": "7.114.1"
+        },
+        "isLaunchedOverride": {
+            "state": "disabled"
+        },
+        "isLaunchedROW": {
+            "state": "enabled",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 25
+                    },
+                    {
+                        "percent": 50
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            },
+            "minSupportedVersion": "7.149.1"
+        },
+        "allowPurchase": {
+            "state": "enabled"
+        },
+        "useUnifiedFeedback": {
+            "state": "enabled",
+            "minSupportedVersion": "7.136.0"
+        },
+        "setAccessTokenCookieForSubscriptionDomains": {
+            "state": "disabled",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 25
+                    },
+                    {
+                        "percent": 50
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            },
+            "minSupportedVersion": "7.148.0"
+        },
+        "privacyProAuthV2": {
+            "state": "enabled",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 5
+                    },
+                    {
+                        "percent": 10
+                    },
+                    {
+                        "percent": 50
+                    },
+                    {
+                        "percent": 75
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            },
+            "minSupportedVersion": "7.167.0"
+        },
+        "privacyProOnboardingPromotion": {
+            "state": "enabled",
+            "minSupportedVersion": "7.169.0"
+        },
+        "privacyProFreeTrial": {
+            "state": "enabled"
+        },
+        "privacyProFreeTrialJan25": {
+            "state": "enabled",
+            "targets": [
+                {
+                    "localeCountry": "US"
+                }
+            ],
+            "cohorts": [
+                {
+                    "name": "control",
+                    "weight": 0
+                },
+                {
+                    "name": "treatment",
+                    "weight": 1
+                }
+            ],
+            "minSupportedVersion": "7.157.0"
+        },
+        "monthlyFreeTrialExperiment": {
+            "state": "disabled",
+            "targets": [
+                {
+                    "localeCountry": "US"
+                }
+            ],
+            "cohorts": [
+                {
+                    "name": "control",
+                    "weight": 1
+                },
+                {
+                    "name": "treatment",
+                    "weight": 1
+                }
+            ],
+            "minSupportedVersion": "7.231.0"
+        },
+        "monthlyFreeTrialExperiment2": {
+            "state": "enabled",
+            "targets": [
+                {
+                    "localeCountry": "US"
+                }
+            ],
+            "cohorts": [
+                {
+                    "name": "treatment",
+                    "weight": 1
+                }
+            ],
+            "minSupportedVersion": "7.233.0"
+        },
+        "privacyProOnboardingCTAMarch25": {
+            "state": "enabled",
+            "targets": [
+                {
+                    "localeCountry": "US"
+                }
+            ],
+            "cohorts": [
+                {
+                    "name": "control",
+                    "weight": 0
+                },
+                {
+                    "name": "treatment",
+                    "weight": 1
+                }
+            ],
+            "minSupportedVersion": "7.163.0"
+        },
+        "subscriptionRebranding": {
+            "state": "enabled",
+            "minSupportedVersion": "7.181.0"
+        },
+        "paidAIChat": {
+            "state": "enabled",
+            "minSupportedVersion": "7.181.0"
+        },
+        "winBackOffer": {
+            "state": "enabled",
+            "minSupportedVersion": "7.195.0",
+            "targets": [
+                {
+                    "localeCountry": "US"
+                }
+            ]
+        },
+        "blackFridayCampaign": {
+            "state": "disabled",
+            "targets": [
+                {
+                    "localeCountry": "US"
+                }
+            ],
+            "settings": {
+                "discountPercent": "40"
+            }
+        },
+        "vpnMenuItem": {
+            "state": "enabled"
+        },
+        "authBackupToken": {
+            "state": "enabled",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 5
+                    },
+                    {
+                        "percent": 50
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            },
+            "minSupportedVersion": "7.249.0"
+        },
+        "tierMessagingEnabled": {
+            "state": "enabled",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 10
+                    },
+                    {
+                        "percent": 25
+                    },
+                    {
+                        "percent": 50
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            },
+            "minSupportedVersion": "7.199.0"
+        },
+        "allowProTierPurchase": {
+            "state": "enabled",
+            "minSupportedVersion": "7.210.0"
+        },
+        "performanceOptimizedPaywalls": {
+            "state": "enabled",
+            "minSupportedVersion": "7.242.0",
+            "cohorts": [
+                {
+                    "name": "treatment",
+                    "weight": 1
+                }
+            ],
+            "settings": {
+                "entryPoints": {
+                    "vpn": {
+                        "path": "/subscriptions/new/mobile/vpn"
+                    },
+                    "duckai": {
+                        "path": "/subscriptions/new/mobile/duckai"
+                    },
+                    "pir": {
+                        "path": "/subscriptions/new/mobile/pir"
+                    }
+                }
+            }
+        },
+        "subscriptionOnboardingFreeTrialsOct2026": {
+            "state": "enabled",
+            "targets": [
+                {
+                    "localeLanguage": "en",
+                    "localeCountry": "US"
+                }
+            ],
+            "cohorts": [
+                {
+                    "name": "control",
+                    "weight": 0
+                },
+                {
+                    "name": "treatment",
+                    "weight": 0
+                }
+            ],
+            "minSupportedVersion": "7.243.0"
+        },
+        "subscriptionOnboardingPaidSubsOct2026": {
+            "state": "enabled",
+            "targets": [
+                {
+                    "localeLanguage": "en",
+                    "localeCountry": "US"
+                }
+            ],
+            "cohorts": [
+                {
+                    "name": "control",
+                    "weight": 0
+                },
+                {
+                    "name": "treatment",
+                    "weight": 0
+                }
+            ],
+            "minSupportedVersion": "7.243.0"
+        },
+        "subscriptionOnboardingFreeTrialsNov2026": {
+            "state": "enabled",
+            "targets": [
+                {
+                    "localeLanguage": "en",
+                    "localeCountry": "US"
+                }
+            ],
+            "cohorts": [
+                {
+                    "name": "control",
+                    "weight": 1
+                },
+                {
+                    "name": "treatment",
+                    "weight": 1
+                }
+            ],
+            "minSupportedVersion": "7.246.0"
+        },
+        "subscriptionOnboardingPaidSubsNov2026": {
+            "state": "enabled",
+            "targets": [
+                {
+                    "localeLanguage": "en",
+                    "localeCountry": "US"
+                }
+            ],
+            "cohorts": [
+                {
+                    "name": "control",
+                    "weight": 1
+                },
+                {
+                    "name": "treatment",
+                    "weight": 1
+                }
+            ],
+            "minSupportedVersion": "7.246.0"
+        },
+        "onboardingVPNDownloadReasonExperiment": {
+            "state": "enabled",
+            "targets": [
+                {
+                    "localeLanguage": "en",
+                    "localeCountry": "US"
+                }
+            ],
+            "cohorts": [
+                {
+                    "name": "control",
+                    "weight": 1
+                },
+                {
+                    "name": "treatment",
+                    "weight": 1
+                }
+            ],
+            "minSupportedVersion": "7.249.0"
+        },
+        "subscriptionConcurrentExperiments": {
+            "state": "enabled"
+        },
+        "stripeInternationalSubscriptionWithdrawal": {
+            "state": "enabled",
+            "minSupportedVersion": "7.249.0"
+        },
+        "subscriptionCancellationFlow": {
+            "state": "enabled",
+            "minSupportedVersion": "7.247.0"
+        },
+        "authBackgroundTokenRefresh": {
+            "state": "enabled",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 5
+                    }
+                ]
+            },
+            "minSupportedVersion": "7.250.0"
+        },
+        "subscriptionWebViewAllowedDomains": {
+            "state": "enabled",
+            "settings": {
+                "additionalAllowedDomains": []
+            }
+        }
+    }
+}

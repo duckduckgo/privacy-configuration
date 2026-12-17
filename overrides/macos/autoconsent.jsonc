@@ -1,0 +1,67 @@
+{
+    "state": "enabled",
+    "exceptions": [
+        {
+            "domain": "mumsnet.com",
+            "reason": "https://github.com/duckduckgo/privacy-configuration/pull/5119"
+        }
+    ],
+    "features": {
+        "filterlist": {
+            "state": "disabled"
+        },
+        "popupMutationObserver": {
+            "state": "disabled"
+        },
+        "heuristicAction": {
+            "state": "enabled",
+            "cohorts": [
+                {
+                    "name": "treatment",
+                    "weight": 1
+                }
+            ]
+        },
+        "cookiePopupPreferenceSetting": {
+            "state": "enabled",
+            "minSupportedVersion": "1.198.0"
+        },
+        "cookiePopupOptInDialog": {
+            "state": "enabled",
+            "minSupportedVersion": "1.198.0",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 2
+                    },
+                    {
+                        "percent": 5
+                    },
+                    {
+                        "percent": 50
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            }
+        },
+        "heuristicHitTest": {
+            "state": "enabled",
+            "minSupportedVersion": "1.217.0",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 20
+                    },
+                    {
+                        "percent": 50
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            }
+        }
+    }
+}

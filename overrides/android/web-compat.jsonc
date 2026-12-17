@@ -1,0 +1,200 @@
+{
+    "state": "enabled",
+    "exceptions": [],
+    "settings": {
+        "conditionalChanges": [
+            {
+                "condition": {
+                    "injectName": "android-adsjs"
+                },
+                "patchSettings": [
+                    {
+                        "op": "add",
+                        "path": "/additionalCheck",
+                        "value": "disabled"
+                    }
+                ]
+            },
+            {
+                "condition": {
+                    "context": {
+                        "frame": true
+                    }
+                },
+                "patchSettings": [
+                    {
+                        "op": "add",
+                        "path": "/screenLock",
+                        "value": "disabled"
+                    },
+                    {
+                        "op": "add",
+                        "path": "/viewportWidth",
+                        "value": "disabled"
+                    }
+                ]
+            },
+            {
+                "condition": {
+                    "domain": "m.facebook.com"
+                },
+                "patchSettings": [
+                    {
+                        "op": "add",
+                        "path": "/cleanIframeValue",
+                        "value": {
+                            "state": "enabled"
+                        }
+                    }
+                ]
+            },
+            {
+                "condition": {
+                    "domain": "msn.com"
+                },
+                "patchSettings": [
+                    {
+                        "op": "add",
+                        "path": "/modifyLocalStorage/changes/-",
+                        "value": {
+                            "key": "continuousReadingOnAppState",
+                            "action": "delete"
+                        }
+                    }
+                ]
+            },
+            {
+                "condition": {
+                    "domain": "privacy-test-pages.site"
+                },
+                "patchSettings": [
+                    {
+                        "op": "add",
+                        "path": "/modifyLocalStorage/changes/-",
+                        "value": {
+                            "key": "keyToBeDeleted",
+                            "action": "delete"
+                        }
+                    }
+                ]
+            },
+            {
+                "condition": {
+                    "minSupportedVersion": 52680000
+                },
+                "patchSettings": [
+                    {
+                        "op": "replace",
+                        "path": "/permissionsPresent/state",
+                        "value": "enabled"
+                    }
+                ]
+            }
+        ],
+        "cleanIframeValue": {
+            "state": "disabled"
+        },
+        "notification": {
+            "state": "enabled"
+        },
+        "permissions": {
+            "state": "enabled",
+            "validPermissionNames": [
+                "geolocation",
+                "notifications",
+                "push",
+                "persistent-storage",
+                "midi",
+                "accelerometer",
+                "ambient-light-sensor",
+                "background-sync",
+                "bluetooth",
+                "camera",
+                "clipboard",
+                "device-info",
+                "gyroscope",
+                "magnetometer",
+                "microphone",
+                "speaker"
+            ],
+            "supportedPermissions": {
+                "geolocation": {},
+                "notifications": {},
+                "push": {
+                    "name": "notifications"
+                },
+                "midi": {},
+                "camera": {
+                    "name": "video_capture",
+                    "native": true
+                },
+                "microphone": {
+                    "name": "audio_capture",
+                    "native": true
+                },
+                "background-fetch": {
+                    "name": "background_fetch"
+                },
+                "background-sync": {
+                    "name": "background_sync"
+                },
+                "persistent-storage": {
+                    "name": "durable_storage"
+                },
+                "accelerometer": {
+                    "name": "sensors"
+                },
+                "gyroscope": {
+                    "name": "sensors"
+                },
+                "magnetometer": {
+                    "name": "sensors"
+                },
+                "screen-wake-lock": {
+                    "name": "screen_wake_lock"
+                },
+                "nfc": {},
+                "display-capture": {
+                    "name": "display_capture"
+                },
+                "clipboard-read": {
+                    "name": "clipboard_read"
+                },
+                "clipboard-write": {
+                    "name": "clipboard_write"
+                },
+                "payment-handler": {
+                    "name": "payment_handler"
+                },
+                "idle-detection": {
+                    "name": "idle_detection"
+                },
+                "periodic-background-sync": {
+                    "name": "periodic_background_sync"
+                },
+                "storage-access": {},
+                "window-management": {
+                    "name": "window_placement"
+                },
+                "window-placement": {
+                    "name": "window_placement"
+                }
+            }
+        },
+        "permissionsPresent": {
+            "state": "disabled"
+        },
+        "mediaSession": "enabled",
+        "presentation": "disabled",
+        "viewportWidth": "enabled",
+        "viewportWidthLegacy": "enabled",
+        "webShare": "enabled",
+        "screenLock": "enabled",
+        "plainTextViewPort": "enabled",
+        "passkeyDetection": "enabled",
+        "modifyLocalStorage": {
+            "state": "enabled",
+            "changes": []
+        }
+    }
+}

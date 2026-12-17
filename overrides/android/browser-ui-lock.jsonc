@@ -1,0 +1,33 @@
+{
+    "state": "enabled",
+    "minSupportedVersion": 52791000,
+    "exceptions": [],
+    "settings": {
+        "overflowTypes": [
+            "hidden",
+            "clip"
+        ],
+        "conditionalChanges": [
+            {
+                "condition": [
+                    {
+                        "urlPattern": "https://www.nytimes.com/games/*"
+                    },
+                    {
+                        "urlPattern": "https://www.merriam-webster.com/games/*"
+                    },
+                    {
+                        "urlPattern": "https://squigdle.com/*"
+                    }
+                ],
+                "patchSettings": [
+                    {
+                        "op": "add",
+                        "path": "/isLockedPage",
+                        "value": "enabled"
+                    }
+                ]
+            }
+        ]
+    }
+}
