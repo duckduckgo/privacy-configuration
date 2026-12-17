@@ -20,7 +20,7 @@ For how clients process rollouts, see [this Asana task](https://app.asana.com/0/
 
 ### Raise or disable from GitHub
 
-The [Rollout workflow](../.github/workflows/rollout.yml) runs `experiment.mjs` on the latest `main` and opens the PR for you. Only active members of the `duckduckgo/core` team can run it. Start it from **Run workflow** on the workflow's Actions page, or with `gh`:
+The [Rollout workflow](../.github/workflows/rollout.yml) runs `experiment.mjs` on the latest `main` and opens the PR for you. It stops callers who are not active members of the `duckduckgo/core` team. Its bot token lives in the `rollout` environment, which only runs from `main` can use. Start it from **Run workflow** on the workflow's Actions page, or with `gh`:
 
 ```sh
 gh workflow run rollout.yml -f platform=ios -f feature=iOSBrowserConfig -f subfeature=launchBackgroundTask -f percent=75
