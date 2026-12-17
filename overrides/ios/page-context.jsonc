@@ -1,0 +1,110 @@
+{
+    "state": "enabled",
+    "minSupportedVersion": "7.209.0",
+    "exceptions": [],
+    "settings": {
+        "additionalCheck": "enabled",
+        "includePageTypeSignals": "enabled",
+        "activeCaptureOnFirstMessage": "enabled",
+        "maxContentLength": 9500,
+        "mainContentSelector": "main, article, .content, .main, #content, #main",
+        "excludeSelectors": [
+            ".ad",
+            ".sidebar",
+            ".footer",
+            ".nav",
+            ".header",
+            ".banner",
+            ".popup"
+        ],
+        "conditionalChanges": [
+            {
+                "condition": {
+                    "domain": "nba.com"
+                },
+                "patchSettings": [
+                    {
+                        "op": "replace",
+                        "path": "/mainContentSelector",
+                        "value": "main"
+                    }
+                ]
+            },
+            {
+                "condition": {
+                    "domain": "reddit.com"
+                },
+                "patchSettings": [
+                    {
+                        "op": "add",
+                        "path": "/excludeSelectors/-",
+                        "value": "shreddit-comments-page-ad"
+                    }
+                ]
+            },
+            {
+                "condition": {
+                    "context": {
+                        "frame": true
+                    }
+                },
+                "patchSettings": [
+                    {
+                        "op": "add",
+                        "path": "/additionalCheck",
+                        "value": "disabled"
+                    }
+                ]
+            }
+        ],
+        "aiPageContextBlocklist": {
+            "pdf": {
+                "urlExtensions": [
+                    ".pdf"
+                ],
+                "contentTypes": [
+                    "application/pdf"
+                ]
+            },
+            "image": {
+                "urlExtensions": [
+                    ".png",
+                    ".jpg",
+                    ".jpeg",
+                    ".gif",
+                    ".webp",
+                    ".svg",
+                    ".bmp"
+                ],
+                "contentTypePrefixes": [
+                    "image/"
+                ]
+            },
+            "video": {
+                "urlExtensions": [
+                    ".mp4",
+                    ".webm",
+                    ".avi",
+                    ".mov",
+                    ".mkv"
+                ],
+                "contentTypePrefixes": [
+                    "video/"
+                ]
+            },
+            "audio": {
+                "urlExtensions": [
+                    ".mp3",
+                    ".wav",
+                    ".ogg",
+                    ".flac",
+                    ".aac",
+                    ".m4a"
+                ],
+                "contentTypePrefixes": [
+                    "audio/"
+                ]
+            }
+        }
+    }
+}

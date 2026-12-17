@@ -20,7 +20,7 @@ function fileNameToFeatureName(name) {
 describe('Build output validation', () => {
     describe('unprotected temporary merge', () => {
         const extractDomains = (exception) => exception.domain;
-        const override = loadJSON('overrides/extension-override.json');
+        const override = loadJSON('overrides/extension-override.jsonc');
         const config = loadJSON(`generated/v${CURRENT_CONFIG_VERSION}/extension-config.json`);
 
         [
@@ -30,7 +30,7 @@ describe('Build output validation', () => {
             'web-compat',
         ].forEach((featureFile) => {
             const feature = fileNameToFeatureName(featureFile);
-            const featureConfig = loadJSON(`features/${featureFile}.json`);
+            const featureConfig = loadJSON(`features/${featureFile}.jsonc`);
             it(`${feature} should include platform unprotectedTemporary exceptions`, () => {
                 const expected = override.unprotectedTemporary.map(extractDomains);
                 const actual = config.features[feature].exceptions.map(extractDomains);
@@ -59,7 +59,7 @@ describe('Build output validation', () => {
             'autofill',
         ].forEach((featureFile) => {
             const feature = fileNameToFeatureName(featureFile);
-            const featureConfig = loadJSON(`features/${featureFile}.json`);
+            const featureConfig = loadJSON(`features/${featureFile}.jsonc`);
 
             it(`${feature} should not include platform unprotectedTemporary exceptions`, () => {
                 const unprotected = new Set(override.unprotectedTemporary.map(extractDomains));
