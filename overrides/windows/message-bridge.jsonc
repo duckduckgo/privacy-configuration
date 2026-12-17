@@ -1,0 +1,65 @@
+{
+    "exceptions": [],
+    "settings": {
+        "aiChat": "disabled",
+        "subscriptions": "disabled",
+        "subscriptionPages": "disabled",
+        "serpSettings": "disabled",
+        "serp": "disabled",
+        "duckAiNativeStorage": "disabled",
+        "internalFeedback": "disabled",
+        "domains": [
+            {
+                "domain": "internalapps.duckduckgo.com",
+                "patchSettings": [
+                    {
+                        "op": "replace",
+                        "path": "/internalFeedback",
+                        "value": "enabled"
+                    }
+                ]
+            },
+            {
+                "domain": [
+                    "duckduckgo.com",
+                    "duck.co",
+                    "duck.ai"
+                ],
+                "patchSettings": [
+                    {
+                        "op": "replace",
+                        "path": "/aiChat",
+                        "value": "enabled"
+                    },
+                    {
+                        "op": "replace",
+                        "path": "/subscriptions",
+                        "value": "enabled"
+                    },
+                    {
+                        "op": "replace",
+                        "path": "/subscriptionPages",
+                        "value": "enabled"
+                    },
+                    {
+                        "op": "replace",
+                        "path": "/serpSettings",
+                        "value": "enabled"
+                    },
+                    {
+                        "op": "replace",
+                        "path": "/serp",
+                        "value": "enabled"
+                    },
+                    {
+                        "op": "replace",
+                        "path": "/duckAiNativeStorage",
+                        "value": "enabled"
+                    }
+                ]
+            }
+        ]
+    },
+    "state": "enabled",
+    "minSupportedVersion": "0.115.0"
+}

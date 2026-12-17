@@ -1,6 +1,7 @@
 import { expect } from 'chai';
-import { readdirSync } from 'node:fs';
-import { readJsoncFile } from '../util.js';
+import { existsSync, readdirSync } from 'node:fs';
+import { overrideFeatureDir, readJsoncFile } from '../util.js';
+import platforms from '../platforms.js';
 import { applyConditionalChanges } from '../scripts/config-conditions.mjs';
 import { findMergeableConditionalChanges, mergeConditionalChanges } from '../scripts/find-mergeable-conditional-changes.mjs';
 
@@ -217,14 +218,14 @@ describe('findMergeableConditionalChanges', () => {
 });
 
 describe('conditional changes in features and overrides', () => {
+    // Each file holds one feature: features/<feature>.jsonc and overrides/<platform>/<feature>.jsonc.
     for (const dir of [
         'features',
-        'overrides',
+        ...platforms.map((platform) => overrideFeatureDir(platform)).filter((dir) => existsSync(dir)),
     ]) {
-        for (const file of readdirSync(dir).filter((name) => name.endsWith('.json'))) {
+        for (const file of readdirSync(dir).filter((name) => name.endsWith('.jsonc'))) {
             it(`${dir}/${file} has no entries that could be merged into one`, () => {
-                const data = readJsoncFile(`${dir}/${file}`);
-                const features = dir === 'features' ? { [file.replace(/\.json$/, '')]: data } : (data.features ?? {});
+                const features = { [file.replace(/\.jsonc$/, '')]: readJsoncFile(`${dir}/${file}`) };
                 const found = Object.entries(features).flatMap(
                     ([
                         name,

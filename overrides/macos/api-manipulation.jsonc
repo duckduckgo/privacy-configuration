@@ -1,0 +1,45 @@
+{
+    "state": "enabled",
+    "exceptions": [],
+    "settings": {
+        "apiChanges": {},
+        "domains": [
+            {
+                // https://github.com/duckduckgo/privacy-configuration/pull/6497
+                "domain": "luna.amazon.com",
+                "patchSettings": [
+                    {
+                        "op": "add",
+                        "path": "/apiChanges/CefSharp",
+                        "value": {
+                            "type": "descriptor",
+                            "value": {
+                                "type": "object",
+                                "value": {}
+                            },
+                            "define": true
+                        }
+                    }
+                ]
+            },
+            {
+                // https://github.com/duckduckgo/privacy-configuration/pull/6761
+                "domain": "my.fedex.com",
+                "patchSettings": [
+                    {
+                        "op": "add",
+                        "path": "/apiChanges/adrum-disable",
+                        "value": {
+                            "type": "descriptor",
+                            "value": {
+                                "type": "boolean",
+                                "value": true
+                            },
+                            "define": true
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+}

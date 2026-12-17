@@ -23,7 +23,7 @@ async function simulate({
     reviews = [],
     requested = [],
     files = [
-        'overrides/windows-override.json',
+        'overrides/windows-override.jsonc',
     ],
     author = 'pr-author',
     headAuthor = 'pr-author',
@@ -248,7 +248,7 @@ describe('approvers workflow', () => {
                 review('daxtheduck', 'APPROVED', HEAD, 9),
             ],
             files: [
-                'overrides/windows-override.json',
+                'overrides/windows-override.jsonc',
                 'schema/features/a.ts',
             ],
         });
@@ -303,7 +303,7 @@ describe('approvers workflow', () => {
 
     it('leaves a PR dax opened to the people CODEOWNERS names', async () => {
         const files = [
-            'features/dax-updates.json',
+            'features/dax-updates.jsonc',
         ];
         expect(await simulate({ author: 'daxtheduck', files })).to.deep.equal([
             [

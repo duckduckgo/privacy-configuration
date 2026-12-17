@@ -1,10 +1,9 @@
 import { expect } from 'chai';
 import fs from 'fs';
-import path from 'path';
 import { createValidator, formatErrors } from './schema-validation.js';
 import platforms from './../platforms.js';
 import { immutableJSONPatch } from 'immutable-json-patch';
-import { getBaseFeatureConfigs, readJsoncFile } from '../util.js';
+import { getBaseFeatureConfigs, readJsoncFile, readPlatformOverride } from '../util.js';
 import { CURRENT_CONFIG_VERSION } from '../constants.js';
 
 const platformOutput = platforms.map((item) => item.replace('browsers/', 'extension-'));
@@ -126,7 +125,7 @@ describe('Config schema tests', () => {
                         continue;
                     }
                     const dasherizedFeatureName = featureName.replace(/([a-z0-9])([A-Z0-9])/g, '$1-$2').toLowerCase();
-                    const featureFile = `./features/${dasherizedFeatureName}.json`;
+                    const featureFile = `./features/${dasherizedFeatureName}.jsonc`;
                     const featureFileExists = fs.existsSync(featureFile);
                     // Only check for other platforms if the feature file does not exist
                     expect(!featureFileExists && featurePlatformUsage[featureName] > 1).to.be.equal(
@@ -212,8 +211,7 @@ describe('Config schema tests', () => {
     it('All subfeatures must be defined in their overrides files if they apply', () => {
         const baseFeatures = getBaseFeatureConfigs();
         for (const platform of platforms) {
-            const dirname = import.meta.dirname;
-            const overrideConfig = readJsoncFile(path.join(dirname, `/../overrides/${platform}-override.json`));
+            const overrideConfig = readPlatformOverride(platform);
             // Skip over extension platforms:
             if (platform.startsWith('browsers/')) {
                 continue;
@@ -743,7 +741,7 @@ describe('EventHub telemetry override merge', () => {
     // must merge in the base event-hub entries so the platform does not drift as base entries change.
     const windowsConfig = latestConfigs.find((c) => c.name === `${latestVersion}/windows-config.json`);
     const telemetry = windowsConfig?.body?.features?.eventHub?.settings?.telemetry || {};
-    const baseTelemetry = readJsoncFile('./features/event-hub.json').settings.telemetry;
+    const baseTelemetry = readJsoncFile('./features/event-hub.jsonc').settings.telemetry;
 
     it('inherits base telemetry entries not declared in the windows override', () => {
         for (const baseName of Object.keys(baseTelemetry)) {
@@ -761,7 +759,7 @@ describe('webInterferenceDetection interferenceTypes override merge', () => {
     // must merge in the base types so the platform does not drift as base types change.
     const androidConfig = latestConfigs.find((c) => c.name === `${latestVersion}/android-config.json`);
     const interferenceTypes = androidConfig?.body?.features?.webInterferenceDetection?.settings?.interferenceTypes || {};
-    const baseInterferenceTypes = readJsoncFile('./features/web-interference-detection.json').settings.interferenceTypes;
+    const baseInterferenceTypes = readJsoncFile('./features/web-interference-detection.jsonc').settings.interferenceTypes;
 
     it('inherits base interference types not declared in the android override', () => {
         for (const baseName of Object.keys(baseInterferenceTypes)) {
@@ -777,14 +775,14 @@ describe('webInterferenceDetection interferenceTypes override merge', () => {
 });
 
 describe('dbp revokedBundleSigningKeys', () => {
-    // Platform overrides of dbp.settings replace the base settings, so a key revoked in features/dbp.json
+    // Platform overrides of dbp.settings replace the base settings, so a key revoked in features/dbp.jsonc
     // must also be copied into any override that sets dbp.settings.
-    const baseRevokedKeys = readJsoncFile('./features/dbp.json').settings.revokedBundleSigningKeys;
+    const baseRevokedKeys = readJsoncFile('./features/dbp.jsonc').settings.revokedBundleSigningKeys;
     for (const config of [
         ...latestConfigs,
         ...previousConfigs,
     ]) {
-        it(`${config.name} has exactly the revoked keys in features/dbp.json`, () => {
+        it(`${config.name} has exactly the revoked keys in features/dbp.jsonc`, () => {
             const revokedKeys = config.body.features.dbp?.settings?.revokedBundleSigningKeys || [];
             expect(revokedKeys).to.have.members(baseRevokedKeys, `${config.name} revokedBundleSigningKeys`);
         });

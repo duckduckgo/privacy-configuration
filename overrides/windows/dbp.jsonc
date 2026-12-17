@@ -1,0 +1,63 @@
+{
+    "state": "enabled",
+    "features": {
+        "waitlistBetaActive": {
+            "state": "enabled"
+        },
+        "waitlist": {
+            "state": "disabled"
+        },
+        "freemium": {
+            "state": "enabled",
+            "minSupportedVersion": "0.140.1",
+            "targets": [
+                {
+                    "localeCountry": "US"
+                }
+            ],
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 20.0
+                    },
+                    {
+                        "percent": 100.0
+                    }
+                ]
+            }
+        },
+        "namedPipesConnection": {
+            "state": "enabled",
+            "minSupportedVersion": "0.146.5",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 5.0
+                    },
+                    {
+                        "percent": 10.0
+                    },
+                    {
+                        "percent": 50.0
+                    },
+                    {
+                        "percent": 100.0
+                    }
+                ]
+            }
+        },
+        "trackerBlocking": {
+            "state": "enabled"
+        },
+        "surrogates": {
+            "state": "enabled"
+        }
+    },
+    "settings": {
+        "daysBeforeSurvey": 0,
+        "betaEnding": true,
+        "betaEndingTitle": "Thanks for testing Personal Info Removal!",
+        "betaEndingDescription": "The free, beta period is ending soon."
+    },
+    "minSupportedVersion": "0.64.0"
+}

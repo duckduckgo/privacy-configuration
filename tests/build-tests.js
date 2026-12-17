@@ -1,4 +1,7 @@
 import { expect } from 'chai';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
 import {
     addAllowlistRule,
     addCnameEntriesToAllowlist,
@@ -8,6 +11,9 @@ import {
     mergeInterferenceTypes,
     renameEventHubImmediateTriggers,
     addHashToFeatures,
+    featureFileName,
+    featureKeyFromFileName,
+    readPlatformOverride,
 } from '../util.js';
 import { arrayWebDetectionBuckets } from '../web-detection-util.js';
 import { compatFunctions } from '../compatibility.js';
@@ -868,5 +874,88 @@ describe('arrayWebDetectionBuckets', () => {
                 ],
             }),
         ).to.throw('by name');
+    });
+});
+
+describe('per-feature override files', () => {
+    it('names a feature like its file in features/, else in kebab case', () => {
+        expect(featureKeyFromFileName('ai-chat.jsonc')).to.equal('aiChat');
+        expect(
+            featureFileName('aiChat', [
+                'ai-chat.jsonc',
+            ]),
+        ).to.equal('ai-chat.jsonc');
+        expect(featureFileName('newTabReturnHatch', [])).to.equal('new-tab-return-hatch.jsonc');
+    });
+
+    it('reads every platform, with each feature from its own file', () => {
+        for (const platform of platforms) {
+            const override = readPlatformOverride(platform);
+            expect(override.features, platform).to.be.an('object');
+        }
+        expect(readPlatformOverride('ios').features).to.have.property('aiChat');
+        expect(readPlatformOverride('ios').unprotectedTemporary).to.be.an('array');
+    });
+
+    describe('in a scratch repository', () => {
+        const cwd = process.cwd();
+        let dir = '';
+        beforeEach(() => {
+            dir = fs.mkdtempSync(path.join(os.tmpdir(), 'overrides-'));
+            fs.mkdirSync(path.join(dir, 'features'));
+            fs.mkdirSync(path.join(dir, 'overrides', 'ios'), { recursive: true });
+            fs.writeFileSync(path.join(dir, 'features', 'ai-chat.jsonc'), '{ "exceptions": [] }');
+            process.chdir(dir);
+        });
+        afterEach(() => {
+            process.chdir(cwd);
+            fs.rmSync(dir, { recursive: true, force: true });
+        });
+
+        it('merges the platform file with the feature files', () => {
+            fs.writeFileSync('overrides/ios-override.jsonc', '{ "unprotectedTemporary": [] }');
+            fs.writeFileSync('overrides/ios/ai-chat.jsonc', '// comment\n{ "state": "enabled" }');
+            fs.writeFileSync('overrides/ios/new-tab-return-hatch.jsonc', '{ "state": "disabled" }');
+            expect(readPlatformOverride('ios')).to.deep.equal({
+                unprotectedTemporary: [],
+                features: { aiChat: { state: 'enabled' }, newTabReturnHatch: { state: 'disabled' } },
+            });
+        });
+
+        it('refuses features left in the platform file', () => {
+            fs.writeFileSync('overrides/ios-override.jsonc', '{ "features": {} }');
+            expect(() => readPlatformOverride('ios')).to.throw('must not hold features');
+        });
+
+        it('refuses a file not named like the feature', () => {
+            fs.writeFileSync('overrides/ios/aiChat.jsonc', '{ "state": "enabled" }');
+            expect(() => readPlatformOverride('ios')).to.throw('should be named ai-chat.jsonc');
+        });
+
+        it('refuses anything but feature files', () => {
+            fs.writeFileSync('overrides/ios/notes.txt', '');
+            expect(() => readPlatformOverride('ios')).to.throw('overrides/ios/notes.txt is not a .jsonc file');
+        });
+
+        it('refuses .json files from before the rename to .jsonc', () => {
+            fs.writeFileSync('overrides/ios/ai-chat.json', '{ "state": "enabled" }');
+            expect(() => readPlatformOverride('ios')).to.throw('should be named overrides/ios/ai-chat.jsonc');
+        });
+
+        it('refuses a platform file from before the split', () => {
+            fs.writeFileSync('overrides/ios-override.json', '{ "features": {} }');
+            expect(() => readPlatformOverride('ios')).to.throw('should be named overrides/ios-override.jsonc');
+        });
+
+        it('ignores hidden files', () => {
+            fs.writeFileSync('overrides/ios-override.jsonc', '{}');
+            fs.writeFileSync('overrides/ios/.DS_Store', '');
+            fs.writeFileSync('overrides/ios/.ai-chat.jsonc.swp', '');
+            expect(readPlatformOverride('ios')).to.deep.equal({ features: {} });
+        });
+
+        it('refuses a platform with no overrides at all', () => {
+            expect(() => readPlatformOverride('macos')).to.throw('No overrides for macos');
+        });
     });
 });

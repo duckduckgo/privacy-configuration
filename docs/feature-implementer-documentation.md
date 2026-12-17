@@ -1,8 +1,8 @@
 # Adding a New Config Feature
 
 1. **Create Feature File**
-   - Copy `features/_template.json` to a new file in `features/`.
-   - The filename (e.g., `myFeature.json`) becomes the feature key (camelCased) in the output.
+   - Copy `features/_template.jsonc` to a new file in `features/`.
+   - The filename (e.g., `my-feature.jsonc`) becomes the feature key (camelCased) in the output.
 
 2. **Feature Structure**
    - Top-level features should be platform-agnostic and shareable.

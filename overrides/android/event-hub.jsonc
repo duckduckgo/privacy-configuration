@@ -1,0 +1,181 @@
+{
+    "state": "enabled",
+    "minSupportedVersion": 52720000,
+    "settings": {
+        "telemetry": {
+            "webTelemetry_youtubeInterference_day": {
+                "state": "enabled",
+                "trigger": {
+                    "period": {
+                        "days": 1
+                    }
+                },
+                "parameters": {
+                    "videoAd": {
+                        "template": "counter",
+                        "source": "youtube_videoAd",
+                        "buckets": {
+                            "0": { "gte": 0, "lt": 1 },
+                            "1": { "gte": 1, "lt": 2 },
+                            "2-5": { "gte": 2, "lt": 6 },
+                            "6-9": { "gte": 6, "lt": 10 },
+                            "10+": { "gte": 10 }
+                        }
+                    },
+                    "staticAd": {
+                        "template": "counter",
+                        "source": "youtube_staticAd",
+                        "buckets": {
+                            "0": { "gte": 0, "lt": 1 },
+                            "1": { "gte": 1, "lt": 2 },
+                            "2-5": { "gte": 2, "lt": 6 },
+                            "6-9": { "gte": 6, "lt": 10 },
+                            "10+": { "gte": 10 }
+                        }
+                    },
+                    "playabilityError": {
+                        "template": "counter",
+                        "source": "youtube_playabilityError",
+                        "buckets": {
+                            "0": { "gte": 0, "lt": 1 },
+                            "1": { "gte": 1, "lt": 2 },
+                            "2-5": { "gte": 2, "lt": 6 },
+                            "6-9": { "gte": 6, "lt": 10 },
+                            "10+": { "gte": 10 }
+                        }
+                    },
+                    "adBlocker": {
+                        "template": "counter",
+                        "source": "youtube_adBlocker",
+                        "buckets": {
+                            "0": { "gte": 0, "lt": 1 },
+                            "1": { "gte": 1, "lt": 2 },
+                            "2-5": { "gte": 2, "lt": 6 },
+                            "6-9": { "gte": 6, "lt": 10 },
+                            "10+": { "gte": 10 }
+                        }
+                    },
+                    "buffering": {
+                        "template": "counter",
+                        "source": "youtube_buffering",
+                        "buckets": {
+                            "0": { "gte": 0, "lt": 1 },
+                            "1": { "gte": 1, "lt": 2 },
+                            "2-5": { "gte": 2, "lt": 6 },
+                            "6-9": { "gte": 6, "lt": 10 },
+                            "10+": { "gte": 10 }
+                        }
+                    }
+                }
+            },
+            "webTelemetry_video_unavailable_day": {
+                "state": "enabled",
+                "trigger": {
+                    "period": {
+                        "days": 1
+                    }
+                },
+                "parameters": {
+                    "count": {
+                        "template": "counter",
+                        "source": "video_unavailable",
+                        "buckets": {
+                            "1": { "gte": 1, "lt": 2 },
+                            "2-3": { "gte": 2, "lt": 4 },
+                            "4-7": { "gte": 4, "lt": 8 },
+                            "8-14": { "gte": 8, "lt": 15 },
+                            "15-20": { "gte": 15, "lt": 21 },
+                            "21-39": { "gte": 21, "lt": 40 },
+                            "40+": { "gte": 40 }
+                        }
+                    }
+                }
+            },
+            "webTelemetry_video_unavailable_week": {
+                "state": "enabled",
+                "trigger": {
+                    "period": {
+                        "days": 7
+                    }
+                },
+                "parameters": {
+                    "count": {
+                        "template": "counter",
+                        "source": "video_unavailable",
+                        "buckets": {
+                            "1": { "gte": 1, "lt": 2 },
+                            "2-3": { "gte": 2, "lt": 4 },
+                            "4-7": { "gte": 4, "lt": 8 },
+                            "8-14": { "gte": 8, "lt": 15 },
+                            "15-20": { "gte": 15, "lt": 21 },
+                            "21-39": { "gte": 21, "lt": 40 },
+                            "40+": { "gte": 40 }
+                        }
+                    }
+                }
+            },
+            "webTelemetry_segmentSkip_errors_hour": {
+                "state": "enabled",
+                "trigger": {
+                    "period": {
+                        "hours": 1
+                    }
+                },
+                "parameters": {
+                    "buttonPlacementError": {
+                        "template": "counter",
+                        "source": "segmentSkip_buttonPlacementError",
+                        "buckets": {
+                            "1+": { "gte": 1 }
+                        }
+                    },
+                    "segmentHighlightError": {
+                        "template": "counter",
+                        "source": "segmentSkip_segmentHighlightError",
+                        "buckets": {
+                            "1+": { "gte": 1 }
+                        }
+                    },
+                    "segmentSkipError": {
+                        "template": "counter",
+                        "source": "segmentSkip_segmentSkipError",
+                        "buckets": {
+                            "1+": { "gte": 1 }
+                        }
+                    }
+                }
+            },
+            "webTelemetry_segmentSkip_errors_day": {
+                "state": "enabled",
+                "trigger": {
+                    "period": {
+                        "days": 1
+                    }
+                },
+                "parameters": {
+                    "buttonPlacementError": {
+                        "template": "counter",
+                        "source": "segmentSkip_buttonPlacementError",
+                        "buckets": {
+                            "1+": { "gte": 1 }
+                        }
+                    },
+                    "segmentHighlightError": {
+                        "template": "counter",
+                        "source": "segmentSkip_segmentHighlightError",
+                        "buckets": {
+                            "1+": { "gte": 1 }
+                        }
+                    },
+                    "segmentSkipError": {
+                        "template": "counter",
+                        "source": "segmentSkip_segmentSkipError",
+                        "buckets": {
+                            "1+": { "gte": 1 }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,81 @@
+{
+    "state": "enabled",
+    "exceptions": [],
+    "settings": {
+        "includeIframes": "disabled",
+        "includePageTypeSignals": "enabled",
+        "maxContentLength": 9500,
+        "excludeSelectors": [
+            ".ad",
+            ".sidebar",
+            ".footer",
+            ".nav",
+            ".header",
+            ".banner",
+            ".popup"
+        ],
+        "conditionalChanges": [
+            {
+                "condition": {
+                    "domain": "reddit.com"
+                },
+                "patchSettings": [
+                    {
+                        "op": "add",
+                        "path": "/excludeSelectors/-",
+                        "value": "shreddit-comments-page-ad"
+                    }
+                ]
+            }
+        ],
+        "aiPageContextBlocklist": {
+            "pdf": {
+                "urlExtensions": [
+                    ".pdf"
+                ],
+                "contentTypes": [
+                    "application/pdf"
+                ]
+            },
+            "image": {
+                "urlExtensions": [
+                    ".png",
+                    ".jpg",
+                    ".jpeg",
+                    ".gif",
+                    ".webp",
+                    ".svg",
+                    ".bmp"
+                ],
+                "contentTypePrefixes": [
+                    "image/"
+                ]
+            },
+            "video": {
+                "urlExtensions": [
+                    ".mp4",
+                    ".webm",
+                    ".avi",
+                    ".mov",
+                    ".mkv"
+                ],
+                "contentTypePrefixes": [
+                    "video/"
+                ]
+            },
+            "audio": {
+                "urlExtensions": [
+                    ".mp3",
+                    ".wav",
+                    ".ogg",
+                    ".flac",
+                    ".aac",
+                    ".m4a"
+                ],
+                "contentTypePrefixes": [
+                    "audio/"
+                ]
+            }
+        }
+    }
+}

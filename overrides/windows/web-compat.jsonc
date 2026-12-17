@@ -1,0 +1,44 @@
+{
+    "state": "enabled",
+    "settings": {
+        "passkeyDetection": "disabled",
+        "modifyCookies": {
+            "state": "enabled",
+            "changes": []
+        },
+        "enumerateDevices": {
+            "state": "enabled",
+            "timeoutMs": 300000
+        },
+        "domains": [
+            {
+                "domain": "asana.com",
+                "patchSettings": [
+                    {
+                        "op": "add",
+                        "path": "/modifyCookies/changes/-",
+                        "value": {
+                            "key": "is_ms_teams_iframe",
+                            "action": "delete"
+                        }
+                    }
+                ]
+            },
+            {
+                "domain": [
+                    "meet.google.com",
+                    "teams.microsoft.com",
+                    "teams.live.com",
+                    "teams.cloud.microsoft"
+                ],
+                "patchSettings": [
+                    {
+                        "op": "replace",
+                        "path": "/enumerateDevices",
+                        "value": "disabled"
+                    }
+                ]
+            }
+        ]
+    }
+}
