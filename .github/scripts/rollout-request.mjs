@@ -13,7 +13,7 @@ import { PLATFORMS } from '../../scripts/config-conditions.mjs';
  * @property {string} operation - rollout or disable
  * @property {string} percent - required for rollout, empty for disable
  * @property {string} requester - GitHub login of the person who ran the workflow
- * @property {string} runId - makes the branch name unique
+ * @property {string} runId - run id and attempt, such as 123456-1, which make the branch name unique
  * @property {string} runUrl
  *
  * @typedef {{ argv: string[], branch: string, title: string, body: string }} Plan
@@ -33,7 +33,7 @@ export function buildPlan({ platform, feature, subfeature, operation, percent, r
     if (!KEY.test(feature)) throw new Error(`Feature must be a key of letters, digits and underscores: ${feature}`);
     if (!KEY.test(subfeature)) throw new Error(`Subfeature must be a key of letters, digits and underscores: ${subfeature}`);
     if (!LOGIN.test(requester)) throw new Error(`Requester is not a GitHub login: ${requester}`);
-    if (!/^\d+$/.test(runId)) throw new Error(`Run id must be a number: ${runId}`);
+    if (!/^\d+-\d+$/.test(runId)) throw new Error(`Run id must be <run id>-<attempt>: ${runId}`);
 
     const target = `${feature}.${subfeature}`;
     let argv;

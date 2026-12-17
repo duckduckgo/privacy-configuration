@@ -9,7 +9,7 @@ const RAISE = {
     operation: 'rollout',
     percent: '75',
     requester: 'octo-cat',
-    runId: '123456',
+    runId: '123456-2',
     runUrl: 'https://github.com/duckduckgo/privacy-configuration/actions/runs/123456',
 };
 const DISABLE = { ...RAISE, operation: 'disable', percent: '' };
@@ -28,7 +28,7 @@ describe('buildPlan', () => {
             '75',
         ]);
         expect(plan.title).to.equal('ios: roll out iOSBrowserConfig.launchBackgroundTask to 75%');
-        expect(plan.branch).to.equal('rollout/ios/iOSBrowserConfig/launchBackgroundTask-rollout-123456');
+        expect(plan.branch).to.equal('rollout/ios/iOSBrowserConfig/launchBackgroundTask-rollout-123456-2');
         expect(plan.body).to.include('@octo-cat');
         expect(plan.body).to.include(RAISE.runUrl);
         expect(plan.body).to.include(
@@ -54,7 +54,7 @@ describe('buildPlan', () => {
             'ios',
         ]);
         expect(plan.title).to.equal('ios: disable iOSBrowserConfig.launchBackgroundTask');
-        expect(plan.branch).to.equal('rollout/ios/iOSBrowserConfig/launchBackgroundTask-disable-123456');
+        expect(plan.branch).to.equal('rollout/ios/iOSBrowserConfig/launchBackgroundTask-disable-123456-2');
         expect(plan.body).to.include('needs a human review');
     });
 
@@ -76,6 +76,7 @@ describe('buildPlan', () => {
         'an unknown operation': { ...RAISE, operation: 'enable' },
         'a requester that is not a login': { ...RAISE, requester: 'a b' },
         'a run id that is not a number': { ...RAISE, runId: '1/../x' },
+        'a run id with no attempt': { ...RAISE, runId: '123456' },
     };
     for (const [
         name,
