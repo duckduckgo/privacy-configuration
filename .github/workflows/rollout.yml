@@ -1,0 +1,122 @@
+# Rollout
+#
+# Raises a subfeature's rollout or disables it on one platform, from typed inputs only.
+# scripts/experiment.mjs makes the edit on the latest main, and the bot account opens the PR,
+# so the usual checks and dax's auto-approval of rollout raises apply. Disables need a human review.
+#
+# Only active members of the duckduckgo/core team can run it.
+# The ROLLOUT_BOT_PAT secret belongs to the bot account. It needs read:org to check team membership,
+# and write access to this repository's contents and pull requests.
+
+name: Rollout
+
+on:
+    workflow_dispatch:
+        inputs:
+            platform:
+                description: Platform
+                required: true
+                type: choice
+                options:
+                    - android
+                    - ios
+                    - macos
+                    - windows
+                    - extension
+            feature:
+                description: Parent feature, such as iOSBrowserConfig
+                required: true
+                type: string
+            subfeature:
+                description: Subfeature, such as launchBackgroundTask
+                required: true
+                type: string
+            operation:
+                description: Raise the rollout or disable the subfeature
+                required: true
+                type: choice
+                default: rollout
+                options:
+                    - rollout
+                    - disable
+            percent:
+                description: New rollout percent (rollout only)
+                required: false
+                type: string
+            dry_run:
+                description: Print the change and open no PR
+                required: false
+                type: boolean
+                default: false
+
+jobs:
+    rollout:
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+        steps:
+            - name: Check the caller is in duckduckgo/core
+              env:
+                  GH_TOKEN: ${{ secrets.ROLLOUT_BOT_PAT }}
+                  ACTOR: ${{ github.triggering_actor }}
+              run: |
+                  # A 404 means the caller is not a member.
+                  state=$(gh api "orgs/duckduckgo/teams/core/memberships/$ACTOR" --jq .state 2>/dev/null || true)
+                  if [[ "$state" != "active" ]]; then
+                    echo "::error::$ACTOR is not an active member of duckduckgo/core, or ROLLOUT_BOT_PAT cannot read:org."
+                    exit 1
+                  fi
+
+            - uses: actions/checkout@v6
+              with:
+                  ref: main
+                  # The bot token makes the push trigger the PR checks.
+                  token: ${{ secrets.ROLLOUT_BOT_PAT }}
+            - name: Use Node.js
+              uses: actions/setup-node@v6
+              with:
+                  node-version-file: .nvmrc
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Edit the config
+              id: edit
+              env:
+                  PLATFORM: ${{ inputs.platform }}
+                  FEATURE: ${{ inputs.feature }}
+                  SUBFEATURE: ${{ inputs.subfeature }}
+                  OPERATION: ${{ inputs.operation }}
+                  PERCENT: ${{ inputs.percent }}
+                  REQUESTER: ${{ github.triggering_actor }}
+                  RUN_ID: ${{ github.run_id }}
+                  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+                  PR_BODY_FILE: ${{ runner.temp }}/rollout-pr-body.md
+              run: |
+                  node .github/scripts/rollout-request.mjs
+                  if git diff --quiet; then
+                    echo "::notice::Nothing changed, so no PR was opened."
+                    echo "changed=false" >> "$GITHUB_OUTPUT"
+                  else
+                    echo "changed=true" >> "$GITHUB_OUTPUT"
+                  fi
+
+            - name: Show the change (dry run)
+              if: steps.edit.outputs.changed == 'true' && inputs.dry_run
+              run: git diff
+
+            - name: Open the PR
+              if: steps.edit.outputs.changed == 'true' && !inputs.dry_run
+              env:
+                  GH_TOKEN: ${{ secrets.ROLLOUT_BOT_PAT }}
+                  REQUESTER: ${{ github.triggering_actor }}
+                  BRANCH: ${{ steps.edit.outputs.branch }}
+                  TITLE: ${{ steps.edit.outputs.title }}
+                  PR_BODY_FILE: ${{ runner.temp }}/rollout-pr-body.md
+              run: |
+                  git config user.name "github-actions[bot]"
+                  git config user.email "github-actions[bot]@users.noreply.github.com"
+                  git switch -c "$BRANCH"
+                  git commit -a -m "$TITLE" --author "$REQUESTER <$REQUESTER@users.noreply.github.com>"
+                  git push origin "$BRANCH"
+                  url=$(gh pr create --base main --head "$BRANCH" --title "$TITLE" --body-file "$PR_BODY_FILE")
+                  echo "Opened $url" >> "$GITHUB_STEP_SUMMARY"
