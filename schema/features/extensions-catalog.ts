@@ -7,6 +7,8 @@ export type CatalogExtension = CuratedExtension & {
     order?: number;
     // Brand name without the store's marketing suffix (e.g. `1Password`). Clients fall back to `name`.
     shortName?: string;
+    // ID of the same extension on addons.mozilla.org, if it has a Firefox version (e.g. `{446900e4-71c2-419f-a6a7-df9c091e268b}`).
+    firefoxId?: string;
 };
 
 // Sub-feature keys are extension names (e.g. `bitwarden`). Clients only read the keys they know about.
