@@ -3441,11 +3441,11 @@
                 ]
             },
             // Fires each Admiral detector's own event after `admiralAdwall`, so an experiment can measure them separately. The
-            // actions are a sequence, which C-S-S supports from 19.0.0. Releases before 20.4.0 don't read
-            // `minContentScopeScriptsVersion`, so they skip this patch.
+            // actions are a sequence, which needs C-S-S 19.0.0, but C-S-S only reads `minContentScopeScriptsVersion` from 20.4.0,
+            // so this patch applies from 20.4.0.
             {
                 "condition": {
-                    "minContentScopeScriptsVersion": "19.0.0"
+                    "minContentScopeScriptsVersion": "20.4.0"
                 },
                 "patchSettings": [
                     {
