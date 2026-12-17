@@ -36,6 +36,8 @@
  *   runNames: Map<string, StaticType>,
  *   detectorNames: Map<string, StaticType>,
  *   collected: Map<string, StaticType>,
+ *   restrictedApis: Set<string>,
+ *   restrictedExprs: unknown[],
  * }} Context
  *
  * `functionApis` holds the expressions whose `api` may read a method as a function: `args`
@@ -44,6 +46,9 @@
  * `runNames` holds the run names a `define` may have bound at the point of the walk, with the type
  * of each value that can be bound. `detectorNames` holds the type of each detector name, from every
  * `define` of it in the detector, as the walk before gathered them into `collected`.
+ *
+ * `restrictedApis` holds the RESTRICTED_APIS names the detector is registered for, and `restrictedExprs`
+ * the `api` bodies it is registered for, in which it may use the restricted names each body reads.
  */
 
 /** @type {Scope} */
@@ -93,5 +98,7 @@ export function newContext() {
         runNames: new Map(),
         detectorNames: new Map(),
         collected: new Map(),
+        restrictedApis: new Set(),
+        restrictedExprs: [],
     };
 }

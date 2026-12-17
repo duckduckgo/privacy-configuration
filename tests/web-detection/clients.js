@@ -228,15 +228,16 @@ export function clientStates(configBody, version) {
  * @param {Record<string, any>} configBody
  * @param {Platform} platform
  * @param {Version} version
+ * @param {Partial<ClientState>} [pinned] - state the release fixes in every view, such as the C-S-S release it carries
  * @returns {Array<{ label: string, injectName: string, detectors: Record<string, Record<string, any>>, failed: unknown[] }>}
  */
-export function clientViews(configBody, platform, version) {
+export function clientViews(configBody, platform, version, pinned = {}) {
     const settings = configBody.features?.webDetection?.settings;
     if (!settings) return [];
     const states = clientStates(configBody, version);
     return PLATFORM_INJECT_NAMES[platform].flatMap((injectName) =>
         states.map(({ label, state }) => {
-            const view = applyConditionalChanges(settings, { ...state, injectName, version }, { requireTargets: true });
+            const view = applyConditionalChanges(settings, { ...state, ...pinned, injectName, version }, { requireTargets: true });
             return {
                 label: [
                     `${injectName} ${version}`,

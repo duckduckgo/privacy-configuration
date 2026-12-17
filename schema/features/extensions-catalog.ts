@@ -5,6 +5,8 @@ import { CuratedExtension } from './extension-management';
 export type CatalogExtension = CuratedExtension & {
     // Position in the catalog, ascending. Entries without one sort last.
     order?: number;
+    // Brand name without the store's marketing suffix (e.g. `1Password`). Clients fall back to `name`.
+    shortName?: string;
 };
 
 // Sub-feature keys are extension names (e.g. `bitwarden`). Clients only read the keys they know about.

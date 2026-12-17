@@ -67,6 +67,8 @@ export type ConditionBlock = {
     injectName?: string;
     minSupportedVersion?: number | string;
     maxSupportedVersion?: number | string;
+    // A C-S-S release, such as "19.0.0". C-S-S reads this from 20.4.0, and earlier releases fail any block that names it.
+    minContentScopeScriptsVersion?: string;
     internal?: boolean;
     preview?: boolean;
     context?: {

@@ -1,3 +1,4 @@
+import { expect } from 'chai';
 import {
     expectActionsError,
     expectActionsValid,
@@ -12,6 +13,26 @@ import {
     fontsStatus,
     itAll,
 } from './fixtures.js';
+import { API_ALLOWLIST } from './validator/grammar.js';
+import { RESTRICTED_API_DETECTORS, RESTRICTED_API_LIST, RESTRICTED_APIS, restrictedNamesIn } from './validator/restricted-apis.js';
+import { validateDetector } from './validator/validate.js';
+
+/**
+ * A detector that checks a name on `window`.
+ *
+ * @param {string} name
+ */
+const windowReader = (name) => ({
+    match: {
+        api: {
+            path: 'Reflect.has',
+            args: [
+                { api: 'window' },
+                name,
+            ],
+        },
+    },
+});
 
 describe('webDetection config tests', () => {
     describe('validateDetector (self-test)', () => {
@@ -135,6 +156,140 @@ describe('webDetection config tests', () => {
                 });
                 expectError('reads the method "performance.getEntriesByType" without calling it', {
                     api: { path: 'performance', field: 'getEntriesByType.length' },
+                    is: {},
+                });
+            });
+
+            it('admits a restricted name only in a detector registered for it', () => {
+                const registry = {
+                    'g.reader': [
+                        'window',
+                    ],
+                };
+                expect(validateDetector(windowReader('_flag'), 'detectors.g.reader', registry)).to.deep.equal([]);
+                for (const path of [
+                    'detectors.g.other',
+                    '$',
+                ]) {
+                    expect(validateDetector(windowReader('_flag'), path, registry).join('\n')).to.include(
+                        "which is the global object, and RESTRICTED_API_DETECTORS doesn't register this detector for it",
+                    );
+                }
+            });
+
+            it('checks a registered restricted name is read as the kind RESTRICTED_APIS records', () => {
+                const errors = validateDetector({ match: { api: { path: 'window', args: [] }, is: {} } }, 'detectors.g.reader', {
+                    'g.reader': [
+                        'window',
+                    ],
+                });
+                expect(errors.join('\n')).to.include('calls "window", which API_ALLOWLIST records as a property');
+            });
+
+            it('admits a restricted name in a registered expression only where the expression is written exactly so', () => {
+                /** @param {unknown[]} args */
+                const has = (...args) => ({
+                    api: {
+                        path: 'Reflect.has',
+                        args: [
+                            { api: 'window' },
+                            ...args,
+                        ],
+                    },
+                });
+                const registry = {
+                    'g.check': [
+                        has('_flag'),
+                    ],
+                };
+                /** @param {Record<string, unknown>} detector */
+                const check = (detector, path = 'detectors.g.check') => validateDetector(detector, path, registry).join('\n');
+                const unregistered = "RESTRICTED_API_DETECTORS doesn't register this detector for it";
+                expect(check({ match: has('_flag') })).to.equal('');
+                expect(check({ match: has('admiral') })).to.include(unregistered);
+                expect(
+                    check({
+                        match: {
+                            all: [
+                                has('_flag'),
+                                has('admiral'),
+                            ],
+                        },
+                    }),
+                ).to.include(unregistered);
+                expect(check({ match: has('_flag', 1) })).to.include(unregistered);
+                expect(check({ match: has('_flag'), actions: { define: { global: { api: 'window' } } } })).to.include(unregistered);
+                expect(check({ match: has('_flag') }, 'detectors.g.other')).to.include(unregistered);
+            });
+
+            it('keeps restricted names off API_ALLOWLIST, and registers detectors only for them', () => {
+                expect(RESTRICTED_API_LIST.length).to.equal(Object.keys(RESTRICTED_APIS).length, 'RESTRICTED_API_LIST repeats a name');
+                expect(Object.keys(RESTRICTED_APIS).filter((name) => Object.hasOwn(API_ALLOWLIST, name))).to.deep.equal([]);
+                const unknown = Object.entries(RESTRICTED_API_DETECTORS).flatMap(
+                    ([
+                        key,
+                        entries,
+                    ]) =>
+                        entries.flatMap((entry) => {
+                            if (typeof entry !== 'string') {
+                                return restrictedNamesIn(entry.api).length > 0
+                                    ? []
+                                    : [
+                                          `${key}: an expression that reads no restricted name`,
+                                      ];
+                            }
+                            return Object.hasOwn(RESTRICTED_APIS, entry)
+                                ? []
+                                : [
+                                      `${key}: ${entry}`,
+                                  ];
+                        }),
+                );
+                expect(unknown).to.deep.equal([]);
+            });
+
+            it('restricts the global object', () => {
+                expectActionsError(`"window", which ${RESTRICTED_APIS.window.reason}`, {
+                    define: {
+                        has: {
+                            api: {
+                                path: 'Reflect.has',
+                                args: [
+                                    { api: 'window' },
+                                    'admiral',
+                                ],
+                            },
+                        },
+                    },
+                });
+            });
+
+            itAll('reads a namespace only before another name', () => {
+                expectValid({
+                    api: {
+                        path: 'Number.isNaN',
+                        args: [
+                            1,
+                        ],
+                    },
+                    is: false,
+                });
+                expectError('reads the namespace "Reflect" as a value', {
+                    api: {
+                        path: 'Reflect.has',
+                        args: [
+                            { api: 'Reflect' },
+                            'has',
+                        ],
+                    },
+                    is: true,
+                });
+                expectError('reads the namespace "Math" as a value', { api: 'Math', is: {} });
+                expectError('calls "Number", which API_ALLOWLIST records as a namespace', {
+                    api: {
+                        path: 'Number',
+                        args: [],
+                    },
                     is: {},
                 });
             });
