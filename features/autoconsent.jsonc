@@ -2708,7 +2708,7 @@
                 "#opt-in .optin #optin--acceptAll",
                 "#opt-in #optin--rejectAll, #opt-in #optin--onlyNeeded",
                 ".cookie-consent-banner__dialog .v-card-actions button.v-btn--variant-elevated ~ button.v-btn--variant-outlined",
-                ".consent-overlay",
+                "#cookies-info:has(> button.close-cookies-info)",
                 "div.consent[role=dialog]",
                 "div.consent[role=dialog] .consent-main-buttons .consent-decline-all",
                 ".cookie-consent-banner__dialog input[type=checkbox][value=marketing]",
@@ -4713,6 +4713,25 @@
                 ".cookieConsentSection #cookieConsentBtn",
                 "#cookies-message-container #cookies-message",
                 "#cookies-message-container #accept-cookies-checkbox",
+                "#cookies-info > button.close-cookies-info",
+                "#cookies-info",
+                ".cookiebanner--minimal",
+                ".cookiebanner [data-consent=\"acceptSelection\"], .cookiebanner .cookiebanner__buttons [data-consent=\"deny\"]",
+                ".cookiebanner .cookiebanner__buttons [data-consent=\"deny\"]",
+                ".pr-cookie-notice-wrap",
+                "#cookie-consent.cookie-banner:has(#btn-accept-all.cookie-banner__button)",
+                "#cookie-consent.cookie-banner .cookie-banner__cta > a.cookie-banner__settings[href*=\"#cookie\"] ~ #btn-accept-all.cookie-banner__button",
+                "#cookie-consent.cookie-banner",
+                ".pr-cookie-notice-wrap #btn-cookie-allow",
+                "#pr-cookie-notice",
+                ".pr-cookie-notice-wrap #btn-cookie-decline",
+                ".pr-cookie-notice-wrap button[x-on\\:click*=\"Setting\"]",
+                "#pr-cookie-setting-bar .pr-actions-buttons button[x-text*=\"declineButtonConfig\"]",
+                "#tripla-cookie-consent",
+                "#tripla-cookie-consent button",
+                "vwfm-cookie-disclaimer",
+                "vwfm-cookie-disclaimer button",
+                ".consent-overlay:has(+ div.consent[role=dialog])",
                 "body > div#iubenda-cs-banner > div:not([id]) > div:not([id]) > div:not([id]) > div:nth-child(5):not([id]) > div:nth-child(2):not([id]) > button:nth-child(1):not([id])",
                 "body > div#app > div#app > div:not([id]) > div:not([id]) > div:not([id]) > div:not([id]) > div:nth-child(3):not([id]) > div:not([id]) > button:nth-child(1):not([id]) > div:not([id])",
                 ".banner button.btn.secondary",
@@ -4764,25 +4783,6 @@
                 "#onetrust-banner-sdk,#onetrust-pc-sdk",
                 "#onetrust-reject-all-handler",
                 "#onetrust-pc-btn-handler",
-                "#__next section.z-gdpr > button",
-                "div[role=dialog][class*=\"CookieWindow_\"]",
-                "div[role=dialog][class*=\"CookieWindow_\"] button[class*=\"cookieWindowClose\"]",
-                ".cookie-policy, .elem-cookie-policy",
-                ".cookie-policy .cookie-policy__close, .elem-cookie-policy .elem-cookie-policy__close",
-                ".cookie-policy:not(.cookie-policy__hidden), .elem-cookie-policy:not(.cookie-policy__hidden)",
-                ".cookie-policy:not(.cookie-policy__hidden) .cookie-policy__close, .elem-cookie-policy:not(.cookie-policy__hidden) .elem-cookie-policy__close",
-                "#cp-wrapper",
-                "#cp-wrapper #cp-small",
-                "#cp-small button[onclick*='cp-large']",
-                "#cp-large",
-                "#cp-large input[type=checkbox]:checked:not([disabled])",
-                "#cp-large form > input[type=button]:not([onclick*='setConsentAll'])",
-                "[data-testid=\"CookieBannerConditionalWrapper\"]",
-                "[data-testid=\"CookieBannerConditionalWrapper\"] [class*=\"rejectLink\"]",
-                "#cookieConsent #cookieOptions #denyCookies",
-                "#cookieConsent #showOptions",
-                "#cookieOptions #denyCookies",
-                ".consent-banner .consent-banner__actions button.basic-button",
                 ".consent-banner__actions button.basic-button.secondary",
                 ".consent-modal__footer button.basic-button.secondary",
                 ".consent-modal .base-modal__body a",
@@ -6068,7 +6068,7 @@
                 ".show-cookies-modal .cookies-modal #cookies-reject",
                 "#cookiesConfirmDiv",
                 "#cookiesConfirmDiv span[onclick]",
-                "#cookies-info",
+                "bb-cookies-wc .bb-cookies",
                 "#cookies-info > .main-container > button",
                 "#cookies-info.active",
                 "xpath///div[@role='dialog']//h2[normalize-space(.)='We value your privacy']",
@@ -8015,7 +8015,60 @@
                 ".cookie-consent:has(> .cookie-text + .cookie-agree:last-child)",
                 ".cookie-consent > .cookie-text + .cookie-agree:last-child",
                 "wr-cookie-banner .cookie-banner-container",
-                "wr-cookie-banner .cookie-banner-container .button fa-icon"
+                "wr-cookie-banner .cookie-banner-container .button fa-icon",
+                "bb-cookies-wc",
+                "bb-cookies-wc .bb-cookies .buttons > button:first-of-type",
+                "bb-cookies-modal .option > .itens:last-of-type",
+                "bb-cookies-modal .action button[data-bb-rotulo='OK']",
+                ".consent-overlay:has(> .consent-card[role=dialog])",
+                ".consent-overlay > .consent-card[role=dialog]",
+                ".consent-overlay > .consent-card.consent-notice",
+                ".consent-overlay > .consent-card .consent-close",
+                ".cts-cookie-banner",
+                ".cts-cookie-banner .cts-cookie-button:not(.cts-cookie-button-accept)",
+                "#cookie-innstillinger .cts-cookie-actions button[type=button]:first-child",
+                ".gdpr-context-wrap",
+                ".j-one-cookie",
+                ".gdpr-context-wrap .gdpr-wrapper-operate-disable, .j-one-cookie .j-oneCookieDisable",
+                ".gdpr-context-wrap .gdpr-bg, .j-one-cookie",
+                ".gdpr-wrapper-operate-disable",
+                ".disableall-content-operate-cancel",
+                ".j-oneCookieDisable",
+                ".j-two-cookie .j-twoCookieDisable",
+                ".cookie-toast",
+                "#cookie-info .use-of-cookie--no",
+                "#cw-controls #cwc-accept, .manage-cookie-sticky-banner .icon_close",
+                "#cw-controls #cwc-accept, .manage-cookie-sticky-banner",
+                ".manage-cookie-sticky-banner .icon_close",
+                "html:not(.no-js) .manage-cookie-sticky-banner .icon_close",
+                "#__next section.z-gdpr > button",
+                "div[role=dialog][class*=\"CookieWindow_\"]",
+                "div[role=dialog][class*=\"CookieWindow_\"] button[class*=\"cookieWindowClose\"]",
+                ".cookie-policy, .elem-cookie-policy",
+                ".cookie-policy .cookie-policy__close, .elem-cookie-policy .elem-cookie-policy__close",
+                ".cookie-policy:not(.cookie-policy__hidden), .elem-cookie-policy:not(.cookie-policy__hidden)",
+                ".cookie-policy:not(.cookie-policy__hidden) .cookie-policy__close, .elem-cookie-policy:not(.cookie-policy__hidden) .elem-cookie-policy__close",
+                "#cp-wrapper",
+                "#cp-wrapper #cp-small",
+                "#cp-small button[onclick*='cp-large']",
+                "#cp-large",
+                "#cp-large input[type=checkbox]:checked:not([disabled])",
+                "#cp-large form > input[type=button]:not([onclick*='setConsentAll'])",
+                "[data-testid=\"CookieBannerConditionalWrapper\"]",
+                "[data-testid=\"CookieBannerConditionalWrapper\"] [class*=\"rejectLink\"]",
+                "#cookieConsent #cookieOptions #denyCookies",
+                "#cookieConsent #showOptions",
+                "#cookieOptions #denyCookies",
+                ".consent-banner .consent-banner__actions button.basic-button",
+                ".cookie-notice[aria-label='Cookies']",
+                ".cookie-notice[aria-label='Cookies'] button",
+                "xpath///div[@id='__next']/div[contains(@class,'chakra-stack')][.//p[contains(., 'bruker cookies')]][.//button]",
+                "#__next > .chakra-stack:first-child:has(button)",
+                "#cookie-banner.cookie",
+                "#cookie-banner.cookie #accept-all",
+                "[data-testid=cookie-compliance-banner]",
+                "[data-testid=cookie-compliance-banner] button:not([data-testid])",
+                "[data-modal-footer] div:has(~ div [data-testid=cookie-banner-allow-all-button]) > button"
             ],
             "r": [
                 [
@@ -11965,6 +12018,33 @@
                 ],
                 [
                     1,
+                    "bip-cookies-info",
+                    1,
+                    "",
+                    22,
+                    [
+                        2052
+                    ],
+                    [
+                        {
+                            "e": 4057
+                        }
+                    ],
+                    [
+                        {
+                            "v": 4057
+                        }
+                    ],
+                    [
+                        {
+                            "h": 4058
+                        }
+                    ],
+                    [],
+                    {}
+                ],
+                [
+                    1,
                     "black-solution",
                     2,
                     "",
@@ -13007,32 +13087,45 @@
                     22,
                     [
                         1536,
+                        4059,
                         1537
                     ],
                     [
                         {
-                            "e": 1538
+                            "e": 4060
                         }
                     ],
                     [
                         {
-                            "v": 1538
+                            "v": 4060
                         }
                     ],
                     [
                         {
                             "if": {
-                                "e": 1539
+                                "e": 4061
                             },
                             "then": [
                                 {
-                                    "all": true,
-                                    "k": 1540
+                                    "c": 4061
+                                }
+                            ],
+                            "else": [
+                                {
+                                    "if": {
+                                        "e": 1539
+                                    },
+                                    "then": [
+                                        {
+                                            "all": true,
+                                            "k": 1540
+                                        }
+                                    ]
+                                },
+                                {
+                                    "c": 1538
                                 }
                             ]
-                        },
-                        {
-                            "c": 1538
                         }
                     ],
                     [],
@@ -13086,6 +13179,10 @@
                         {
                             "negated": true,
                             "e": 40
+                        },
+                        {
+                            "negated": true,
+                            "e": 4062
                         },
                         {
                             "any": [
@@ -34491,6 +34588,33 @@
                 ],
                 [
                     1,
+                    "nst-gdpr-consent",
+                    1,
+                    "",
+                    22,
+                    [
+                        4063
+                    ],
+                    [
+                        {
+                            "e": 4064
+                        }
+                    ],
+                    [
+                        {
+                            "v": 4065
+                        }
+                    ],
+                    [
+                        {
+                            "h": 4065
+                        }
+                    ],
+                    [],
+                    {}
+                ],
+                [
+                    1,
                     "nttpc-cookie-agree",
                     2,
                     "",
@@ -36768,52 +36892,98 @@
                     [],
                     [
                         {
-                            "e": 2155
-                        }
-                    ],
-                    [
-                        {
-                            "v": 2155
-                        },
-                        {
-                            "negated": true,
-                            "e": 2552
+                            "any": [
+                                {
+                                    "e": 2155
+                                },
+                                {
+                                    "e": 4066
+                                }
+                            ]
                         }
                     ],
                     [
                         {
                             "if": {
-                                "e": 2157
+                                "e": 4067
                             },
                             "then": [
                                 {
-                                    "c": 2157
+                                    "v": 2155
+                                },
+                                {
+                                    "negated": true,
+                                    "e": 2552
                                 }
                             ],
                             "else": [
                                 {
-                                    "c": 2158
-                                },
-                                {
-                                    "wv": 2578
-                                },
+                                    "v": 4066
+                                }
+                            ]
+                        }
+                    ],
+                    [
+                        {
+                            "if": {
+                                "e": 4067
+                            },
+                            "then": [
                                 {
                                     "if": {
-                                        "e": 2159
+                                        "e": 2157
                                     },
                                     "then": [
                                         {
-                                            "k": 2159
+                                            "c": 2157
                                         }
                                     ],
                                     "else": [
                                         {
-                                            "all": true,
-                                            "optional": true,
-                                            "k": 2588
+                                            "c": 2158
                                         },
                                         {
-                                            "c": 2592
+                                            "wv": 2578
+                                        },
+                                        {
+                                            "if": {
+                                                "e": 2159
+                                            },
+                                            "then": [
+                                                {
+                                                    "k": 2159
+                                                }
+                                            ],
+                                            "else": [
+                                                {
+                                                    "all": true,
+                                                    "optional": true,
+                                                    "k": 2588
+                                                },
+                                                {
+                                                    "c": 2592
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ],
+                            "else": [
+                                {
+                                    "if": {
+                                        "e": 4068
+                                    },
+                                    "then": [
+                                        {
+                                            "c": 4068
+                                        }
+                                    ],
+                                    "else": [
+                                        {
+                                            "c": 4069
+                                        },
+                                        {
+                                            "c": 4070
                                         }
                                     ]
                                 }
@@ -44211,6 +44381,33 @@
                 ],
                 [
                     1,
+                    "tripla",
+                    1,
+                    "",
+                    22,
+                    [
+                        4071
+                    ],
+                    [
+                        {
+                            "e": 4072
+                        }
+                    ],
+                    [
+                        {
+                            "v": 4072
+                        }
+                    ],
+                    [
+                        {
+                            "h": 4071
+                        }
+                    ],
+                    [],
+                    {}
+                ],
+                [
+                    1,
                     "truendo",
                     2,
                     "",
@@ -45835,6 +46032,33 @@
                 ],
                 [
                     1,
+                    "visma-gat",
+                    2,
+                    "",
+                    22,
+                    [
+                        4073
+                    ],
+                    [
+                        {
+                            "e": 4073
+                        }
+                    ],
+                    [
+                        {
+                            "v": 4073
+                        }
+                    ],
+                    [
+                        {
+                            "c": 4074
+                        }
+                    ],
+                    [],
+                    {}
+                ],
+                [
+                    1,
                     "visualreality",
                     2,
                     "",
@@ -46020,7 +46244,7 @@
                     "",
                     22,
                     [
-                        2052,
+                        4075,
                         2053
                     ],
                     [
@@ -48682,12 +48906,12 @@
                     [],
                     [
                         {
-                            "e": 4057
+                            "e": 4076
                         }
                     ],
                     [
                         {
-                            "v": 4057
+                            "v": 4076
                         }
                     ],
                     [
@@ -48695,7 +48919,7 @@
                             "wait": 500
                         },
                         {
-                            "c": 4057
+                            "c": 4076
                         }
                     ],
                     [],
@@ -48710,12 +48934,12 @@
                     [],
                     [
                         {
-                            "e": 4058
+                            "e": 4077
                         }
                     ],
                     [
                         {
-                            "v": 4058
+                            "v": 4077
                         }
                     ],
                     [
@@ -48723,7 +48947,7 @@
                             "wait": 500
                         },
                         {
-                            "c": 4058
+                            "c": 4077
                         }
                     ],
                     [],
@@ -48738,17 +48962,17 @@
                     [],
                     [
                         {
-                            "e": 4059
+                            "e": 4078
                         }
                     ],
                     [
                         {
-                            "v": 4059
+                            "v": 4078
                         }
                     ],
                     [
                         {
-                            "c": 4059
+                            "c": 4078
                         }
                     ],
                     [],
@@ -48761,21 +48985,21 @@
                     "^https?://(www\\.)?bmedonline\\.es/",
                     11,
                     [
-                        4060
+                        4079
                     ],
                     [
                         {
-                            "e": 4061
+                            "e": 4080
                         }
                     ],
                     [
                         {
-                            "v": 4060
+                            "v": 4079
                         }
                     ],
                     [
                         {
-                            "c": 4062
+                            "c": 4081
                         }
                     ],
                     [],
@@ -48790,17 +49014,17 @@
                     [],
                     [
                         {
-                            "e": 4063
+                            "e": 4082
                         }
                     ],
                     [
                         {
-                            "v": 4063
+                            "v": 4082
                         }
                     ],
                     [
                         {
-                            "c": 4064
+                            "c": 4083
                         }
                     ],
                     [],
@@ -48815,17 +49039,17 @@
                     [],
                     [
                         {
-                            "e": 4065
+                            "e": 4084
                         }
                     ],
                     [
                         {
-                            "v": 4065
+                            "v": 4084
                         }
                     ],
                     [
                         {
-                            "c": 4065
+                            "c": 4084
                         }
                     ],
                     [],
@@ -48840,12 +49064,12 @@
                     [],
                     [
                         {
-                            "e": 4066
+                            "e": 4085
                         }
                     ],
                     [
                         {
-                            "v": 4066
+                            "v": 4085
                         },
                         {
                             "eval": "EVAL_IFRAME_SHOWN"
@@ -48853,18 +49077,18 @@
                     ],
                     [
                         {
-                            "c": 4066
+                            "c": 4085
                         },
                         {
                             "wait": 1000
                         },
                         {
                             "if": {
-                                "v": 4066
+                                "v": 4085
                             },
                             "then": [
                                 {
-                                    "k": 4066
+                                    "k": 4085
                                 }
                             ]
                         }
@@ -48881,23 +49105,23 @@
                     [],
                     [
                         {
-                            "e": 4067
+                            "e": 4086
                         }
                     ],
                     [
                         {
-                            "v": 4067
+                            "v": 4086
                         }
                     ],
                     [
                         {
-                            "wv": 4068
+                            "wv": 4087
                         },
                         {
                             "wait": 500
                         },
                         {
-                            "k": 4067
+                            "k": 4086
                         }
                     ],
                     [],
@@ -48912,12 +49136,12 @@
                     [],
                     [
                         {
-                            "e": 4069
+                            "e": 4088
                         }
                     ],
                     [
                         {
-                            "v": 4069
+                            "v": 4088
                         },
                         {
                             "eval": "EVAL_IFRAME_SHOWN"
@@ -48925,7 +49149,7 @@
                     ],
                     [
                         {
-                            "c": 4069
+                            "c": 4088
                         }
                     ],
                     [],
@@ -48938,22 +49162,22 @@
                     "^https://([a-z0-9-]+\\.)*figma\\.com/",
                     11,
                     [
-                        4070,
-                        4071
+                        4089,
+                        4090
                     ],
                     [
                         {
-                            "e": 4072
+                            "e": 4091
                         }
                     ],
                     [
                         {
-                            "v": 4073
+                            "v": 4092
                         }
                     ],
                     [
                         {
-                            "c": 4074
+                            "c": 4093
                         }
                     ],
                     [],
@@ -48979,21 +49203,21 @@
                     [
                         {
                             "if": {
-                                "e": 4075
+                                "e": 4094
                             },
                             "then": [
                                 {
-                                    "c": 4075
+                                    "c": 4094
                                 }
                             ],
                             "else": [
                                 {
                                     "if": {
-                                        "e": 4076
+                                        "e": 4095
                                     },
                                     "then": [
                                         {
-                                            "k": 4076
+                                            "k": 4095
                                         }
                                     ],
                                     "else": [
@@ -49024,47 +49248,47 @@
                     "^https://plus\\.gmx\\.com/lt(?:[?#]|$)",
                     1,
                     [
-                        4077
+                        4096
                     ],
                     [
                         {
-                            "e": 4077
+                            "e": 4096
                         }
                     ],
                     [
                         {
-                            "v": 4078
+                            "v": 4097
                         }
                     ],
                     [
                         {
                             "if": {
-                                "e": 4079
+                                "e": 4098
                             },
                             "then": [
                                 {
-                                    "c": 4079
+                                    "c": 4098
                                 }
                             ],
                             "else": [
                                 {
                                     "if": {
-                                        "e": 4080
+                                        "e": 4099
                                     },
                                     "then": [
                                         {
-                                            "c": 4080
+                                            "c": 4099
                                         },
                                         {
-                                            "wv": 4081
+                                            "wv": 4100
                                         },
                                         {
-                                            "c": 4081
+                                            "c": 4100
                                         }
                                     ],
                                     "else": [
                                         {
-                                            "c": 4081
+                                            "c": 4100
                                         }
                                     ]
                                 }
@@ -49083,7 +49307,7 @@
                     [],
                     [
                         {
-                            "e": 4082
+                            "e": 4101
                         },
                         {
                             "eval": "EVAL_MERCADOLIBRE_CROSS_ORIGIN_PARENT"
@@ -49091,31 +49315,31 @@
                     ],
                     [
                         {
-                            "v": 4082
+                            "v": 4101
                         }
                     ],
                     [
                         {
                             "timeout": 10000,
-                            "w": 4083
+                            "w": 4102
                         },
                         {
                             "if": {
-                                "e": 4084
+                                "e": 4103
                             },
                             "then": [
                                 {
                                     "all": true,
                                     "retry": 5,
                                     "retryInterval": 500,
-                                    "c": 4084
+                                    "c": 4103
                                 }
                             ]
                         },
                         {
                             "check": "none",
                             "timeout": 3000,
-                            "wv": 4084
+                            "wv": 4103
                         },
                         {
                             "eval": "EVAL_MERCADOLIBRE_SAVE"
@@ -49135,39 +49359,39 @@
                     [],
                     [
                         {
-                            "e": 4085
+                            "e": 4104
                         }
                     ],
                     [
                         {
-                            "v": 4085
+                            "v": 4104
                         }
                     ],
                     [
                         {
                             "if": {
-                                "v": 4086
+                                "v": 4105
                             },
                             "then": [
                                 {
-                                    "k": 4086
+                                    "k": 4105
                                 }
                             ],
                             "else": [
                                 {
                                     "retry": 10,
-                                    "c": 4085
+                                    "c": 4104
                                 },
                                 {
-                                    "w": 4087
+                                    "w": 4106
                                 },
                                 {
                                     "all": true,
                                     "optional": true,
-                                    "k": 4088
+                                    "k": 4107
                                 },
                                 {
-                                    "c": 4089
+                                    "c": 4108
                                 }
                             ]
                         }
@@ -49184,33 +49408,33 @@
                     [],
                     [
                         {
-                            "e": 4090
+                            "e": 4109
                         }
                     ],
                     [
                         {
-                            "v": 4091
+                            "v": 4110
                         }
                     ],
                     [
                         {
                             "if": {
-                                "v": 4092
+                                "v": 4111
                             },
                             "then": [
                                 {
-                                    "k": 4092
+                                    "k": 4111
                                 }
                             ],
                             "else": [
                                 {
-                                    "k": 4090
+                                    "k": 4109
                                 },
                                 {
-                                    "wv": 4093
+                                    "wv": 4112
                                 },
                                 {
-                                    "c": 4094
+                                    "c": 4113
                                 }
                             ]
                         }
@@ -49225,36 +49449,36 @@
                     "^https?://([\\w-]+\\.)*roundshot\\.com/",
                     11,
                     [
-                        4095
+                        4114
                     ],
                     [
                         {
-                            "e": 4096
+                            "e": 4115
                         }
                     ],
                     [
                         {
-                            "v": 4096
+                            "v": 4115
                         }
                     ],
                     [
                         {
                             "if": {
-                                "e": 4097
+                                "e": 4116
                             },
                             "then": [
                                 {
-                                    "k": 4097
+                                    "k": 4116
                                 }
                             ]
                         },
                         {
-                            "c": 4098
+                            "c": 4117
                         },
                         {
                             "timeout": 2000,
                             "check": "none",
-                            "wv": 4099
+                            "wv": 4118
                         }
                     ],
                     [],
@@ -49299,7 +49523,7 @@
                     [],
                     [
                         {
-                            "e": 4100
+                            "e": 4119
                         }
                     ],
                     [
@@ -49330,17 +49554,17 @@
                     [],
                     [
                         {
-                            "e": 4101
+                            "e": 4120
                         }
                     ],
                     [
                         {
-                            "v": 4102
+                            "v": 4121
                         }
                     ],
                     [
                         {
-                            "c": 4102
+                            "c": 4121
                         }
                     ],
                     [],
@@ -49355,20 +49579,20 @@
                     [],
                     [
                         {
-                            "e": 4103
+                            "e": 4122
                         },
                         {
-                            "e": 4104
+                            "e": 4123
                         }
                     ],
                     [
                         {
-                            "v": 4104
+                            "v": 4123
                         }
                     ],
                     [
                         {
-                            "c": 4104
+                            "c": 4123
                         }
                     ],
                     [],
@@ -49391,22 +49615,22 @@
                     [
                         {
                             "check": "any",
-                            "v": 4105
+                            "v": 4124
                         }
                     ],
                     [
                         {
                             "if": {
-                                "v": 4106
+                                "v": 4125
                             },
                             "then": [
                                 {
-                                    "k": 4106
+                                    "k": 4125
                                 }
                             ],
                             "else": [
                                 {
-                                    "c": 4107
+                                    "c": 4126
                                 },
                                 {
                                     "c": 1382
@@ -53774,6 +53998,39 @@
                 ],
                 [
                     1,
+                    "bb.com.br",
+                    2,
+                    "^https?://(\\w+\\.)?bb\\.com\\.br/",
+                    22,
+                    [
+                        5412
+                    ],
+                    [
+                        {
+                            "e": 7360
+                        }
+                    ],
+                    [
+                        {
+                            "v": 5412
+                        }
+                    ],
+                    [
+                        {
+                            "c": 7361
+                        },
+                        {
+                            "c": 7362
+                        },
+                        {
+                            "c": 7363
+                        }
+                    ],
+                    [],
+                    {}
+                ],
+                [
+                    1,
                     "bbc.com",
                     2,
                     "^https://(www\\.)?bbc\\.(com|co\\.uk)/",
@@ -54523,6 +54780,48 @@
                         },
                         {
                             "c": 4222
+                        }
+                    ],
+                    [],
+                    {}
+                ],
+                [
+                    1,
+                    "bobswatches",
+                    2,
+                    "^https?://(www\\.)?bobswatches\\.com/",
+                    22,
+                    [
+                        7364
+                    ],
+                    [
+                        {
+                            "e": 7365
+                        }
+                    ],
+                    [
+                        {
+                            "v": 7365
+                        },
+                        {
+                            "eval": "EVAL_BOBSWATCHES_READY"
+                        }
+                    ],
+                    [
+                        {
+                            "if": {
+                                "e": 7366
+                            },
+                            "then": [
+                                {
+                                    "eval": "EVAL_BOBSWATCHES_DENY"
+                                }
+                            ],
+                            "else": [
+                                {
+                                    "c": 7367
+                                }
+                            ]
                         }
                     ],
                     [],
@@ -55925,6 +56224,40 @@
                     [
                         {
                             "c": 5075
+                        }
+                    ],
+                    [],
+                    {}
+                ],
+                [
+                    1,
+                    "christianiateaterscene",
+                    0,
+                    "^https?://(\\w+\\.)?christianiateaterscene\\.no/",
+                    10,
+                    [],
+                    [
+                        {
+                            "e": 7368
+                        }
+                    ],
+                    [
+                        {
+                            "v": 7368
+                        }
+                    ],
+                    [
+                        {
+                            "c": 7369
+                        },
+                        {
+                            "c": 7370
+                        },
+                        {
+                            "check": "none",
+                            "timeout": 2000,
+                            "optional": true,
+                            "wv": 7368
                         }
                     ],
                     [],
@@ -57912,6 +58245,61 @@
                 ],
                 [
                     1,
+                    "dhgate",
+                    2,
+                    "^https?://(\\w+\\.)?dhgate\\.com/",
+                    10,
+                    [
+                        7371,
+                        7372
+                    ],
+                    [
+                        {
+                            "e": 7373
+                        }
+                    ],
+                    [
+                        {
+                            "check": "any",
+                            "v": 7374
+                        }
+                    ],
+                    [
+                        {
+                            "if": {
+                                "e": 7375
+                            },
+                            "then": [
+                                {
+                                    "k": 7375
+                                },
+                                {
+                                    "c": 7376
+                                }
+                            ],
+                            "else": [
+                                {
+                                    "k": 7377
+                                },
+                                {
+                                    "wv": 7378
+                                },
+                                {
+                                    "k": 7378
+                                },
+                                {
+                                    "timeout": 1000,
+                                    "optional": true,
+                                    "wv": 7379
+                                }
+                            ]
+                        }
+                    ],
+                    [],
+                    {}
+                ],
+                [
+                    1,
                     "diag.pl",
                     2,
                     "^https?://(\\w+\\.)?diag\\.pl/",
@@ -58053,7 +58441,7 @@
                     1,
                     "dinelpris",
                     0,
-                    "^https?://(www\\.)?dinelpris\\.dk/",
+                    "^https?://(www\\.)?(dinelpris|billigtbredbaand)\\.dk/",
                     22,
                     [
                         6241
@@ -59607,6 +59995,33 @@
                 ],
                 [
                     1,
+                    "erlenbach-ch",
+                    2,
+                    "^https?://(www\\.)?erlenbach\\.ch/",
+                    22,
+                    [
+                        5778
+                    ],
+                    [
+                        {
+                            "e": 7380
+                        }
+                    ],
+                    [
+                        {
+                            "v": 5778
+                        }
+                    ],
+                    [
+                        {
+                            "c": 7380
+                        }
+                    ],
+                    [],
+                    {}
+                ],
+                [
+                    1,
                     "erli-pl",
                     2,
                     "^https?://(\\w+\\.)?erli\\.pl/",
@@ -60294,27 +60709,48 @@
                     ],
                     [
                         {
-                            "e": 5727
+                            "e": 7381
                         }
                     ],
                     [
                         {
-                            "v": 5727
+                            "v": 7382
                         }
                     ],
                     [
                         {
                             "if": {
-                                "e": 5728
+                                "e": 5727
                             },
                             "then": [
                                 {
-                                    "c": 5728
+                                    "if": {
+                                        "e": 5728
+                                    },
+                                    "then": [
+                                        {
+                                            "c": 5728
+                                        }
+                                    ],
+                                    "else": [
+                                        {
+                                            "c": 5729
+                                        }
+                                    ]
                                 }
-                            ],
-                            "else": [
+                            ]
+                        },
+                        {
+                            "if": {
+                                "e": 7383
+                            },
+                            "then": [
                                 {
-                                    "c": 5729
+                                    "timeout": 10000,
+                                    "w": 7384
+                                },
+                                {
+                                    "eval": "EVAL_FAPHOUSE_STICKY_CLOSE"
                                 }
                             ]
                         }
@@ -62196,7 +62632,7 @@
                     "^https?://([\\w-]+\\.)*gov\\.pl/",
                     22,
                     [
-                        5412
+                        4058
                     ],
                     [
                         {
@@ -62210,7 +62646,7 @@
                     ],
                     [
                         {
-                            "h": 5412
+                            "h": 4058
                         }
                     ],
                     [],
@@ -64121,7 +64557,7 @@
                     "^https?://(www\\.)?instytutkryptografii\\.pl/",
                     22,
                     [
-                        4060
+                        4079
                     ],
                     [
                         {
@@ -64130,12 +64566,12 @@
                     ],
                     [
                         {
-                            "v": 4061
+                            "v": 4080
                         }
                     ],
                     [
                         {
-                            "c": 4061
+                            "c": 4080
                         }
                     ],
                     [],
@@ -64731,7 +65167,7 @@
                     ],
                     [
                         {
-                            "e": 4108
+                            "e": 7385
                         }
                     ],
                     [
@@ -64754,27 +65190,27 @@
                     "^https?://(www\\.)?japanpost\\.jp/",
                     22,
                     [
-                        4109
+                        7386
                     ],
                     [
                         {
-                            "e": 4109
+                            "e": 7386
                         }
                     ],
                     [
                         {
-                            "v": 4109
+                            "v": 7386
                         }
                     ],
                     [
                         {
                             "retry": 5,
                             "retryInterval": 500,
-                            "c": 4110
+                            "c": 7387
                         },
                         {
                             "check": "none",
-                            "wv": 4109
+                            "wv": 7386
                         }
                     ],
                     [],
@@ -64787,21 +65223,21 @@
                     "^https?://(\\w+\\.)?jaxa\\.jp/",
                     22,
                     [
-                        4111
+                        7388
                     ],
                     [
                         {
-                            "e": 4112
+                            "e": 7389
                         }
                     ],
                     [
                         {
-                            "v": 4113
+                            "v": 7390
                         }
                     ],
                     [
                         {
-                            "c": 4114
+                            "c": 7391
                         }
                     ],
                     [],
@@ -64814,37 +65250,37 @@
                     "^https?://(www\\.)?jetpens\\.com/",
                     22,
                     [
-                        4115
+                        7392
                     ],
                     [
                         {
-                            "e": 4116
+                            "e": 7393
                         }
                     ],
                     [
                         {
-                            "v": 4115
+                            "v": 7392
                         }
                     ],
                     [
                         {
-                            "c": 4117
+                            "c": 7394
                         },
                         {
-                            "wv": 4118
+                            "wv": 7395
                         },
                         {
                             "all": true,
                             "optional": true,
-                            "k": 4119
+                            "k": 7396
                         },
                         {
-                            "k": 4120
+                            "k": 7397
                         },
                         {
                             "check": "none",
                             "timeout": 2000,
-                            "wv": 4115
+                            "wv": 7392
                         }
                     ],
                     [],
@@ -64993,27 +65429,27 @@
                     "^https?://(\\w+\\.)?joom\\.com/",
                     22,
                     [
-                        4121
+                        7398
                     ],
                     [
                         {
-                            "e": 4122
+                            "e": 7399
                         }
                     ],
                     [
                         {
-                            "v": 4121
+                            "v": 7398
                         }
                     ],
                     [
                         {
-                            "c": 4122
+                            "c": 7399
                         },
                         {
                             "check": "none",
                             "timeout": 2000,
                             "optional": true,
-                            "wv": 4121
+                            "wv": 7398
                         }
                     ],
                     [],
@@ -65030,7 +65466,7 @@
                     ],
                     [
                         {
-                            "e": 4123
+                            "e": 7400
                         }
                     ],
                     [
@@ -65040,13 +65476,13 @@
                     ],
                     [
                         {
-                            "c": 4124
+                            "c": 7401
                         },
                         {
-                            "wv": 4125
+                            "wv": 7402
                         },
                         {
-                            "k": 4125
+                            "k": 7402
                         }
                     ],
                     [],
@@ -65142,12 +65578,12 @@
                     ],
                     [
                         {
-                            "e": 4126
+                            "e": 7403
                         }
                     ],
                     [
                         {
-                            "v": 4126
+                            "v": 7403
                         }
                     ],
                     [
@@ -69244,6 +69680,39 @@
                 ],
                 [
                     1,
+                    "meplayable",
+                    2,
+                    "^https?://(www\\.)?meplayable\\.com/",
+                    22,
+                    [
+                        7404
+                    ],
+                    [
+                        {
+                            "e": 7405
+                        }
+                    ],
+                    [
+                        {
+                            "v": 7405
+                        }
+                    ],
+                    [
+                        {
+                            "retry": 5,
+                            "retryInterval": 500,
+                            "c": 7405
+                        },
+                        {
+                            "check": "none",
+                            "wv": 7404
+                        }
+                    ],
+                    [],
+                    {}
+                ],
+                [
+                    1,
                     "mercadolibre-subdomain",
                     0,
                     "^https://(?!www\\.)[\\w-]+\\.mercado(libre|livre|pago)\\.[a-z.]+/",
@@ -71053,7 +71522,7 @@
                     [
                         {
                             "timeout": 5000,
-                            "wv": 4106
+                            "wv": 4125
                         },
                         {
                             "any": [
@@ -71066,7 +71535,7 @@
                                     "wv": 3040
                                 },
                                 {
-                                    "k": 4106
+                                    "k": 4125
                                 }
                             ]
                         },
@@ -73586,16 +74055,16 @@
                         },
                         {
                             "if": {
-                                "v": 4106
+                                "v": 4125
                             },
                             "then": [
                                 {
-                                    "k": 4106
+                                    "k": 4125
                                 }
                             ],
                             "else": [
                                 {
-                                    "c": 4107
+                                    "c": 4126
                                 },
                                 {
                                     "timeout": 3000,
@@ -73614,7 +74083,7 @@
                         {
                             "timeout": 5000,
                             "check": "none",
-                            "wv": 4105
+                            "wv": 4124
                         }
                     ],
                     [],
@@ -73775,7 +74244,7 @@
                     "^https?://([a-z0-9-]+\\.)?pfron\\.(gov|org)\\.pl/",
                     22,
                     [
-                        5412,
+                        4058,
                         7277
                     ],
                     [
@@ -76064,6 +76533,31 @@
                         },
                         {
                             "c": 4985
+                        }
+                    ],
+                    [],
+                    {}
+                ],
+                [
+                    1,
+                    "rentersrente.no",
+                    1,
+                    "^https?://(\\w+\\.)?rentersrente\\.no/",
+                    22,
+                    [],
+                    [
+                        {
+                            "e": 7406
+                        }
+                    ],
+                    [
+                        {
+                            "v": 7406
+                        }
+                    ],
+                    [
+                        {
+                            "h": 7407
                         }
                     ],
                     [],
@@ -81593,6 +82087,33 @@
                 ],
                 [
                     1,
+                    "tirto-id",
+                    1,
+                    "^https?://(www\\.)?(tirto|diajeng)\\.id/",
+                    22,
+                    [
+                        7408
+                    ],
+                    [
+                        {
+                            "e": 7409
+                        }
+                    ],
+                    [
+                        {
+                            "v": 7408
+                        }
+                    ],
+                    [
+                        {
+                            "h": 7408
+                        }
+                    ],
+                    [],
+                    {}
+                ],
+                [
+                    1,
                     "tlc-direct",
                     2,
                     "^https?://(\\w+\\.)?tlc-direct\\.co\\.uk/",
@@ -83370,6 +83891,36 @@
                         },
                         {
                             "c": 5021
+                        }
+                    ],
+                    [],
+                    {}
+                ],
+                [
+                    1,
+                    "viagogo",
+                    2,
+                    "^https?://(www\\.)?viagogo\\.[a-z.]+/",
+                    22,
+                    [
+                        7410
+                    ],
+                    [
+                        {
+                            "e": 7410
+                        }
+                    ],
+                    [
+                        {
+                            "v": 7410
+                        }
+                    ],
+                    [
+                        {
+                            "c": 7411
+                        },
+                        {
+                            "c": 7412
                         }
                     ],
                     [],
@@ -85587,18 +86138,18 @@
             "index": {
                 "genericRuleRange": [
                     0,
-                    1013
+                    1017
                 ],
                 "frameRuleRange": [
-                    1012,
-                    1034
+                    1016,
+                    1038
                 ],
                 "specificRuleRange": [
-                    1013,
-                    2093
+                    1017,
+                    2106
                 ],
-                "genericStringEnd": 4057,
-                "frameStringEnd": 4108
+                "genericStringEnd": 4076,
+                "frameStringEnd": 4127
             }
         }
     }
