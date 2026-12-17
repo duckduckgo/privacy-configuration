@@ -1,0 +1,33 @@
+{
+    "state": "enabled",
+    "minSupportedVersion": "7.246.0",
+    "exceptions": [],
+    "settings": {
+        "overflowTypes": [
+            "hidden",
+            "clip"
+        ],
+        "conditionalChanges": [
+            {
+                "condition": [
+                    {
+                        "urlPattern": "https://www.nytimes.com/games/*"
+                    },
+                    {
+                        "urlPattern": "https://www.merriam-webster.com/games/*"
+                    },
+                    {
+                        "urlPattern": "https://m.youtube.com/shorts/*"
+                    }
+                ],
+                "patchSettings": [
+                    {
+                        "op": "add",
+                        "path": "/isLockedPage",
+                        "value": "enabled"
+                    }
+                ]
+            }
+        ]
+    }
+}
