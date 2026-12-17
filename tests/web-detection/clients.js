@@ -6,6 +6,7 @@ import {
     conditionBlocks,
     conditionalEntries,
     entryCondition,
+    matchHostname,
 } from '../../scripts/config-conditions.mjs';
 import { isPlainObject } from '../../util.js';
 import { EXPERIMENT_METRIC_PARENTS } from '../../constants.js';
@@ -99,12 +100,57 @@ function versionsAround(bounds) {
 }
 
 /**
+ * The domains the conditions name, grouped by how the conditions treat them: two domains are alike
+ * when, in every entry, the blocks with a `domain` they match are the same apart from the domain.
+ * Alike domains match the same entries in every other state, so they give the same views.
+ *
+ * @param {ConditionBlock[][]} entries - the condition blocks of each entry
+ * @returns {string[][]}
+ */
+function alikeDomains(entries) {
+    const domains = new Set(
+        entries.flat().flatMap((block) =>
+            typeof block.domain === 'string'
+                ? [
+                      block.domain,
+                  ]
+                : [],
+        ),
+    );
+    /** @type {Map<string, string[]>} */
+    const groups = new Map();
+    for (const domain of domains) {
+        const key = JSON.stringify(
+            entries.map((blocks) =>
+                [
+                    ...new Set(
+                        blocks
+                            .filter((block) => typeof block.domain === 'string' && matchHostname(domain, block.domain))
+                            .map(({ domain: _, ...rest }) => JSON.stringify(rest)),
+                    ),
+                ].sort(),
+            ),
+        );
+        const group = groups.get(key);
+        if (group) group.push(domain);
+        else
+            groups.set(key, [
+                domain,
+            ]);
+    }
+    return [
+        ...groups.values(),
+    ];
+}
+
+/**
  * Every state of the page, frame, build and cohorts a client at this version can be in that decides
  * a webDetection condition, with a label for each. Only the keys some condition names add states, and
  * the states are every combination of:
  *
  * - each experiment a condition names: each of its cohorts, or not enrolled
- * - each domain a condition names, or none; a subdomain also matches a condition on its parent
+ * - one domain of each group of domains the conditions treat alike (see `alikeDomains`), or none;
+ *   a subdomain also matches a condition on its parent
  * - each URL pattern a condition names, or none
  * - the top frame or a subframe
  * - an internal build or not, and a preview build or not
@@ -118,11 +164,12 @@ function versionsAround(bounds) {
  */
 export function clientStates(configBody, version) {
     const settings = configBody.features?.webDetection?.settings ?? {};
-    /** @type {ConditionBlock[]} */
-    const blocks = conditionalEntries(settings).flatMap((entry) => {
+    /** @type {ConditionBlock[][]} */
+    const entries = conditionalEntries(settings).map((entry) => {
         const condition = entryCondition(entry);
         return condition === null ? [] : conditionBlocks({ condition });
     });
+    const blocks = entries.flat();
     /** @param {keyof ConditionBlock} key */
     const named = (key) => blocks.some((block) => Object.hasOwn(block, key));
     const enrolled = experimentsAt(configBody, version);
@@ -149,21 +196,19 @@ export function clientStates(configBody, version) {
             })),
         ]);
     }
-    const domains = [
-        ...new Set(
-            blocks.flatMap((block) =>
-                typeof block.domain === 'string'
-                    ? [
-                          block.domain,
-                      ]
-                    : [],
-            ),
-        ),
-    ];
+    const domains = alikeDomains(entries);
     if (domains.length)
         dimensions.push([
             { label: 'no domain', state: {} },
-            ...domains.map((domain) => ({ label: `domain ${domain}`, state: { domain } })),
+            ...domains.map(
+                ([
+                    domain,
+                    ...alike
+                ]) => ({
+                    label: alike.length ? `domain ${domain} (and ${alike.length} more alike)` : `domain ${domain}`,
+                    state: { domain },
+                }),
+            ),
         ]);
     const patterns = [
         ...new Set(blocks.filter((block) => Object.hasOwn(block, 'urlPattern')).map((block) => JSON.stringify(block.urlPattern))),
