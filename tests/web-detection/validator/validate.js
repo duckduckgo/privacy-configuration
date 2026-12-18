@@ -2,10 +2,12 @@
 import { isDeepStrictEqual } from 'node:util';
 import { MATCH_SCOPE, PAYLOAD_SCOPE, newContext } from './context.js';
 import { checkBody, checkExpr } from './expressions.js';
+import { RESTRICTED_API_DETECTORS } from './restricted-apis.js';
 import { isPlainObject } from '../../../util.js';
 
 /**
  * @typedef {import('./context.js').Context} Context
+ * @typedef {import('./restricted-apis.js').RestrictedApiEntry} RestrictedApiEntry
  */
 
 // Each round resolves detector names one `ref` deeper, so this bounds the chains a detector can have
@@ -39,16 +41,29 @@ function runChecks(ctx, walk) {
  * position, and `actions` as an expression or a sequence.
  *
  * @param {Record<string, any>} detector
- * @param {string} path
+ * @param {string} path - `detectors.<group>.<detector>` for a detector in config
+ * @param {Record<string, RestrictedApiEntry[]>} [restrictedApiDetectors] - the RESTRICTED_APIS entries each detector may use
  * @returns {string[]} the errors, empty when the detector is valid
  */
-export function validateDetector(detector, path) {
+export function validateDetector(detector, path, restrictedApiDetectors = RESTRICTED_API_DETECTORS) {
     if (!isPlainObject(detector))
         return [
             `${path}: a detector is an object`,
         ];
     const ctx = newContext();
     ctx.hasMatch = 'match' in detector;
+    const key = path.startsWith('detectors.') ? path.slice('detectors.'.length) : undefined;
+    if (key !== undefined && Object.hasOwn(restrictedApiDetectors, key)) {
+        const entries = restrictedApiDetectors[key];
+        ctx.restrictedApis = new Set(entries.filter((entry) => typeof entry === 'string'));
+        ctx.restrictedExprs = entries.flatMap((entry) =>
+            typeof entry === 'string'
+                ? []
+                : [
+                      entry.api,
+                  ],
+        );
+    }
     return runChecks(ctx, () => {
         if ('match' in detector) checkExpr(detector.match, 'boolean', MATCH_SCOPE, ctx, `${path}.match`);
         if ('actions' in detector) checkBody(detector.actions, 'value', PAYLOAD_SCOPE, ctx, `${path}.actions`);

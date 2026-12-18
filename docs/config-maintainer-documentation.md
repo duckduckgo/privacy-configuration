@@ -14,8 +14,8 @@
 
 ### Adding/Updating Features
 
-1. Copy `features/_template.json` to a new file in `features/`.
-2. The filename (e.g., `myFeature.json`) becomes the feature key (camelCased) in the output.
+1. Copy `features/_template.jsonc` to a new file in `features/`.
+2. The filename (e.g., `my-feature.jsonc`) becomes the feature key (camelCased) in the output.
 3. JSON files are copied into the generated output (see [🛠 Implementation Guidelines: Remote Privacy Configuration/Allowlists](./implementation-guidelines-remote-privacy-configuration-allowlists.md)).
 4. The `_meta` key is removed (for documentation only).
 5. Add an `"exceptions"` key (list of TLDs) to disable the feature for specific sites.
@@ -25,9 +25,9 @@
 
 ## Platform-Specific Changes
 
-1. Make changes in the appropriate override file in the `overrides/` directory (`<platform>-override.json`).
+1. Each platform keeps one file per feature in `overrides/<platform>/`, named like the feature's file in `features/` (for example `overrides/ios/ai-chat.jsonc` overrides `features/ai-chat.jsonc`). A feature with no base file uses its key in kebab case (`newTabReturnHatch` → `new-tab-return-hatch.jsonc`). The file holds the feature object itself, with no `features` wrapper. Keys that are not features, such as `unprotectedTemporary` and `experimentalVariants`, stay in `overrides/<platform>-override.jsonc`.
 2. To change a feature's state:
-   - Ensure the feature is listed under `features` in the override file.
+   - Ensure the platform has a file for the feature in `overrides/<platform>/`.
    - Add a `state` key if it doesn't exist.
    - Set `state` to the desired value.
    - If `state` is "disabled" or missing, the feature won't appear in the generated file.

@@ -1,0 +1,51 @@
+{
+    "state": "enabled",
+    "features": {
+        "atpTdsExperiment002": {
+            "state": "disabled",
+            "minSupportedVersion": 52550000,
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 100
+                    }
+                ]
+            },
+            "settings": {
+                "controlUrl": "experiment/tds-202511AA-control-android.json",
+                "treatmentUrl": "experiment/tds-202511AA-treatment-android.json"
+            },
+            "cohorts": [
+                {
+                    "name": "control",
+                    "weight": 1
+                },
+                {
+                    "name": "treatment",
+                    "weight": 1
+                }
+            ]
+        },
+        "restartInPlace": {
+            "state": "enabled",
+            "minSupportedVersion": 53020000,
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 10
+                    },
+                    {
+                        "percent": 50
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            }
+        },
+        "keepExclusionsInNullTunnel": {
+            "state": "enabled",
+            "minSupportedVersion": 53060000
+        }
+    }
+}

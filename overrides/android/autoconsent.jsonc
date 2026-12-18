@@ -1,0 +1,92 @@
+{
+    "state": "enabled",
+    "exceptions": [
+        {
+            "domain": "livescience.com",
+            "reason": "https://github.com/duckduckgo/privacy-configuration/issues/326"
+        },
+        {
+            "domain": "sudouest.fr",
+            "reason": "https://github.com/duckduckgo/privacy-configuration/pull/2790"
+        },
+        {
+            "domain": "dresden.de",
+            "reason": "https://github.com/duckduckgo/privacy-configuration/pull/5532"
+        },
+        {
+            "domain": "dailymotion.com",
+            "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6538"
+        },
+        {
+            "domain": "formula1.com",
+            "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6566"
+        },
+        {
+            "domain": "reddit.com",
+            "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6655"
+        }
+    ],
+    "features": {
+        "onByDefault": {
+            "state": "enabled",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 25
+                    },
+                    {
+                        "percent": 50
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            }
+        },
+        "popupMutationObserver": {
+            "state": "disabled"
+        },
+        "heuristicAction": {
+            "state": "enabled",
+            "minSupportedVersion": 52841000
+        },
+        "cookiePopUpPreferenceSetting": {
+            "state": "enabled",
+            "minSupportedVersion": 52900000,
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 10
+                    },
+                    {
+                        "percent": 50
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            }
+        },
+        "cookiePopUpOptInPrompt": {
+            "state": "enabled",
+            "minSupportedVersion": 52960000,
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 5
+                    },
+                    {
+                        "percent": 7
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            }
+        },
+        "cookiePopUpOptInPromptPrimaryButtonV2": {
+            "state": "enabled",
+            "minSupportedVersion": 52960000
+        }
+    }
+}

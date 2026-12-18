@@ -13,6 +13,7 @@ import {
 } from './grammar.js';
 import { checkPayloadSpec, checkPredicate, isLiteral } from './predicates.js';
 import { checkApi, checkFieldRead } from './reads.js';
+import { restrictedNamesIn } from './restricted-apis.js';
 import {
     UNKNOWN,
     allows,
@@ -492,6 +493,30 @@ function isConditionLeaf(node) {
 }
 
 /**
+ * Run `check` on an `api` body. A body written exactly as one the detector is registered for may use
+ * the restricted names that body reads, in the body and the expressions inside it.
+ *
+ * @param {unknown} body
+ * @param {Context} ctx
+ * @param {() => StaticType} check
+ * @returns {StaticType}
+ */
+function checkRegisteredApi(body, ctx, check) {
+    const registered = ctx.restrictedExprs.find((allowed) => isDeepStrictEqual(allowed, body));
+    if (registered === undefined) return check();
+    const names = ctx.restrictedApis;
+    ctx.restrictedApis = new Set([
+        ...names,
+        ...restrictedNamesIn(registered),
+    ]);
+    try {
+        return check();
+    } finally {
+        ctx.restrictedApis = names;
+    }
+}
+
+/**
  * The type of an expression key's value, checked in its position.
  *
  * @param {string} key
@@ -510,7 +535,9 @@ function checkExprKey(key, holder, position, scope, ctx, holderPath) {
         case 'text':
             return checkConditionSource(key, body, position, scope, ctx, path);
         case 'api':
-            return checkApi(apiBody(body), position, scope, ctx, path, undefined, ctx.functionApis.has(holder));
+            return checkRegisteredApi(body, ctx, () =>
+                checkApi(apiBody(body), position, scope, ctx, path, undefined, ctx.functionApis.has(holder)),
+            );
         case 'self':
             return checkSelf(body, position, scope, ctx, path);
         case 'expr':

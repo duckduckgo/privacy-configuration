@@ -1,0 +1,113 @@
+{
+    "state": "enabled",
+    "minSupportedVersion": 52701000,
+    "exceptions": [],
+    "settings": {
+        "detachedWebViewCount": 20
+    },
+    "features": {
+        "pirBeta": {
+            "state": "enabled",
+            "minSupportedVersion": 52701000,
+            "targets": [
+                {
+                    "entitlement": "Data Broker Protection"
+                }
+            ],
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 0.5
+                    },
+                    {
+                        "percent": 1
+                    },
+                    {
+                        "percent": 2
+                    },
+                    {
+                        "percent": 5
+                    },
+                    {
+                        "percent": 10
+                    },
+                    {
+                        "percent": 15
+                    },
+                    {
+                        "percent": 20
+                    },
+                    {
+                        "percent": 40
+                    },
+                    {
+                        "percent": 75
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            }
+        },
+        "ensureBrokerDataBeforeScan": {
+            "state": "enabled"
+        },
+        "workQueueScheduling": {
+            "state": "enabled",
+            "minSupportedVersion": 52930000
+        },
+        "trackerBlocking": {
+            "state": "enabled",
+            "minSupportedVersion": 53040000,
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 25
+                    },
+                    {
+                        "percent": 50
+                    }
+                ]
+            }
+        },
+        "freemium": {
+            "state": "enabled",
+            "minSupportedVersion": 53040000,
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 50
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            }
+        },
+        "notificationPermissionPrompt": {
+            "state": "enabled"
+        },
+        "scanWebViewSize": {
+            "state": "enabled",
+            "minSupportedVersion": 53060000,
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 50
+                    }
+                ]
+            }
+        },
+        "rendererGoneRecovery": {
+            "state": "enabled",
+            "minSupportedVersion": 53080000,
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 50
+                    }
+                ]
+            }
+        }
+    }
+}

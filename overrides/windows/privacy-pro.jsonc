@@ -1,0 +1,121 @@
+{
+    "state": "enabled",
+    "features": {
+        "isLaunchedStripe": {
+            "state": "enabled",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 1
+                    },
+                    {
+                        "percent": 10
+                    },
+                    {
+                        "percent": 30
+                    },
+                    {
+                        "percent": 50
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            },
+            "minSupportedVersion": "0.75.1"
+        },
+        "allowPurchaseStripe": {
+            "state": "enabled",
+            "minSupportedVersion": "0.76.2"
+        },
+        "itr": {
+            "state": "enabled"
+        },
+        "useUnifiedFeedback": {
+            "state": "enabled"
+        },
+        "authApiV2": {
+            "state": "enabled",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 1
+                    },
+                    {
+                        "percent": 5
+                    },
+                    {
+                        "percent": 10
+                    },
+                    {
+                        "percent": 20
+                    },
+                    {
+                        "percent": 50
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            },
+            "minSupportedVersion": "0.118.4"
+        },
+        "subscriptionRebranding": {
+            "state": "enabled",
+            "minSupportedVersion": "0.126.0"
+        },
+        "paidAiChat": {
+            "state": "enabled",
+            "minSupportedVersion": "0.126.0"
+        },
+        "blackFridayCampaign": {
+            "state": "disabled",
+            "targets": [
+                {
+                    "localeCountry": "US"
+                }
+            ],
+            "settings": {
+                "discountPercent": "40"
+            }
+        },
+        "tierMessagingEnabled": {
+            "state": "enabled",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 10
+                    },
+                    {
+                        "percent": 20
+                    },
+                    {
+                        "percent": 50
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            },
+            "minSupportedVersion": "0.143.4"
+        },
+        "allowProTierPurchase": {
+            "state": "enabled",
+            "minSupportedVersion": "0.147.5"
+        },
+        "vpnToolbarUpsell": {
+            "state": "enabled"
+        },
+        "supportsAlternateStripePaymentFlow": {
+            "state": "enabled",
+            "minSupportedVersion": "0.184.0"
+        }
+    },
+    "settings": {
+        "authApiV2NonStableRollout": true,
+        "enableExtraDiagnostics": true,
+        "enable401Retry": true,
+        "jwksCachingEnabled": true,
+        "saveImmediately": true
+    }
+}

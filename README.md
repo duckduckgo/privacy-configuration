@@ -32,7 +32,7 @@ legacy product versions.
 
 **Adding Unprotected Entries**
 
-Unprotected entries will disable all protections on a given site. This is only used in cases of severe web breakage where a root cause cannot be determined. To add an unprotected entry manually, update the `exceptions` of `features/unprotected-temporary.json`.
+Unprotected entries will disable all protections on a given site. This is only used in cases of severe web breakage where a root cause cannot be determined. To add an unprotected entry manually, update the `exceptions` of `features/unprotected-temporary.jsonc`.
 
 ## Installing
 
@@ -115,7 +115,7 @@ If you'd like to license the source for commercial use, [please reach out](https
 
 ## Questions
 
--   **Where can I find out why a particular exception has been added?** We mostly do two kinds of mitigations -- either allowing [certain trackers](https://github.com/duckduckgo/privacy-configuration/tree/main/features/tracker-allowlist.json) or disabling one or more [protections](https://github.com/duckduckgo/privacy-configuration/tree/main/features) on specific URLs or on certain [platforms](https://github.com/duckduckgo/privacy-configuration/tree/main/overrides). If you search in Code for the domain you're interested in, in most cases there will be a `"reason"` key below the exception for it with the URL of either an issue (old process) or a pull request (current process). Within the description of that linked URL we explain why we've added a breakage mitigation to the site in question and exactly what we're allowing or disabling to improve users' experience on the page.
+-   **Where can I find out why a particular exception has been added?** We mostly do two kinds of mitigations -- either allowing [certain trackers](https://github.com/duckduckgo/privacy-configuration/tree/main/features/tracker-allowlist.jsonc) or disabling one or more [protections](https://github.com/duckduckgo/privacy-configuration/tree/main/features) on specific URLs or on certain [platforms](https://github.com/duckduckgo/privacy-configuration/tree/main/overrides). If you search in Code for the domain you're interested in, in most cases there will be a `"reason"` key below the exception for it with the URL of either an issue (old process) or a pull request (current process). Within the description of that linked URL we explain why we've added a breakage mitigation to the site in question and exactly what we're allowing or disabling to improve users' experience on the page.
 
 -   **Why do some exceptions have more documentation than others?** A review of
     existing systems is ongoing to make this repository the central location for

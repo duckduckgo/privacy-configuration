@@ -1,0 +1,381 @@
+{
+    "state": "enabled",
+    "minSupportedVersion": "7.234.0",
+    "settings": {
+        "telemetry": {
+            "webTelemetry_youtube_adBlocker_day": {
+                "state": "enabled",
+                "trigger": {
+                    "period": {
+                        "days": 1
+                    }
+                },
+                "parameters": {
+                    "count": {
+                        "template": "counter",
+                        "source": "youtube_adBlocker",
+                        "buckets": {
+                            "0": { "gte": 0, "lt": 1 },
+                            "1": { "gte": 1, "lt": 2 },
+                            "2-5": { "gte": 2, "lt": 6 },
+                            "6-9": { "gte": 6, "lt": 10 },
+                            "10+": { "gte": 10 }
+                        }
+                    },
+                    "loginState": {
+                        "template": "data",
+                        "source": "youtube_adBlocker",
+                        "dataKey": "loginState"
+                    }
+                }
+            },
+            "webTelemetry_youtube_playabilityError_day": {
+                "state": "enabled",
+                "trigger": {
+                    "period": {
+                        "days": 1
+                    }
+                },
+                "parameters": {
+                    "count": {
+                        "template": "counter",
+                        "source": "youtube_playabilityError",
+                        "buckets": {
+                            "0": { "gte": 0, "lt": 1 },
+                            "1": { "gte": 1, "lt": 2 },
+                            "2-5": { "gte": 2, "lt": 6 },
+                            "6-9": { "gte": 6, "lt": 10 },
+                            "10+": { "gte": 10 }
+                        }
+                    },
+                    "loginState": {
+                        "template": "data",
+                        "source": "youtube_playabilityError",
+                        "dataKey": "loginState"
+                    }
+                }
+            },
+            "webTelemetry_youtube_videoAd_day": {
+                "state": "enabled",
+                "trigger": {
+                    "period": {
+                        "days": 1
+                    }
+                },
+                "parameters": {
+                    "count": {
+                        "template": "counter",
+                        "source": "youtube_videoAd",
+                        "buckets": {
+                            "0": { "gte": 0, "lt": 1 },
+                            "1": { "gte": 1, "lt": 2 },
+                            "2-5": { "gte": 2, "lt": 6 },
+                            "6-9": { "gte": 6, "lt": 10 },
+                            "10+": { "gte": 10 }
+                        }
+                    },
+                    "loginState": {
+                        "template": "data",
+                        "source": "youtube_videoAd",
+                        "dataKey": "loginState"
+                    }
+                }
+            },
+            "webTelemetry_youtube_staticAd_day": {
+                "state": "enabled",
+                "trigger": {
+                    "period": {
+                        "days": 1
+                    }
+                },
+                "parameters": {
+                    "count": {
+                        "template": "counter",
+                        "source": "youtube_staticAd",
+                        "buckets": {
+                            "0": { "gte": 0, "lt": 1 },
+                            "1": { "gte": 1, "lt": 2 },
+                            "2-5": { "gte": 2, "lt": 6 },
+                            "6-9": { "gte": 6, "lt": 10 },
+                            "10+": { "gte": 10 }
+                        }
+                    },
+                    "loginState": {
+                        "template": "data",
+                        "source": "youtube_staticAd",
+                        "dataKey": "loginState"
+                    }
+                }
+            },
+            "webTelemetry_youtube_buffering_day": {
+                "state": "enabled",
+                "trigger": {
+                    "period": {
+                        "days": 1
+                    }
+                },
+                "parameters": {
+                    "count": {
+                        "template": "counter",
+                        "source": "youtube_buffering",
+                        "buckets": {
+                            "0": { "gte": 0, "lt": 1 },
+                            "1": { "gte": 1, "lt": 2 },
+                            "2-5": { "gte": 2, "lt": 6 },
+                            "6-9": { "gte": 6, "lt": 10 },
+                            "10+": { "gte": 10 }
+                        }
+                    },
+                    "loginState": {
+                        "template": "data",
+                        "source": "youtube_buffering",
+                        "dataKey": "loginState"
+                    }
+                }
+            },
+            "autoconsent_cpmCoverage_day": {
+                "state": "enabled",
+                "trigger": {
+                    "period": {
+                        "days": 1
+                    }
+                },
+                "parameters": {
+                    "unhandled": {
+                        "template": "counter",
+                        "source": "autoconsent_unhandled",
+                        "buckets": {
+                            "1-2": { "gte": 1, "lt": 3 },
+                            "3-5": { "gte": 3, "lt": 6 },
+                            "6-10": { "gte": 6, "lt": 11 },
+                            "11-30": { "gte": 11, "lt": 31 },
+                            "31+": { "gte": 31 }
+                        }
+                    },
+                    "unhandled_top10k": {
+                        "template": "counter",
+                        "source": "autoconsent_unhandled_top10k",
+                        "buckets": {
+                            "1-2": { "gte": 1, "lt": 3 },
+                            "3-5": { "gte": 3, "lt": 6 },
+                            "6-10": { "gte": 6, "lt": 11 },
+                            "11-30": { "gte": 11, "lt": 31 },
+                            "31+": { "gte": 31 }
+                        }
+                    },
+                    "pages": {
+                        "template": "counter",
+                        "source": "autoconsent_pages",
+                        "buckets": {
+                            "1-9": { "gte": 1, "lt": 10 },
+                            "10-24": { "gte": 10, "lt": 25 },
+                            "25-49": { "gte": 25, "lt": 50 },
+                            "50-99": { "gte": 50, "lt": 100 },
+                            "100-199": { "gte": 100, "lt": 200 },
+                            "200+": { "gte": 200 }
+                        }
+                    },
+                    "pages_top10k": {
+                        "template": "counter",
+                        "source": "autoconsent_pages_top10k",
+                        "buckets": {
+                            "1-9": { "gte": 1, "lt": 10 },
+                            "10-24": { "gte": 10, "lt": 25 },
+                            "25-49": { "gte": 25, "lt": 50 },
+                            "50-99": { "gte": 50, "lt": 100 },
+                            "100-199": { "gte": 100, "lt": 200 },
+                            "200+": { "gte": 200 }
+                        }
+                    }
+                }
+            },
+            "webTelemetry_adwall": {
+                "state": "enabled",
+                "trigger": {
+                    "type": "immediate",
+                    "source": "adwall"
+                },
+                "parameters": {}
+            },
+            "webTelemetry_admiralAdwall": {
+                "state": "enabled",
+                "trigger": {
+                    "type": "immediate",
+                    "source": "admiralAdwall"
+                },
+                "parameters": {}
+            },
+            "webTelemetry_captcha_recaptcha": {
+                "state": "enabled",
+                "trigger": {
+                    "type": "immediate",
+                    "source": "captcha_recaptcha"
+                },
+                "parameters": {}
+            },
+            "webTelemetry_captcha_hcaptcha": {
+                "state": "enabled",
+                "trigger": {
+                    "type": "immediate",
+                    "source": "captcha_hcaptcha"
+                },
+                "parameters": {}
+            },
+            "webTelemetry_captcha_turnstile": {
+                "state": "enabled",
+                "trigger": {
+                    "type": "immediate",
+                    "source": "captcha_turnstile"
+                },
+                "parameters": {}
+            },
+            "webTelemetry_captcha_cloudflare": {
+                "state": "enabled",
+                "trigger": {
+                    "type": "immediate",
+                    "source": "captcha_cloudflare"
+                },
+                "parameters": {}
+            },
+            "webTelemetry_captcha_datadome": {
+                "state": "enabled",
+                "trigger": {
+                    "type": "immediate",
+                    "source": "captcha_datadome"
+                },
+                "parameters": {}
+            },
+            "webTelemetry_captcha_imperva": {
+                "state": "enabled",
+                "trigger": {
+                    "type": "immediate",
+                    "source": "captcha_imperva"
+                },
+                "parameters": {}
+            },
+            "webTelemetry_captcha_arkose": {
+                "state": "enabled",
+                "trigger": {
+                    "type": "immediate",
+                    "source": "captcha_arkose"
+                },
+                "parameters": {}
+            },
+            "webTelemetry_captcha_geetest": {
+                "state": "enabled",
+                "trigger": {
+                    "type": "immediate",
+                    "source": "captcha_geetest"
+                },
+                "parameters": {}
+            },
+            "webTelemetry_captcha_awswaf": {
+                "state": "enabled",
+                "trigger": {
+                    "type": "immediate",
+                    "source": "captcha_awswaf"
+                },
+                "parameters": {}
+            },
+            "webTelemetry_captcha_perimeterx": {
+                "state": "enabled",
+                "trigger": {
+                    "type": "immediate",
+                    "source": "captcha_perimeterx"
+                },
+                "parameters": {}
+            },
+            "webTelemetry_captcha_other": {
+                "state": "enabled",
+                "trigger": {
+                    "type": "immediate",
+                    "source": "captcha_other"
+                },
+                "parameters": {}
+            },
+            "detectorPerf_severe": {
+                "state": "enabled",
+                "trigger": {
+                    "type": "immediate",
+                    "source": "detectorPerf_severe"
+                },
+                "parameters": {
+                    "kind": {
+                        "template": "data",
+                        "dataKey": "kind"
+                    },
+                    "detector": {
+                        "template": "data",
+                        "dataKey": "detector"
+                    },
+                    "thresholdMs": {
+                        "template": "data",
+                        "dataKey": "thresholdMs"
+                    }
+                }
+            },
+            "webTelemetry_segmentSkip_errors_hour": {
+                "state": "enabled",
+                "trigger": {
+                    "period": {
+                        "hours": 1
+                    }
+                },
+                "parameters": {
+                    "buttonPlacementError": {
+                        "template": "counter",
+                        "source": "segmentSkip_buttonPlacementError",
+                        "buckets": {
+                            "1+": { "gte": 1 }
+                        }
+                    },
+                    "segmentHighlightError": {
+                        "template": "counter",
+                        "source": "segmentSkip_segmentHighlightError",
+                        "buckets": {
+                            "1+": { "gte": 1 }
+                        }
+                    },
+                    "segmentSkipError": {
+                        "template": "counter",
+                        "source": "segmentSkip_segmentSkipError",
+                        "buckets": {
+                            "1+": { "gte": 1 }
+                        }
+                    }
+                }
+            },
+            "webTelemetry_segmentSkip_errors_day": {
+                "state": "enabled",
+                "trigger": {
+                    "period": {
+                        "days": 1
+                    }
+                },
+                "parameters": {
+                    "buttonPlacementError": {
+                        "template": "counter",
+                        "source": "segmentSkip_buttonPlacementError",
+                        "buckets": {
+                            "1+": { "gte": 1 }
+                        }
+                    },
+                    "segmentHighlightError": {
+                        "template": "counter",
+                        "source": "segmentSkip_segmentHighlightError",
+                        "buckets": {
+                            "1+": { "gte": 1 }
+                        }
+                    },
+                    "segmentSkipError": {
+                        "template": "counter",
+                        "source": "segmentSkip_segmentSkipError",
+                        "buckets": {
+                            "1+": { "gte": 1 }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

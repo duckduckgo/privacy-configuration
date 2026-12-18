@@ -763,9 +763,9 @@ describe('tracker-allowlist-validator', () => {
         });
     });
 
-    describe('validate real tracker-allowlist.json', () => {
-        it('has no violations in features/tracker-allowlist.json', () => {
-            const raw = fs.readFileSync('./features/tracker-allowlist.json', 'utf-8');
+    describe('validate real tracker-allowlist.jsonc', () => {
+        it('has no violations in features/tracker-allowlist.jsonc', () => {
+            const raw = fs.readFileSync('./features/tracker-allowlist.jsonc', 'utf-8');
             const config = JSON.parse(raw);
             const allowlistedTrackers = config.settings.allowlistedTrackers;
             const errors = validateAllowlist(allowlistedTrackers);
@@ -778,14 +778,14 @@ describe('tracker-allowlist-validator', () => {
 
     describe('validate generated platform configs', () => {
         const platformOutput = platforms.map((item) => item.replace('browsers/', 'extension-'));
-        const baseConfig = JSON.parse(fs.readFileSync('./features/tracker-allowlist.json', 'utf-8'));
+        const baseConfig = JSON.parse(fs.readFileSync('./features/tracker-allowlist.jsonc', 'utf-8'));
         const baseTrackers = baseConfig.settings.allowlistedTrackers;
         const baseErrors = validateAllowlist(baseTrackers);
         const baseErrorKeys = new Set(baseErrors.map((e) => `${e.type}|${e.tracker}|${e.message}`));
 
         function overridePath(platform) {
             const raw = platform.replace('extension-', 'browsers/');
-            return `overrides/${raw}-override.json`;
+            return `overrides/${raw}/tracker-allowlist.jsonc`;
         }
 
         function ruleSource(tracker, rule, overrideTrackers) {
@@ -798,7 +798,7 @@ describe('tracker-allowlist-validator', () => {
 
         function fileForSource(src, ovrFile) {
             if (src === 'override' || src === 'base + override') return ovrFile;
-            return 'features/tracker-allowlist.json';
+            return 'features/tracker-allowlist.jsonc';
         }
 
         function formatOverrideError(e, platform, overrideTrackers) {
@@ -855,7 +855,7 @@ describe('tracker-allowlist-validator', () => {
                 let overrideTrackers = null;
                 if (fs.existsSync(ovrFile)) {
                     const override = readJsoncFile(ovrFile);
-                    overrideTrackers = override.features?.trackerAllowlist?.settings?.allowlistedTrackers || null;
+                    overrideTrackers = override.settings?.allowlistedTrackers || null;
                 }
 
                 const newErrors = validateAllowlist(allowlistedTrackers).filter(
