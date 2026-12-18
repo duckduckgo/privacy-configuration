@@ -25,17 +25,12 @@ const ta1 = {
         rules: [
             {
                 rule: 'www.f1.com/foo/bar',
-                domains: [
-                    'dom1.com',
-                    'dom2.net',
-                ],
+                domains: ['dom1.com', 'dom2.net'],
                 reason: 'Reason1.',
             },
             {
                 rule: 'www.f1.com/bar',
-                domains: [
-                    'dom1.com',
-                ],
+                domains: ['dom1.com'],
                 reason: 'Reason1.',
             },
         ],
@@ -58,16 +53,12 @@ const ta1 = {
         rules: [
             {
                 rule: 'f4.com/foo',
-                domains: [
-                    'dom1.com',
-                ],
+                domains: ['dom1.com'],
                 reason: 'Reason1.',
             },
             {
                 rule: 'f4.com/foo.bar', // more specific, so should get put earler
-                domains: [
-                    'dom1.com',
-                ],
+                domains: ['dom1.com'],
                 reason: 'Reason1.',
             },
         ],
@@ -118,27 +109,17 @@ const ta1plus2 = {
         rules: [
             {
                 rule: 'www.f1.com/foo/bar',
-                domains: [
-                    'dom0.com',
-                    'dom1.com',
-                    'dom2.net',
-                    'dom3.net',
-                ],
+                domains: ['dom0.com', 'dom1.com', 'dom2.net', 'dom3.net'],
                 reason: 'Reason1.; Reason2.',
             },
             {
                 rule: 'www.f1.com/bar',
-                domains: [
-                    'dom1.com',
-                ],
+                domains: ['dom1.com'],
                 reason: 'Reason1.',
             },
             {
                 rule: 'www.f1.com/foo',
-                domains: [
-                    'dom0.com',
-                    'dom1.com',
-                ],
+                domains: ['dom0.com', 'dom1.com'],
                 reason: 'Reason1.',
             },
         ],
@@ -147,10 +128,7 @@ const ta1plus2 = {
         rules: [
             {
                 rule: 'f2.com/foo',
-                domains: [
-                    'dom0.com',
-                    'dom1.com',
-                ],
+                domains: ['dom0.com', 'dom1.com'],
                 reason: 'Reason1.',
             },
         ],
@@ -159,10 +137,7 @@ const ta1plus2 = {
         rules: [
             {
                 rule: 'f3.com/foo',
-                domains: [
-                    'dom0.com',
-                    'dom1.com',
-                ],
+                domains: ['dom0.com', 'dom1.com'],
                 reason: 'Reason1.',
             },
         ],
@@ -171,16 +146,12 @@ const ta1plus2 = {
         rules: [
             {
                 rule: 'f4.com/foo.bar',
-                domains: [
-                    'dom1.com',
-                ],
+                domains: ['dom1.com'],
                 reason: 'Reason1.',
             },
             {
                 rule: 'f4.com/foo',
-                domains: [
-                    'dom1.com',
-                ],
+                domains: ['dom1.com'],
                 reason: 'Reason1.',
             },
         ],
@@ -205,12 +176,7 @@ describe('mergeAllowlistedTrackers', () => {
                     },
                 ),
             ),
-        ).to.deep.equal([
-            'f1',
-            'f2',
-            'f3',
-            'f4',
-        ]);
+        ).to.deep.equal(['f1', 'f2', 'f3', 'f4']);
     });
     it('is idempotent', () => {
         const gen = () => ({
@@ -218,9 +184,7 @@ describe('mergeAllowlistedTrackers', () => {
                 rules: [
                     {
                         rule: 'really.simple.com/foo',
-                        domains: [
-                            'domain1.com',
-                        ],
+                        domains: ['domain1.com'],
                         reason: 'Simple reason',
                     },
                 ],
@@ -291,10 +255,7 @@ describe('renameEventHubImmediateTriggers', () => {
         parameters: { count: { template: 'counter', source: 'adwall', buckets: { 0: { gte: 0 } } } },
     });
 
-    for (const platform of [
-        'ios',
-        'macos',
-    ]) {
+    for (const platform of ['ios', 'macos']) {
         it(`rewrites immediate to immediate_v2 for ${platform}`, () => {
             const config = configWith({ pixel_immediate: immediateEntry('immediate') });
             renameEventHubImmediateTriggers(config, platform);
@@ -302,10 +263,7 @@ describe('renameEventHubImmediateTriggers', () => {
         });
     }
 
-    for (const platform of [
-        'windows',
-        'android',
-    ]) {
+    for (const platform of ['windows', 'android']) {
         it(`leaves immediate unchanged for ${platform}`, () => {
             const config = configWith({ pixel_immediate: immediateEntry('immediate') });
             renameEventHubImmediateTriggers(config, platform);
@@ -331,9 +289,7 @@ describe('mergeInterferenceTypes', () => {
     const baseType = (interval) => ({
         state: 'enabled',
         sweepIntervalMs: interval,
-        playerSelectors: [
-            '#player',
-        ],
+        playerSelectors: ['#player'],
     });
 
     it('inherits base types not present in the override', () => {
@@ -358,19 +314,14 @@ describe('mergeInterferenceTypes', () => {
             adwallDetection: {
                 state: 'enabled',
                 sweepIntervalMs: 1000,
-                playerSelectors: [
-                    '#player',
-                    '#movie_player',
-                ],
+                playerSelectors: ['#player', '#movie_player'],
             },
         };
         const override = {
             adwallDetection: {
                 state: 'enabled',
                 sweepIntervalMs: 2000,
-                playerSelectors: [
-                    '#player',
-                ],
+                playerSelectors: ['#player'],
             },
         };
         // The override type wins entirely — the extra base selector is not carried over.
@@ -386,9 +337,7 @@ describe('mergeInterferenceTypes', () => {
 const mkRule = (rulePath, domains, reason) => {
     return {
         rule: rulePath,
-        domains: domains || [
-            '<all>',
-        ],
+        domains: domains || ['<all>'],
         reason: reason || '',
     };
 };
@@ -401,9 +350,7 @@ describe('addAllowlistRule', () => {
     it('should add single entry', () => {
         addAllowlistRule(allowlist, {
             rule: 'really.simple.com/foo',
-            domains: [
-                'domain1.com',
-            ],
+            domains: ['domain1.com'],
             reason: 'Simple reason',
         });
         expect(allowlist).to.deep.equal({
@@ -411,9 +358,7 @@ describe('addAllowlistRule', () => {
                 rules: [
                     {
                         rule: 'really.simple.com/foo',
-                        domains: [
-                            'domain1.com',
-                        ],
+                        domains: ['domain1.com'],
                         reason: 'Simple reason',
                     },
                 ],
@@ -423,28 +368,20 @@ describe('addAllowlistRule', () => {
     it('identifies true base domain', () => {
         addAllowlistRule(allowlist, {
             rule: 'really.simple.co.uk/foo',
-            domains: [
-                'domain1.com',
-            ],
+            domains: ['domain1.com'],
             reason: 'Simple reason',
         });
-        expect(Object.keys(allowlist)).to.deep.equal([
-            'simple.co.uk',
-        ]);
+        expect(Object.keys(allowlist)).to.deep.equal(['simple.co.uk']);
     });
     it('should be idempotent', () => {
         addAllowlistRule(allowlist, {
             rule: 'really.simple.com/foo',
-            domains: [
-                'domain1.com',
-            ],
+            domains: ['domain1.com'],
             reason: 'Simple reason',
         });
         addAllowlistRule(allowlist, {
             rule: 'really.simple.com/foo',
-            domains: [
-                'domain1.com',
-            ],
+            domains: ['domain1.com'],
             reason: 'Simple reason',
         });
         expect(allowlist).to.deep.equal({
@@ -452,9 +389,7 @@ describe('addAllowlistRule', () => {
                 rules: [
                     {
                         rule: 'really.simple.com/foo',
-                        domains: [
-                            'domain1.com',
-                        ],
+                        domains: ['domain1.com'],
                         reason: 'Simple reason',
                     },
                 ],
@@ -464,23 +399,17 @@ describe('addAllowlistRule', () => {
     it('does not add duplicate reason', () => {
         addAllowlistRule(allowlist, {
             rule: 'really.simple.com/foo',
-            domains: [
-                'domain1.com',
-            ],
+            domains: ['domain1.com'],
             reason: 'Simple reason 1',
         });
         addAllowlistRule(allowlist, {
             rule: 'really.simple.com/foo',
-            domains: [
-                'domain1.com',
-            ],
+            domains: ['domain1.com'],
             reason: 'Simple reason 2',
         });
         addAllowlistRule(allowlist, {
             rule: 'really.simple.com/foo',
-            domains: [
-                'domain1.com',
-            ],
+            domains: ['domain1.com'],
             reason: 'Simple reason 2',
         });
         expect(allowlist).to.deep.equal({
@@ -488,9 +417,7 @@ describe('addAllowlistRule', () => {
                 rules: [
                     {
                         rule: 'really.simple.com/foo',
-                        domains: [
-                            'domain1.com',
-                        ],
+                        domains: ['domain1.com'],
                         reason: 'Simple reason 1; Simple reason 2',
                     },
                 ],
@@ -499,53 +426,25 @@ describe('addAllowlistRule', () => {
     });
     describe('<all> domain is absorbing', () => {
         it('adding domain to <all> is <all>', () => {
-            addAllowlistRule(
-                allowlist,
-                mkRule('really.simple.com/foo', [
-                    '<all>',
-                ]),
-            );
-            addAllowlistRule(
-                allowlist,
-                mkRule('really.simple.com/foo', [
-                    'domain.com',
-                ]),
-            );
-            expect(allowlist['simple.com'].rules[0].domains).to.deep.equal([
-                '<all>',
-            ]);
+            addAllowlistRule(allowlist, mkRule('really.simple.com/foo', ['<all>']));
+            addAllowlistRule(allowlist, mkRule('really.simple.com/foo', ['domain.com']));
+            expect(allowlist['simple.com'].rules[0].domains).to.deep.equal(['<all>']);
         });
         it('adding <all> to domain is <all>', () => {
-            addAllowlistRule(
-                allowlist,
-                mkRule('really.simple.com/foo', [
-                    'domain.com',
-                ]),
-            );
-            addAllowlistRule(
-                allowlist,
-                mkRule('really.simple.com/foo', [
-                    '<all>',
-                ]),
-            );
-            expect(allowlist['simple.com'].rules[0].domains).to.deep.equal([
-                '<all>',
-            ]);
+            addAllowlistRule(allowlist, mkRule('really.simple.com/foo', ['domain.com']));
+            addAllowlistRule(allowlist, mkRule('really.simple.com/foo', ['<all>']));
+            expect(allowlist['simple.com'].rules[0].domains).to.deep.equal(['<all>']);
         });
     });
     it('should merge domains and reasons', () => {
         addAllowlistRule(allowlist, {
             rule: 'really.simple.com/foo',
-            domains: [
-                'domain1.com',
-            ],
+            domains: ['domain1.com'],
             reason: 'Simple reason 1',
         });
         addAllowlistRule(allowlist, {
             rule: 'really.simple.com/foo',
-            domains: [
-                'domain2.com',
-            ],
+            domains: ['domain2.com'],
             reason: 'Simple reason 2',
         });
         expect(allowlist).to.deep.equal({
@@ -553,10 +452,7 @@ describe('addAllowlistRule', () => {
                 rules: [
                     {
                         rule: 'really.simple.com/foo',
-                        domains: [
-                            'domain1.com',
-                            'domain2.com',
-                        ],
+                        domains: ['domain1.com', 'domain2.com'],
                         reason: 'Simple reason 1; Simple reason 2',
                     },
                 ],
@@ -571,53 +467,26 @@ describe('addCnameEntriesToAllowlist', () => {
         const allowlist = {};
         addAllowlistRule(allowlist, mkRule('simple.tracker.com/request'));
         addCnameEntriesToAllowlist(tds, allowlist);
-        expect(Object.keys(allowlist)).to.deep.equal([
-            'tracker.com',
-            'simple.com',
-        ]);
+        expect(Object.keys(allowlist)).to.deep.equal(['tracker.com', 'simple.com']);
     });
     it('if domains are specified, exempts only on specified domains', () => {
         const allowlist = {};
-        addAllowlistRule(
-            allowlist,
-            mkRule('simple.tracker.com/request', [
-                'domain.com',
-            ]),
-        );
+        addAllowlistRule(allowlist, mkRule('simple.tracker.com/request', ['domain.com']));
         addCnameEntriesToAllowlist(tds, allowlist);
-        expect(allowlist['simple.com'].rules[0].domains).to.deep.equal([
-            'domain.com',
-        ]);
+        expect(allowlist['simple.com'].rules[0].domains).to.deep.equal(['domain.com']);
     });
     it('merges with existing entry', () => {
         const allowlist = {};
-        addAllowlistRule(
-            allowlist,
-            mkRule('tracker.simple.com/request', [
-                'domain1.com',
-            ]),
-        );
-        addAllowlistRule(
-            allowlist,
-            mkRule('simple.tracker.com/request', [
-                'domain2.com',
-            ]),
-        );
+        addAllowlistRule(allowlist, mkRule('tracker.simple.com/request', ['domain1.com']));
+        addAllowlistRule(allowlist, mkRule('simple.tracker.com/request', ['domain2.com']));
         addCnameEntriesToAllowlist(tds, allowlist);
-        expect(allowlist['simple.com'].rules[0].domains).to.deep.equal([
-            'domain1.com',
-            'domain2.com',
-        ]);
+        expect(allowlist['simple.com'].rules[0].domains).to.deep.equal(['domain1.com', 'domain2.com']);
     });
     it('adds all domains when partial CNAME domain specified', () => {
         const allowlist = {};
         addAllowlistRule(allowlist, mkRule('tracker.com/request'));
         addCnameEntriesToAllowlist(tds, allowlist);
-        expect(Object.keys(allowlist)).to.deep.equal([
-            'tracker.com',
-            'simple.com',
-            'simple2.com',
-        ]);
+        expect(Object.keys(allowlist)).to.deep.equal(['tracker.com', 'simple.com', 'simple2.com']);
     });
 });
 
@@ -645,10 +514,7 @@ describe('inlineReasonArrays', () => {
     it('simple object with array reason', () => {
         expect(
             inlineReasonArrays({
-                reason: [
-                    'reason1',
-                    'reason2',
-                ],
+                reason: ['reason1', 'reason2'],
             }),
         ).to.deep.equal({ reason: 'reason1 reason2' });
     });
@@ -658,16 +524,10 @@ describe('inlineReasonArrays', () => {
     it("doesn't merge non-reason arrays", () => {
         expect(
             inlineReasonArrays({
-                nonreason: [
-                    'nonreason1',
-                    'nonreason2',
-                ],
+                nonreason: ['nonreason1', 'nonreason2'],
             }),
         ).to.deep.equal({
-            nonreason: [
-                'nonreason1',
-                'nonreason2',
-            ],
+            nonreason: ['nonreason1', 'nonreason2'],
         });
     });
     it('simple object with string reason', () => {
@@ -677,24 +537,16 @@ describe('inlineReasonArrays', () => {
         expect(
             inlineReasonArrays([
                 {
-                    reason: [
-                        'reason1',
-                        'reason2',
-                    ],
+                    reason: ['reason1', 'reason2'],
                 },
             ]),
-        ).to.deep.equal([
-            { reason: 'reason1 reason2' },
-        ]);
+        ).to.deep.equal([{ reason: 'reason1 reason2' }]);
     });
     it('nested in object', () => {
         expect(
             inlineReasonArrays({
                 exceptions: {
-                    reason: [
-                        'reason1',
-                        'reason2',
-                    ],
+                    reason: ['reason1', 'reason2'],
                 },
             }),
         ).to.deep.equal({
@@ -833,10 +685,7 @@ describe('arrayWebDetectionBuckets', () => {
                 },
             ],
         });
-        const [
-            ,
-            branch,
-        ] = settings.detectors.g.d.actions;
+        const [, branch] = settings.detectors.g.d.actions;
         expect(branch.then.fireEvent.data.n.buckets).to.deep.equal(rangeArray);
         expect(branch.else.breakageReportData.data.n.buckets).to.deep.equal(rangeArray);
         const patches = settings.conditionalChanges[0].patchSettings;
@@ -854,13 +703,7 @@ describe('arrayWebDetectionBuckets', () => {
             detectors: { g: { d: { actions: { breakageReportData: { data: { n: { value: 1, buckets } } } } } } },
         });
         expect(() => built(field({ 0: 0, '1+': { gte: 1 } }))).to.throw('integer-like');
-        expect(() =>
-            built(
-                field([
-                    { name: '0', is: 0 },
-                ]),
-            ),
-        ).not.to.throw();
+        expect(() => built(field([{ name: '0', is: 0 }]))).not.to.throw();
         expect(() =>
             built({
                 ...field(ranges),
@@ -880,11 +723,7 @@ describe('arrayWebDetectionBuckets', () => {
 describe('per-feature override files', () => {
     it('names a feature like its file in features/, else in kebab case', () => {
         expect(featureKeyFromFileName('ai-chat.jsonc')).to.equal('aiChat');
-        expect(
-            featureFileName('aiChat', [
-                'ai-chat.jsonc',
-            ]),
-        ).to.equal('ai-chat.jsonc');
+        expect(featureFileName('aiChat', ['ai-chat.jsonc'])).to.equal('ai-chat.jsonc');
         expect(featureFileName('newTabReturnHatch', [])).to.equal('new-tab-return-hatch.jsonc');
     });
 
