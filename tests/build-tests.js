@@ -1,4 +1,7 @@
 import { expect } from 'chai';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
 import {
     addAllowlistRule,
     addCnameEntriesToAllowlist,
@@ -8,8 +11,14 @@ import {
     mergeInterferenceTypes,
     renameEventHubImmediateTriggers,
     addHashToFeatures,
+    featureFileName,
+    featureKeyFromFileName,
+    readPlatformOverride,
 } from '../util.js';
+import { arrayWebDetectionBuckets } from '../web-detection-util.js';
 import { compatFunctions } from '../compatibility.js';
+import { BROWSERS_SUBDIR, TDS_PATH_FOR_PLATFORM } from '../constants.js';
+import platforms from '../platforms.js';
 
 const ta1 = {
     'f1.com': {
@@ -612,6 +621,26 @@ describe('addCnameEntriesToAllowlist', () => {
     });
 });
 
+describe('platforms', () => {
+    it('lists extension before the browser configs built from it', () => {
+        const extensionIndex = platforms.indexOf('extension');
+        expect(extensionIndex).to.be.at.least(0);
+        platforms.forEach((platform, i) => {
+            if (platform.startsWith(BROWSERS_SUBDIR)) {
+                expect(i, platform).to.be.greaterThan(extensionIndex);
+            }
+        });
+    });
+});
+
+describe('TDS_PATH_FOR_PLATFORM', () => {
+    it('has a TDS path for every platform', () => {
+        for (const platform of platforms) {
+            expect(TDS_PATH_FOR_PLATFORM, platform).to.have.property(platform);
+        }
+    });
+});
+
 describe('inlineReasonArrays', () => {
     it('simple object with array reason', () => {
         expect(
@@ -734,5 +763,199 @@ describe('compatFunctions.v5', () => {
     it('does not modify its input', () => {
         expect(config.features.capped.state).to.equal('enabled');
         expect(config.features.capped.maxSupportedVersion).to.equal('7.300.0');
+    });
+});
+
+describe('arrayWebDetectionBuckets', () => {
+    /**
+     * @param {object} settings
+     */
+    const built = (settings) => {
+        const config = { features: { webDetection: { settings } } };
+        arrayWebDetectionBuckets(config);
+        return config.features.webDetection.settings;
+    };
+    const ranges = { '0-1': { gte: 0, lt: 1 }, '1-3': { gte: 1, lt: 3 }, '3+': { gte: 3 } };
+    const rangeArray = [
+        { name: '0-1', is: { gte: 0, lt: 1 } },
+        { name: '1-3', is: { gte: 1, lt: 3 } },
+        { name: '3+', is: { gte: 3 } },
+    ];
+
+    it('rewrites object buckets into an array in config order, and keeps an array', () => {
+        const settings = built({
+            detectors: {
+                g: {
+                    d: {
+                        actions: [
+                            { define: { n: 1 } },
+                            {
+                                if: true,
+                                then: { fireEvent: { type: 'a', data: { n: { value: { ref: 'n' }, buckets: ranges } } } },
+                                else: { breakageReportData: { data: { n: { value: { ref: 'n' }, buckets: rangeArray } } } },
+                            },
+                        ],
+                    },
+                },
+            },
+            conditionalChanges: [
+                {
+                    condition: { injectName: 'apple' },
+                    patchSettings: [
+                        {
+                            op: 'add',
+                            path: '/detectors/g/e',
+                            value: { actions: { fireEvent: { type: 'b', data: { n: { value: 1, buckets: ranges } } } } },
+                        },
+                        {
+                            op: 'replace',
+                            path: '/detectors/g/d/actions/1/then/fireEvent/data',
+                            value: { m: { value: 1, buckets: ranges } },
+                        },
+                        { op: 'replace', path: '/detectors/g/d/actions/1/then/fireEvent/data/n', value: { value: 2, buckets: ranges } },
+                        { op: 'replace', path: '/detectors/g/d/actions/1/then/fireEvent/data/n/buckets', value: ranges },
+                        {
+                            op: 'replace',
+                            path: '/detectors/g/d/actions/1/else/breakageReportData/data/n/buckets/0',
+                            value: { name: 'zero', is: 0 },
+                        },
+                        {
+                            op: 'replace',
+                            path: '/detectors/g/d/actions/1/then/fireEvent',
+                            value: { type: 'c', data: { n: { value: 1, buckets: ranges } } },
+                        },
+                        {
+                            op: 'replace',
+                            path: '/detectors/g/e/actions/breakageReportData',
+                            value: { data: { n: { value: 1, buckets: ranges } } },
+                        },
+                    ],
+                },
+            ],
+        });
+        const [
+            ,
+            branch,
+        ] = settings.detectors.g.d.actions;
+        expect(branch.then.fireEvent.data.n.buckets).to.deep.equal(rangeArray);
+        expect(branch.else.breakageReportData.data.n.buckets).to.deep.equal(rangeArray);
+        const patches = settings.conditionalChanges[0].patchSettings;
+        expect(patches[0].value.actions.fireEvent.data.n.buckets).to.deep.equal(rangeArray);
+        expect(patches[1].value.m.buckets).to.deep.equal(rangeArray);
+        expect(patches[2].value.buckets).to.deep.equal(rangeArray);
+        expect(patches[3].value).to.deep.equal(rangeArray);
+        expect(patches[4].value).to.deep.equal({ name: 'zero', is: 0 });
+        expect(patches[5].value.data.n.buckets).to.deep.equal(rangeArray);
+        expect(patches[6].value.data.n.buckets).to.deep.equal(rangeArray);
+    });
+
+    it('rejects an integer-like name in object buckets, and a patch addressing a bucket by name', () => {
+        const field = (/** @type {unknown} */ buckets) => ({
+            detectors: { g: { d: { actions: { breakageReportData: { data: { n: { value: 1, buckets } } } } } } },
+        });
+        expect(() => built(field({ 0: 0, '1+': { gte: 1 } }))).to.throw('integer-like');
+        expect(() =>
+            built(
+                field([
+                    { name: '0', is: 0 },
+                ]),
+            ),
+        ).not.to.throw();
+        expect(() =>
+            built({
+                ...field(ranges),
+                conditionalChanges: [
+                    {
+                        condition: { injectName: 'apple' },
+                        patchSettings: [
+                            { op: 'replace', path: '/detectors/g/d/actions/breakageReportData/data/n/buckets/3+', value: { gte: 4 } },
+                        ],
+                    },
+                ],
+            }),
+        ).to.throw('by name');
+    });
+});
+
+describe('per-feature override files', () => {
+    it('names a feature like its file in features/, else in kebab case', () => {
+        expect(featureKeyFromFileName('ai-chat.jsonc')).to.equal('aiChat');
+        expect(
+            featureFileName('aiChat', [
+                'ai-chat.jsonc',
+            ]),
+        ).to.equal('ai-chat.jsonc');
+        expect(featureFileName('newTabReturnHatch', [])).to.equal('new-tab-return-hatch.jsonc');
+    });
+
+    it('reads every platform, with each feature from its own file', () => {
+        for (const platform of platforms) {
+            const override = readPlatformOverride(platform);
+            expect(override.features, platform).to.be.an('object');
+        }
+        expect(readPlatformOverride('ios').features).to.have.property('aiChat');
+        expect(readPlatformOverride('ios').unprotectedTemporary).to.be.an('array');
+    });
+
+    describe('in a scratch repository', () => {
+        const cwd = process.cwd();
+        let dir = '';
+        beforeEach(() => {
+            dir = fs.mkdtempSync(path.join(os.tmpdir(), 'overrides-'));
+            fs.mkdirSync(path.join(dir, 'features'));
+            fs.mkdirSync(path.join(dir, 'overrides', 'ios'), { recursive: true });
+            fs.writeFileSync(path.join(dir, 'features', 'ai-chat.jsonc'), '{ "exceptions": [] }');
+            process.chdir(dir);
+        });
+        afterEach(() => {
+            process.chdir(cwd);
+            fs.rmSync(dir, { recursive: true, force: true });
+        });
+
+        it('merges the platform file with the feature files', () => {
+            fs.writeFileSync('overrides/ios-override.jsonc', '{ "unprotectedTemporary": [] }');
+            fs.writeFileSync('overrides/ios/ai-chat.jsonc', '// comment\n{ "state": "enabled" }');
+            fs.writeFileSync('overrides/ios/new-tab-return-hatch.jsonc', '{ "state": "disabled" }');
+            expect(readPlatformOverride('ios')).to.deep.equal({
+                unprotectedTemporary: [],
+                features: { aiChat: { state: 'enabled' }, newTabReturnHatch: { state: 'disabled' } },
+            });
+        });
+
+        it('refuses features left in the platform file', () => {
+            fs.writeFileSync('overrides/ios-override.jsonc', '{ "features": {} }');
+            expect(() => readPlatformOverride('ios')).to.throw('must not hold features');
+        });
+
+        it('refuses a file not named like the feature', () => {
+            fs.writeFileSync('overrides/ios/aiChat.jsonc', '{ "state": "enabled" }');
+            expect(() => readPlatformOverride('ios')).to.throw('should be named ai-chat.jsonc');
+        });
+
+        it('refuses anything but feature files', () => {
+            fs.writeFileSync('overrides/ios/notes.txt', '');
+            expect(() => readPlatformOverride('ios')).to.throw('overrides/ios/notes.txt is not a .jsonc file');
+        });
+
+        it('refuses .json files from before the rename to .jsonc', () => {
+            fs.writeFileSync('overrides/ios/ai-chat.json', '{ "state": "enabled" }');
+            expect(() => readPlatformOverride('ios')).to.throw('should be named overrides/ios/ai-chat.jsonc');
+        });
+
+        it('refuses a platform file from before the split', () => {
+            fs.writeFileSync('overrides/ios-override.json', '{ "features": {} }');
+            expect(() => readPlatformOverride('ios')).to.throw('should be named overrides/ios-override.jsonc');
+        });
+
+        it('ignores hidden files', () => {
+            fs.writeFileSync('overrides/ios-override.jsonc', '{}');
+            fs.writeFileSync('overrides/ios/.DS_Store', '');
+            fs.writeFileSync('overrides/ios/.ai-chat.jsonc.swp', '');
+            expect(readPlatformOverride('ios')).to.deep.equal({ features: {} });
+        });
+
+        it('refuses a platform with no overrides at all', () => {
+            expect(() => readPlatformOverride('macos')).to.throw('No overrides for macos');
+        });
     });
 });

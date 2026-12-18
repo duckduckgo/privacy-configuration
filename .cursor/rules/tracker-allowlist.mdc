@@ -1,5 +1,5 @@
 ---
-globs: features/tracker-allowlist.json,overrides/**/*.json
+globs: features/tracker-allowlist.jsonc,overrides/**/*.jsonc
 alwaysApply: false
 ---
 
@@ -9,10 +9,10 @@ alwaysApply: false
 
 Tracker Allowlist is used to allow specific tracker requests that would normally be blocked by the tracker radar, where necessary to fix website breakages. The feature configuration lists rules of which tracker requests should be allowed for which websites. Care must be taken when writing these rules, since allowing tracker requests reduces privacy protection for users.
 
-- **Configuration**: `features/tracker-allowlist.json` - Rule definitions (Applies to all browser platforms.)
+- **Configuration**: `features/tracker-allowlist.jsonc` - Rule definitions (Applies to all browser platforms.)
 - **Override files**: `overrides/` - Platform-specific configuration override files
 - **Schema**: `schema/features/tracker-allowlist.ts` - TypeScript type definitions
-- **Bugbot guidelines**: `.cursor/BUGBOT.md` - PR review guidelines
+- **Review guidelines**: `REVIEW.md` - PR review guidelines for Claude Code Review
 - **Tests**: `tests/tracker-allowlist-tests.js` - Unit tests enforcing ordering, propagation, and duplicate detection
 
 ## Table of Contents
@@ -273,5 +273,5 @@ The `<all>` specifier allows the request for any site domain. It follows the sam
 
 ### 4. Domain-Wide Exceptions
 
-A domain-wide exception is added to the `"exceptions"` array of the `features/content-blocking.json` file. This allows all tracker requests from that domain without restriction, which is why it should be avoided.
+A domain-wide exception is added to the `"exceptions"` array of the `features/content-blocking.jsonc` file. This allows all tracker requests from that domain without restriction, which is why it should be avoided.
 **Avoid whenever possible.** If you must add one, make sure your PR clearly explains the reason, including whether this is part of a speculative mitigation experiment.

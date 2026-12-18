@@ -1,0 +1,127 @@
+{
+    "readme": "Example config for apiManipulation to set navigator.plugins to return PDF viewer plugins",
+    "state": "enabled",
+    "exceptions": [],
+    "settings": {
+        "apiChanges": {},
+        "conditionalChanges": [
+            {
+                "condition": {
+                    "injectName": "android-adsjs"
+                },
+                "patchSettings": [
+                    {
+                        "op": "add",
+                        "path": "/additionalCheck",
+                        "value": "disabled"
+                    }
+                ]
+            },
+            {
+                "condition": [
+                    {
+                        "domain": "github.dev"
+                    }
+                ],
+                "patchSettings": [
+                    {
+                        "op": "add",
+                        "path": "/apiChanges/crossOriginIsolated",
+                        "value": {
+                            "type": "descriptor",
+                            "getterValue": {
+                                "type": "boolean",
+                                "value": true
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "condition": [
+                    {
+                        "domain": "asnbank.nl"
+                    }
+                ],
+                "patchSettings": [
+                    {
+                        "op": "add",
+                        "path": "/apiChanges/android",
+                        "value": {
+                            "type": "remove"
+                        }
+                    }
+                ]
+            },
+            {
+                "condition": [
+                    {
+                        "domain": "target.com"
+                    }
+                ],
+                "patchSettings": [
+                    {
+                        "op": "add",
+                        "path": "/apiChanges/PublicKeyCredential",
+                        "value": {
+                            "type": "descriptor",
+                            "getterValue": {
+                                "type": "object",
+                                "value": {}
+                            },
+                            "define": true
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "path": "/apiChanges/PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable",
+                        "value": {
+                            "type": "descriptor",
+                            "getterValue": {
+                                "type": "function",
+                                "functionValue": {
+                                    "type": "boolean",
+                                    "value": false,
+                                    "async": true
+                                }
+                            },
+                            "define": true
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "path": "/apiChanges/PublicKeyCredential.isConditionalMediationAvailable",
+                        "value": {
+                            "type": "descriptor",
+                            "getterValue": {
+                                "type": "function",
+                                "functionValue": {
+                                    "type": "boolean",
+                                    "value": false,
+                                    "async": true
+                                }
+                            },
+                            "define": true
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "path": "/apiChanges/PublicKeyCredential.isExternalCTAP2SecurityKeySupported",
+                        "value": {
+                            "type": "descriptor",
+                            "getterValue": {
+                                "type": "function",
+                                "functionValue": {
+                                    "type": "boolean",
+                                    "value": false,
+                                    "async": true
+                                }
+                            },
+                            "define": true
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+}

@@ -1,0 +1,29 @@
+{
+    "state": "enabled",
+    "exceptions": [
+        {
+            "domain": "ticketmaster.com",
+            "reason": "https://github.com/duckduckgo/privacy-configuration/issues/575"
+        },
+        {
+            "domain": "coinbase.com",
+            "reason": "https://github.com/duckduckgo/privacy-configuration/issues/4360"
+        }
+    ],
+    "settings": {
+        "conditionalChanges": [
+            {
+                "condition": {
+                    "injectName": "android-adsjs"
+                },
+                "patchSettings": [
+                    {
+                        "op": "add",
+                        "path": "/additionalCheck",
+                        "value": "disabled"
+                    }
+                ]
+            }
+        ]
+    }
+}

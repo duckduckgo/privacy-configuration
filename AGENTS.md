@@ -22,12 +22,16 @@ Before proposing a site fix, read the matching rule in `.cursor/rules/`:
 | Request blocklist | `request-blocklist.mdc` |
 | User agent or client hints | `user-agent-client-hints.mdc` |
 
-Files in `features/` and `overrides/` are JSONC (JSON with comments). Read them with `readJsoncFile` from `util.js`, not `JSON.parse`.
+Files in `features/` and `overrides/` are JSONC (JSON with comments) and end in `.jsonc`. Read them with `readJsoncFile` from `util.js`, not `JSON.parse`.
+
+## Experiments and rollouts
+
+Change rollouts and run content scope experiments with `scripts/experiment.mjs`; split web detection detectors across cohorts with `scripts/web-detection-experiment.mjs`. Read [Rollouts and Experiments](docs/rollouts-and-experiments.md) first.
 
 ## Key Concepts
 
 - **Features**: Files in `features/` directory control privacy protection enable/disable
-- **Overrides**: Platform-specific configurations in `overrides/` directory
+- **Overrides**: Platform-specific configurations, one file per feature in `overrides/<platform>/`, named like the feature's file in `features/` (`overrides/ios/ai-chat.jsonc` overrides `features/ai-chat.jsonc`). Keys that are not features, such as `unprotectedTemporary`, stay in `overrides/<platform>-override.jsonc`
 - **Exceptions**: Site-specific exceptions to disable features when they break site functionality
 - **Unprotected entries**: Disable all protections (use only for severe breakage)
 

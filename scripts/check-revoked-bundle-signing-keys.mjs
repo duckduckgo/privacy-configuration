@@ -2,7 +2,7 @@
 
 /**
  * Stops bundle signing keys from being unrevoked by failing if a key in dbp.settings.revokedBundleSigningKeys
- * on the base branch has been removed from features/dbp.json.
+ * on the base branch has been removed from features/dbp.jsonc.
  */
 
 import { execFileSync } from 'child_process';
@@ -12,7 +12,9 @@ import { parse } from 'jsonc-parser';
 import { readJsoncFile } from '../util.js';
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), '..');
-const FILE = 'features/dbp.json';
+const FILE = 'features/dbp.jsonc';
+// The name on base branches from before features/ moved to .jsonc.
+const LEGACY_FILE = 'features/dbp.json';
 const SETTING = 'revokedBundleSigningKeys';
 
 function git(...args) {
@@ -36,6 +38,13 @@ let baseFile;
 try {
     baseFile = git('show', `${baseRev}:${FILE}`);
 } catch {
+    try {
+        baseFile = git('show', `${baseRev}:${LEGACY_FILE}`);
+    } catch {
+        baseFile = undefined;
+    }
+}
+if (baseFile === undefined) {
     console.error(`❌ Could not read ${FILE} at ${baseRev} to check dbp.settings.${SETTING}. Run \`git fetch origin main\`.`);
     process.exit(1);
 }

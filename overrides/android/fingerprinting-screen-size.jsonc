@@ -1,0 +1,49 @@
+{
+    "state": "enabled",
+    "exceptions": [
+        {
+            "domain": "youtube.com",
+            "reason": "https://github.com/duckduckgo/privacy-configuration/issues/557"
+        },
+        {
+            "domain": "tracfone.com",
+            "reason": "https://github.com/duckduckgo/privacy-configuration/issues/4143"
+        },
+        {
+            "domain": "coinbase.com",
+            "reason": "https://github.com/duckduckgo/privacy-configuration/issues/4360"
+        }
+    ],
+    "settings": {
+        "availTop": {
+            "type": "number",
+            "value": 0
+        },
+        "availLeft": {
+            "type": "number",
+            "value": 0
+        },
+        "colorDepth": {
+            "type": "number",
+            "value": 24
+        },
+        "pixelDepth": {
+            "type": "number",
+            "value": 24
+        },
+        "conditionalChanges": [
+            {
+                "condition": {
+                    "injectName": "android-adsjs"
+                },
+                "patchSettings": [
+                    {
+                        "op": "add",
+                        "path": "/additionalCheck",
+                        "value": "disabled"
+                    }
+                ]
+            }
+        ]
+    }
+}

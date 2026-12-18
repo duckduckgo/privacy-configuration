@@ -1,8 +1,8 @@
 # Adding a New Config Feature
 
 1. **Create Feature File**
-   - Copy `features/_template.json` to a new file in `features/`.
-   - The filename (e.g., `myFeature.json`) becomes the feature key (camelCased) in the output.
+   - Copy `features/_template.jsonc` to a new file in `features/`.
+   - The filename (e.g., `my-feature.jsonc`) becomes the feature key (camelCased) in the output.
 
 2. **Feature Structure**
    - Top-level features should be platform-agnostic and shareable.
@@ -31,7 +31,7 @@
 
 - [Config Maintainer Documentation](./config-maintainer-documentation.md)
 - [🛠 Implementation Guidelines: Remote Privacy Configuration/Allowlists](./implementation-guidelines-remote-privacy-configuration-allowlists.md)
-- [Incremental Rollout Implementation Guide](./incremental-rollout-implementation-guide.md)
+- [Rollouts and Experiments](./rollouts-and-experiments.md)
 - [Writing a Schema for Your Config Feature](./writing-schema-for-config-feature.md)
 - [Remote Configuration Change Log](./remote-configuration-change-log.md)
 - [Privacy Feature Key Mappings](./privacy-feature-key-mappings.md)

@@ -1,0 +1,58 @@
+{
+    "state": "disabled",
+    "features": {
+        "disableHwAccelerationOnRenderCrash": {
+            "state": "disabled",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 10.0
+                    },
+                    {
+                        "percent": 100.0
+                    }
+                ]
+            }
+        },
+        "disableHwAccelerationExperimentGroup": {
+            "state": "disabled",
+            "cohorts": [
+                {
+                    "name": "groupCom",
+                    "weight": 1
+                },
+                {
+                    "name": "groupOom",
+                    "weight": 1
+                }
+            ]
+        },
+        "disableHwAccelerationOnRenderCrashCom": {
+            "state": "disabled",
+            "cohorts": [
+                {
+                    "name": "controlCom",
+                    "weight": 1
+                },
+                {
+                    "name": "treatmentCom",
+                    "weight": 1
+                }
+            ]
+        },
+        "disableHwAccelerationOnRenderCrashOom": {
+            "state": "disabled",
+            "cohorts": [
+                {
+                    "name": "controlOom",
+                    "weight": 1
+                },
+                {
+                    "name": "treatmentOom",
+                    "weight": 1
+                }
+            ]
+        }
+    },
+    "exceptions": []
+}

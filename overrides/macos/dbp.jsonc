@@ -1,0 +1,112 @@
+{
+    "state": "enabled",
+    "features": {
+        "waitlistBetaActive": {
+            "state": "enabled"
+        },
+        "waitlist": {
+            "state": "enabled",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 10
+                    },
+                    {
+                        "percent": 50
+                    }
+                ]
+            }
+        },
+        "freemium": {
+            "state": "enabled",
+            "minSupportedVersion": "1.114.0",
+            "targets": [
+                {
+                    "localeCountry": "US"
+                }
+            ]
+        },
+        "remoteBrokerDelivery": {
+            "state": "enabled",
+            "minSupportedVersion": "1.140.0"
+        },
+        "emailConfirmationDecoupling": {
+            "state": "enabled",
+            "minSupportedVersion": "1.160.0",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 5
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            }
+        },
+        "clickActionDelayReductionOptimization": {
+            "state": "enabled",
+            "minSupportedVersion": "1.171.0"
+        },
+        "customWebViewUserAgent": {
+            "state": "enabled",
+            "minSupportedVersion": "1.215.0"
+        },
+        "optOutRetryError96Hours": {
+            "state": "enabled",
+            "minSupportedVersion": "1.196.0"
+        },
+        "userAssistance": {
+            "state": "internal",
+            "minSupportedVersion": "1.221.0",
+            "settings": {
+                "enabledBrokers": [
+                    "beenverified.com"
+                ]
+            }
+        },
+        "challengeSolver": {
+            "state": "enabled",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 10
+                    },
+                    {
+                        "percent": 20
+                    },
+                    {
+                        "percent": 50
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            },
+            "settings": {
+                "enabledBrokers": [
+                    "usa-people-search.com",
+                    "truepeoplesearch.com",
+                    "advancedbackgroundchecks.com",
+                    "fastpeoplesearch.com",
+                    "searchpeoplefree.com",
+                    "peoplefinders.com",
+                    "spyfly.com",
+                    "kidslivesafe.com",
+                    "americaphonebook.com",
+                    "unitedstatesphonebook.com",
+                    "mylife.com",
+                    "nationalpublicdata.com",
+                    "nictusa.com",
+                    "menstoppingviolence.org",
+                    "peoplesearchnow.com",
+                    "smartbackgroundchecks.com"
+                ],
+                "autoPassWaitSeconds": 5,
+                "checkboxOffsetPoints": 20,
+                "labelText": "Verify you are human"
+            }
+        }
+    },
+    "minSupportedVersion": "1.70.0"
+}
