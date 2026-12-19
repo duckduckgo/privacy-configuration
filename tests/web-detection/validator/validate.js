@@ -31,9 +31,7 @@ function runChecks(ctx, walk) {
         if (isDeepStrictEqual(ctx.collected, ctx.detectorNames)) break;
         ctx.detectorNames = ctx.collected;
     }
-    return [
-        ...new Set(ctx.errors),
-    ];
+    return [...new Set(ctx.errors)];
 }
 
 /**
@@ -46,23 +44,14 @@ function runChecks(ctx, walk) {
  * @returns {string[]} the errors, empty when the detector is valid
  */
 export function validateDetector(detector, path, restrictedApiDetectors = RESTRICTED_API_DETECTORS) {
-    if (!isPlainObject(detector))
-        return [
-            `${path}: a detector is an object`,
-        ];
+    if (!isPlainObject(detector)) return [`${path}: a detector is an object`];
     const ctx = newContext();
     ctx.hasMatch = 'match' in detector;
     const key = path.startsWith('detectors.') ? path.slice('detectors.'.length) : undefined;
     if (key !== undefined && Object.hasOwn(restrictedApiDetectors, key)) {
         const entries = restrictedApiDetectors[key];
         ctx.restrictedApis = new Set(entries.filter((entry) => typeof entry === 'string'));
-        ctx.restrictedExprs = entries.flatMap((entry) =>
-            typeof entry === 'string'
-                ? []
-                : [
-                      entry.api,
-                  ],
-        );
+        ctx.restrictedExprs = entries.flatMap((entry) => (typeof entry === 'string' ? [] : [entry.api]));
     }
     return runChecks(ctx, () => {
         if ('match' in detector) checkExpr(detector.match, 'boolean', MATCH_SCOPE, ctx, `${path}.match`);

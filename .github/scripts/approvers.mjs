@@ -18,10 +18,7 @@ export const DAX = 'daxtheduck';
 export const ON_BEHALF_MARKER = '<!-- approvers:on-behalf -->';
 
 // Accounts that are never requested, on top of the REVIEWER_DENY_LIST Actions variable.
-export const BOT_ACCOUNTS = [
-    DAX,
-    'daxmobile',
-];
+export const BOT_ACCOUNTS = [DAX, 'daxmobile'];
 
 // Owners on nearly every line of APPROVERS. They are asked only when no more specific owner can review.
 export const FALLBACK_OWNERS = [
@@ -44,10 +41,7 @@ export function parseOwnersFile(text) {
     for (const rawLine of text.split('\n')) {
         const line = rawLine.trim();
         if (!line || line.startsWith('#')) continue;
-        const [
-            pattern,
-            ...owners
-        ] = line.split(/\s+/);
+        const [pattern, ...owners] = line.split(/\s+/);
         rules.push({ pattern, regex: patternToRegex(pattern), owners: owners.map(normalise) });
     }
     return rules;
@@ -67,10 +61,7 @@ export function validateOwnersFile(text, files) {
     text.split('\n').forEach((rawLine, index) => {
         const line = rawLine.trim();
         if (!line || line.startsWith('#')) return;
-        const [
-            pattern,
-            ...owners
-        ] = line.split(/\s+/);
+        const [pattern, ...owners] = line.split(/\s+/);
         const where = `line ${index + 1} (${pattern})`;
         if (!owners.length) errors.push(`${where}: no owners`);
         for (const owner of owners) {
@@ -146,9 +137,7 @@ export function humanOwnersFor(approverRules, file) {
  * @returns {string[]}
  */
 export function ownersToResolve(approverRules, files) {
-    return [
-        ...new Set(files.flatMap((file) => humanOwnersFor(approverRules, file))),
-    ];
+    return [...new Set(files.flatMap((file) => humanOwnersFor(approverRules, file)))];
 }
 
 /**
@@ -181,15 +170,7 @@ export function latestReviewStates(reviews) {
     /** @type {Map<string, Review>} */
     const latest = new Map();
     for (const review of reviews) {
-        if (
-            !review.user ||
-            ![
-                'APPROVED',
-                'CHANGES_REQUESTED',
-                'DISMISSED',
-            ].includes(review.state)
-        )
-            continue;
+        if (!review.user || !['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'].includes(review.state)) continue;
         latest.set(normalise(review.user.login), review);
     }
     return latest;
@@ -203,16 +184,10 @@ export function latestReviewStates(reviews) {
  * @returns {string[]}
  */
 export function approversOfCommit(reviews, headSha, excluded) {
-    const skip = new Set([
-        ...excluded.map(normalise),
-        DAX,
-    ]);
+    const skip = new Set([...excluded.map(normalise), DAX]);
     /** @type {string[]} */
     const approvers = [];
-    for (const [
-        login,
-        review,
-    ] of latestReviewStates(reviews)) {
+    for (const [login, review] of latestReviewStates(reviews)) {
         if (skip.has(login)) continue;
         if (review.state === 'APPROVED' && review.commit_id === headSha) approvers.push(login);
     }
@@ -235,11 +210,7 @@ export function isAutoApprovable(approverRules, file) {
  * @returns {{ reviewers: string[], unassignable: string[] }}
  */
 export function pickReviewers({ approverRules, membersOf, files, excluded, openRequests }) {
-    const skip = new Set(
-        [
-            ...excluded,
-        ].map(normalise),
-    );
+    const skip = new Set([...excluded].map(normalise));
     /** @type {Set<string>} */
     const candidates = new Set();
     for (const file of files) {
@@ -252,9 +223,7 @@ export function pickReviewers({ approverRules, membersOf, files, excluded, openR
 
     /** @type {string[]} */
     const picked = [];
-    let remaining = [
-        ...files,
-    ];
+    let remaining = [...files];
     while (remaining.length) {
         /** @type {Candidate | null} */
         let best = null;
@@ -274,9 +243,7 @@ export function pickReviewers({ approverRules, membersOf, files, excluded, openR
         if (!best) break;
         picked.push(best.login);
         candidates.delete(best.login);
-        remaining = uncoveredFiles(approverRules, membersOf, remaining, [
-            best.login,
-        ]);
+        remaining = uncoveredFiles(approverRules, membersOf, remaining, [best.login]);
     }
     return { reviewers: picked, unassignable: remaining };
 }
