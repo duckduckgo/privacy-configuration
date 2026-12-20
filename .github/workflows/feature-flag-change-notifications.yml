@@ -5,8 +5,8 @@ on:
         branches:
             - main
         paths:
-            - 'features/**/*.json'
-            - 'overrides/**/*.json'
+            - 'features/**/*.jsonc'
+            - 'overrides/**/*.jsonc'
 
 jobs:
     notify:
@@ -14,10 +14,10 @@ jobs:
 
         steps:
             - name: Checkout
-              uses: actions/checkout@v6
+              uses: actions/checkout@v7
 
             - name: Use Node.js
-              uses: actions/setup-node@v6
+              uses: actions/setup-node@v7
               with:
                   node-version-file: .nvmrc
 

@@ -5,21 +5,21 @@ on:
         branches:
             - main
         paths:
-            - 'features/content-scope-experiments.json'
-            - 'overrides/android-override.json'
+            - 'features/content-scope-experiments.jsonc'
+            - 'overrides/android/content-scope-experiments.jsonc'
     pull_request:
         paths:
-            - 'features/content-scope-experiments.json'
-            - 'overrides/android-override.json'
+            - 'features/content-scope-experiments.jsonc'
+            - 'overrides/android/content-scope-experiments.jsonc'
 
 jobs:
     check-experiment-state:
         runs-on: ubuntu-latest
         steps:
             - name: Checkout code
-              uses: actions/checkout@v6
+              uses: actions/checkout@v7
             - name: Use Node.js
-              uses: actions/setup-node@v6
+              uses: actions/setup-node@v7
               with:
                   node-version-file: .nvmrc
                   cache: 'npm'

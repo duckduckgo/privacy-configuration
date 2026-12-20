@@ -1,0 +1,56 @@
+{
+    "state": "enabled",
+    "features": {
+        "noBrowserCtas": {
+            "state": "disabled"
+        },
+        "privacyProCta": {
+            "state": "enabled"
+        },
+        "privacyProCtaSkippedOnboarding": {
+            "state": "disabled"
+        },
+        "subscriptionPromoModalCta": {
+            "state": "enabled",
+            "minSupportedVersion": 52750000
+        },
+        "subscriptionPromoModalCtaExistingUsers": {
+            "state": "enabled",
+            "minSupportedVersion": 52920000
+        },
+        "duckAiOnboarding": {
+            "state": "enabled",
+            "minSupportedVersion": 52860000
+        },
+        "contextualOnboardingTimeLimit": {
+            "state": "enabled",
+            "minSupportedVersion": 52990000
+        },
+        "onboardingDuckAiExperimentMay26": {
+            "state": "enabled",
+            "minSupportedVersion": 52790000,
+            "description": "Duck.ai onboarding query experiment cohorts",
+            "cohorts": [
+                {
+                    "name": "control",
+                    "weight": 1
+                },
+                {
+                    "name": "treatmentWithDuckAiDefault",
+                    "weight": 1
+                },
+                {
+                    "name": "treatmentWithSearchDefault",
+                    "weight": 1
+                }
+            ],
+            "targets": [
+                {
+                    "localeCountry": "us",
+                    "localeLanguage": "en",
+                    "isReturningUser": false
+                }
+            ]
+        }
+    }
+}

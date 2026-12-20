@@ -1,0 +1,76 @@
+{
+    "state": "enabled",
+    "exceptions": [
+        {
+            "domain": "mumsnet.com",
+            "reason": "https://github.com/duckduckgo/privacy-configuration/pull/5119"
+        },
+        {
+            "domain": "reddit.com",
+            "reason": "https://github.com/duckduckgo/privacy-configuration/pull/6655"
+        }
+    ],
+    "features": {
+        "onByDefault": {
+            "state": "enabled",
+            "minSupportedVersion": "7.113.0",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 25
+                    },
+                    {
+                        "percent": 50
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            }
+        },
+        "popupMutationObserver": {
+            "state": "disabled"
+        },
+        "heuristicAction": {
+            "state": "enabled"
+        },
+        "cookiePopupPreferenceSetting": {
+            "state": "enabled",
+            "minSupportedVersion": "7.228.0"
+        },
+        "cookiePopupOptInDialog": {
+            "state": "enabled",
+            "minSupportedVersion": "7.228.0",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 2
+                    },
+                    {
+                        "percent": 5
+                    },
+                    {
+                        "percent": 50
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            }
+        },
+        "heuristicHitTest": {
+            "state": "enabled",
+            "minSupportedVersion": "7.247.0",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 10
+                    },
+                    {
+                        "percent": 50
+                    }
+                ]
+            }
+        }
+    }
+}

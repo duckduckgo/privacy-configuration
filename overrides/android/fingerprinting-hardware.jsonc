@@ -1,0 +1,36 @@
+{
+    "state": "enabled",
+    "exceptions": [
+        {
+            "domain": "coinbase.com",
+            "reason": "https://github.com/duckduckgo/privacy-configuration/issues/4360"
+        }
+    ],
+    "settings": {
+        "keyboard": {
+            "type": "undefined"
+        },
+        "hardwareConcurrency": {
+            "type": "number",
+            "value": 8
+        },
+        "deviceMemory": {
+            "type": "number",
+            "value": 4
+        },
+        "conditionalChanges": [
+            {
+                "condition": {
+                    "injectName": "android-adsjs"
+                },
+                "patchSettings": [
+                    {
+                        "op": "add",
+                        "path": "/additionalCheck",
+                        "value": "disabled"
+                    }
+                ]
+            }
+        ]
+    }
+}

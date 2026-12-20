@@ -1,0 +1,52 @@
+{
+    "state": "disabled",
+    "minSupportedVersion": "0.178.0",
+    // Settings replace the base wholesale: keep in sync with features/detector-perf.json.
+    // Measurement runs only for the contentScopeExperiment12 treatment cohort until Windows ships.
+    "settings": {
+        "defaults": {
+            "singleRunThresholdsMs": [
+                8,
+                16,
+                50,
+                150
+            ],
+            "totalPerPageThresholdsMs": [
+                50,
+                100,
+                250,
+                500
+            ]
+        },
+        "combinedThresholdsMs": [
+            100,
+            250,
+            500
+        ],
+        "singleRunSevereThresholdMs": 150,
+        "totalPerPageSevereThresholdMs": 500,
+        "combinedSevereThresholdMs": 500,
+        "detectorOverrides": {},
+        "maxSeverePerPage": 100,
+        "additionalCheck": "disabled",
+        "conditionalChanges": [
+            {
+                "condition": [
+                    {
+                        "experiment": {
+                            "experimentName": "contentScopeExperiment12",
+                            "cohort": "treatment"
+                        }
+                    }
+                ],
+                "patchSettings": [
+                    {
+                        "op": "replace",
+                        "path": "/additionalCheck",
+                        "value": "enabled"
+                    }
+                ]
+            }
+        ]
+    }
+}

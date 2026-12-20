@@ -4,9 +4,9 @@ on:
     pull_request:
         types: [closed]
         paths:
-            - 'overrides/android-override.json'
-            - 'overrides/windows-override.json'
-            - 'features/**/*.json'
+            - 'overrides/android/*.jsonc'
+            - 'overrides/windows/*.jsonc'
+            - 'features/**/*.jsonc'
 
 jobs:
     create-cleanup-task:
@@ -18,12 +18,12 @@ jobs:
                 platform:
                     - name: 'Android'
                       config_file: 'android-config.json'
-                      override_file: 'overrides/android-override.json'
+                      override_file: 'overrides/android/'
                       asana_project: '${{ vars.GH_ANDROID_INTERNAL_WORK_PROJECT_ID }}'
                       asana_section: '${{ vars.GH_ANDROID_FEATURE_FLAG_MAINTENANCE_SECTION_ID }}'
                     - name: 'Windows'
                       config_file: 'windows-config.json'
-                      override_file: 'overrides/windows-override.json'
+                      override_file: 'overrides/windows/'
                       asana_project: '${{ vars.GH_WINDOWS_PROJECT_ID }}'
                       asana_section: '${{ vars.GH_WINDOWS_FEATURE_FLAGS_SECTION_ID }}'
         name: ${{ matrix.platform.name }} cleanup task
@@ -41,14 +41,14 @@ jobs:
               run: sudo apt-get update && sudo apt-get install -y jq
 
             - name: Checkout merge commit
-              uses: actions/checkout@v6
+              uses: actions/checkout@v7
               with:
                   ref: ${{ steps.pr_context.outputs.head_sha }}
                   path: head
                   fetch-depth: 2
 
             - name: Setup Node.js
-              uses: actions/setup-node@v6
+              uses: actions/setup-node@v7
               with:
                   node-version-file: head/.nvmrc
 
@@ -65,7 +65,7 @@ jobs:
                   echo "base_sha=$BASE_SHA" >> $GITHUB_OUTPUT
 
             - name: Checkout pre-merge base
-              uses: actions/checkout@v6
+              uses: actions/checkout@v7
               with:
                   ref: ${{ steps.resolve_base.outputs.base_sha }}
                   path: base

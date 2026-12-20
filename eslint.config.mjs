@@ -9,21 +9,17 @@ export default [
     ...jsonc.configs['flat/recommended-with-jsonc'].map((config) => ({
         ...config,
         files: [
-            'features/**/*.json',
-            'overrides/**/*.json',
+            'features/**/*.jsonc',
+            'overrides/**/*.jsonc',
         ],
         ignores: [
-            'features/autoconsent.json',
+            'features/autoconsent.jsonc',
         ],
     })),
     // Use strict JSON for other JSON files (generated, package.json, etc.)
     {
         files: [
             '**/*.json',
-        ],
-        ignores: [
-            'features/**/*.json',
-            'overrides/**/*.json',
         ],
         ...json.configs.recommended,
     },

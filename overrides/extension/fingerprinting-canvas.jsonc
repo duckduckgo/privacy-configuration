@@ -1,0 +1,21 @@
+{
+    "state": "enabled",
+    "settings": {
+        "webGl": "enabled",
+        "additionalEnabledCheck": "disabled",
+        "conditionalChanges": [
+            {
+                "condition": {
+                    "experiment": { "experimentName": "fingerprintingCanvasAdditionalEnabledCheck", "cohort": "treatment" }
+                },
+                "patchSettings": [
+                    {
+                        "op": "replace",
+                        "path": "/additionalEnabledCheck",
+                        "value": "enabled"
+                    }
+                ]
+            }
+        ]
+    }
+}

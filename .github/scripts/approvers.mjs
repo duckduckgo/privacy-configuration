@@ -225,7 +225,7 @@ export function approversOfCommit(reviews, headSha, excluded) {
  * @param {string} file
  */
 export function isAutoApprovable(approverRules, file) {
-    return file.endsWith('.json') && (ownersFor(approverRules, file) || []).includes(`@${DAX}`);
+    return (file.endsWith('.json') || file.endsWith('.jsonc')) && (ownersFor(approverRules, file) || []).includes(`@${DAX}`);
 }
 
 // Picks the fewest people to cover every file. Owners of a file other than the fallback teams come first,
