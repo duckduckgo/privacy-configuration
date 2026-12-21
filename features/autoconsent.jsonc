@@ -1224,7 +1224,7 @@
                 "[data-qa='reject-non-essential-button']",
                 "#ensSave,#modalSaveButton,#bannerSave",
                 "#ensCloseBanner",
-                "#sd-cmp [role='button'][title='Close']",
+                "[data-aa-component=\"dataPrivacy\"]",
                 "#truyo-cookieBarContent",
                 "button#declineAllCookieButton",
                 "#twcc__mechanism",
@@ -2611,11 +2611,11 @@
                 ".w-cookie-modal .w-cookie-option input[type=checkbox]:checked:not([disabled])",
                 "#cookie_alert",
                 "body > div[id^='sp_message_container_']",
-                ".cookie-notice-advanced",
-                ".cookie-notice-advanced .cookie-bar #cookie-save",
-                ".cookie-notice-advanced .cookie-bar",
-                ".cookie-notice-advanced input:is(#social-cookies, #advertisement-cookies):checked",
-                ".cookie-notice-advanced #cookie-save",
+                "[data-aa-component=\"dataPrivacy\"] .declaration",
+                "#consent:has([data-aa-component=\"dataPrivacy\"])",
+                "docs-cookie-popup",
+                "material-docs-app app-cookie-popup",
+                "docs-cookie-popup > div, material-docs-app app-cookie-popup > div",
                 "#cookie_consent:has(#cookie_consent_details)",
                 "#cookie_consent #cookie_consent_details :is(#functional-cookie-accept, .functional-button)",
                 "#cookie_consent #cookie_consent_summary",
@@ -3735,7 +3735,7 @@
                 "#cwcis_toggle",
                 "#cwcis_panel #cwcis_cadw",
                 "#silktide-modal .modal-close",
-                "#sd-cmp strong.purposes[role='button']",
+                "docs-cookie-popup > div button, material-docs-app app-cookie-popup > div button",
                 ".dbayCookieSelect .cookieConsentMessage",
                 ".dbayCookieSelect #cookieSelectForm",
                 ".dbayCookieSelect .cookieSelectReject",
@@ -4744,6 +4744,12 @@
                 ".cookie-manager #cookiebanner #rejectall",
                 "#p-cookie-banner #p-cookie-banner__button--reject",
                 "#gdprPopup",
+                "efilli-layout-dynamic",
+                "tb-banner-wrapper",
+                "#sd-cmp-dialog-main button:first-child:not(:last-child) > [data-sd-override='choiceButtons']",
+                "#sd-cmp-dialog-main [data-sd-override='settingsButton'], #sd-cmp-dialog-main strong.purposes[role='button']",
+                "#sd-cmp [role='dialog'][aria-labelledby*='sd-cmp-title-purposes'] button:first-child:not(:last-child) > [data-sd-override='choiceButtons']",
+                "#sd-cmp-dialog-main [data-sd-locked='close'][role='button']",
                 "body > div#iubenda-cs-banner > div:not([id]) > div:not([id]) > div:not([id]) > div:nth-child(5):not([id]) > div:nth-child(2):not([id]) > button:nth-child(1):not([id])",
                 "body > div#app > div#app > div:not([id]) > div:not([id]) > div:not([id]) > div:not([id]) > div:nth-child(3):not([id]) > div:not([id]) > button:nth-child(1):not([id]) > div:not([id])",
                 ".banner button.btn.secondary",
@@ -4797,12 +4803,6 @@
                 "#onetrust-banner-sdk,#onetrust-pc-sdk",
                 "#onetrust-reject-all-handler",
                 "#onetrust-pc-btn-handler",
-                "kc-global-cookie-banner",
-                "[data-cookie-notice]",
-                "[data-cookie-notice] button:first-of-type",
-                "#consentLayer",
-                "#consentLayer [onclick^='uncheckAllCheckboxes']",
-                "#consentContentStartButtons [onclick^='openConsentSettings']",
                 "#consentContentSettings [onclick^='uncheckAllCheckboxes']",
                 "[class*='Footer_cookieWrap__']",
                 "[class*='Footer_cookieHolder__']",
@@ -5315,7 +5315,7 @@
                 "#app > div:has(input[role=switch]) > div:last-child > button:first-child",
                 "#app > div:has(input[role=switch]) input[role=switch][aria-checked=true]:not([disabled])",
                 "#cookies-agree #cookies-close",
-                "body > div:not([id]) > div:not([id]) > div:nth-child(1):not([id]) > p:nth-child(2):not([id]) > a:not([id])",
+                ".privacy-bar:has(.close-privacy)",
                 "#consent_modal #reject-all-cookies-btn, #legalAgreementModal.open #reject-all-cookies-btn",
                 "body > div#page > main:nth-child(2)#index > div:nth-child(3)#cookie-settings-modal > div:not([id]) > div#cookie-settings > div:nth-child(4):not([id]) > button:nth-child(3):not([id])",
                 "[data-testid=\"consentManager\"]",
@@ -8063,7 +8063,17 @@
                 "#cookie-banner.cookie",
                 "#cookie-banner.cookie #accept-all",
                 "[data-testid=cookie-compliance-banner]",
-                "[data-testid=cookie-compliance-banner] button:not([data-testid])"
+                "[data-testid=cookie-compliance-banner] button:not([data-testid])",
+                ".privacy-bar .close-privacy",
+                ".privacy-bar.need",
+                "kc-global-cookie-banner",
+                "[data-cookie-notice]",
+                "[data-cookie-notice] button:first-of-type",
+                "#consentLayer",
+                "#consentLayer [onclick^='uncheckAllCheckboxes']",
+                "#consentContentStartButtons [onclick^='openConsentSettings']",
+                ".cookie-box:has(.coo-btn[onclick^=\"setcookies\"])",
+                ".cookie-box .coo-btn[onclick^=\"setcookies\"]"
             ],
             "r": [
                 [
@@ -8143,6 +8153,33 @@
                     [
                         {
                             "c": 1146
+                        }
+                    ],
+                    [],
+                    {}
+                ],
+                [
+                    1,
+                    "aa-data-privacy",
+                    1,
+                    "",
+                    22,
+                    [
+                        572
+                    ],
+                    [
+                        {
+                            "e": 1959
+                        }
+                    ],
+                    [
+                        {
+                            "v": 1960
+                        }
+                    ],
+                    [
+                        {
+                            "h": 572
                         }
                     ],
                     [],
@@ -9400,6 +9437,42 @@
                         {
                             "retry": 3,
                             "c": 29
+                        }
+                    ],
+                    [],
+                    {}
+                ],
+                [
+                    1,
+                    "angular-docs",
+                    2,
+                    "",
+                    22,
+                    [
+                        1961,
+                        1962
+                    ],
+                    [
+                        {
+                            "any": [
+                                {
+                                    "e": 1961
+                                },
+                                {
+                                    "e": 1962
+                                }
+                            ]
+                        }
+                    ],
+                    [
+                        {
+                            "v": 1963
+                        }
+                    ],
+                    [
+                        {
+                            "retry": 2,
+                            "c": 3083
                         }
                     ],
                     [],
@@ -11766,9 +11839,33 @@
                     ],
                     [
                         {
-                            "waitForThenClick": [
-                                "#bc-cmp-host, #bc-cmp-host-auto",
-                                "#bc-cmp-banner [data-action=reject-all]"
+                            "if": {
+                                "exists": [
+                                    "#bc-cmp-host, #bc-cmp-host-auto",
+                                    "#bc-cmp-banner [data-action=reject-all]"
+                                ]
+                            },
+                            "then": [
+                                {
+                                    "click": [
+                                        "#bc-cmp-host, #bc-cmp-host-auto",
+                                        "#bc-cmp-banner [data-action=reject-all]"
+                                    ]
+                                }
+                            ],
+                            "else": [
+                                {
+                                    "click": [
+                                        "#bc-cmp-host, #bc-cmp-host-auto",
+                                        "#bc-cmp-banner [data-action=manage]"
+                                    ]
+                                },
+                                {
+                                    "waitForThenClick": [
+                                        "#bc-cmp-host, #bc-cmp-host-auto",
+                                        "#bc-cmp-modal [data-action=reject-all]"
+                                    ]
+                                }
                             ]
                         }
                     ],
@@ -23546,6 +23643,43 @@
                 ],
                 [
                     1,
+                    "efilli",
+                    2,
+                    "",
+                    22,
+                    [],
+                    [
+                        {
+                            "e": 4092
+                        }
+                    ],
+                    [
+                        {
+                            "visible": [
+                                "efilli-layout-dynamic",
+                                "[efl-consent-not-saved]"
+                            ],
+                            "check": "any"
+                        }
+                    ],
+                    [
+                        {
+                            "eval": "EVAL_EFILLI_REJECT"
+                        },
+                        {
+                            "waitForVisible": [
+                                "efilli-layout-dynamic",
+                                "[efl-consent-not-saved]"
+                            ],
+                            "check": "none",
+                            "timeout": 2000
+                        }
+                    ],
+                    [],
+                    {}
+                ],
+                [
+                    1,
                     "egotec-cookie-bar",
                     1,
                     "",
@@ -26161,6 +26295,40 @@
                     [
                         {
                             "c": 3522
+                        }
+                    ],
+                    [],
+                    {}
+                ],
+                [
+                    1,
+                    "gleam",
+                    2,
+                    "",
+                    22,
+                    [],
+                    [
+                        {
+                            "exists": [
+                                "#gleam-modules",
+                                "[data-name=\"ConsentBanner\"]"
+                            ]
+                        }
+                    ],
+                    [
+                        {
+                            "visible": [
+                                "#gleam-modules",
+                                "[data-name=\"ConsentBanner\"]"
+                            ]
+                        }
+                    ],
+                    [
+                        {
+                            "waitForThenClick": [
+                                "#gleam-modules",
+                                "[data-name=\"ConsentActions\"] > div > button:first-child"
+                            ]
                         }
                     ],
                     [],
@@ -29430,6 +29598,85 @@
                                                     "h": 481
                                                 }
                                             ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    [],
+                    {}
+                ],
+                [
+                    1,
+                    "iubenda-ui-v2",
+                    2,
+                    "",
+                    22,
+                    [
+                        4093
+                    ],
+                    [
+                        {
+                            "exists": [
+                                "tb-banner-wrapper",
+                                ".tb-banner-wrapper"
+                            ]
+                        }
+                    ],
+                    [
+                        {
+                            "visible": [
+                                "tb-banner-wrapper",
+                                ".tb-banner-wrapper"
+                            ]
+                        }
+                    ],
+                    [
+                        {
+                            "if": {
+                                "exists": [
+                                    "tb-banner-wrapper",
+                                    "tb-banner-footer",
+                                    ".tb-footer-buttons-container > tb-action-button:first-child",
+                                    "button.reject-button"
+                                ]
+                            },
+                            "then": [
+                                {
+                                    "waitForThenClick": [
+                                        "tb-banner-wrapper",
+                                        "tb-banner-footer",
+                                        ".tb-footer-buttons-container > tb-action-button:first-child",
+                                        "button.reject-button"
+                                    ],
+                                    "retry": 5
+                                }
+                            ],
+                            "else": [
+                                {
+                                    "if": {
+                                        "exists": [
+                                            "tb-banner-wrapper",
+                                            "tb-tabs-container",
+                                            ".tb-header-desktop-row > tb-action-button.close-without-accepting-button",
+                                            "button"
+                                        ]
+                                    },
+                                    "then": [
+                                        {
+                                            "waitForThenClick": [
+                                                "tb-banner-wrapper",
+                                                "tb-tabs-container",
+                                                ".tb-header-desktop-row > tb-action-button.close-without-accepting-button",
+                                                "button"
+                                            ],
+                                            "retry": 5
+                                        }
+                                    ],
+                                    "else": [
+                                        {
+                                            "h": 4093
                                         }
                                     ]
                                 }
@@ -41021,67 +41268,35 @@
                     [
                         {
                             "if": {
-                                "exists": [
-                                    "#sd-cmp",
-                                    "xpath///button[contains(., 'Do not accept') or contains(., 'Acceptera inte') or contains(., 'No aceptar') or contains(., 'Ikke acceptere') or contains(., 'Nicht akzeptieren') or contains(., 'Не приемам') or contains(., 'Να μην γίνει αποδοχή') or contains(., 'Niet accepteren') or contains(., 'Nepřijímat') or contains(., 'Nie akceptuj') or contains(., 'Nu acceptați') or contains(., 'Não aceitar') or contains(., 'Continuer sans accepter') or contains(., 'Non accettare') or contains(., 'Nem fogad el')]"
-                                ]
+                                "check": "any",
+                                "v": 4094
                             },
                             "then": [
                                 {
-                                    "waitForThenClick": [
-                                        "#sd-cmp",
-                                        "xpath///button[contains(., 'Do not accept') or contains(., 'Acceptera inte') or contains(., 'No aceptar') or contains(., 'Ikke acceptere') or contains(., 'Nicht akzeptieren') or contains(., 'Не приемам') or contains(., 'Να μην γίνει αποδοχή') or contains(., 'Niet accepteren') or contains(., 'Nepřijímat') or contains(., 'Nie akceptuj') or contains(., 'Nu acceptați') or contains(., 'Não aceitar') or contains(., 'Continuer sans accepter') or contains(., 'Non accettare') or contains(., 'Nem fogad el')]"
-                                    ]
+                                    "c": 4094
                                 }
                             ],
                             "else": [
                                 {
                                     "if": {
-                                        "exists": [
-                                            "#sd-cmp",
-                                            "xpath///span[contains(., 'Задайте вашите избори') or contains(., 'Nastavit vaše volby') or contains(., 'Angiv dine valg') or contains(., 'Ihre Auswahl treffen') or contains(., 'Ορίστε τις επιλογές σας') or contains(., 'Set your choices') or contains(., 'Establecer preferencias') or contains(., 'Paramétrer vos choix') or contains(., 'Válassza ki a beállításokat') or contains(., 'Imposta le tue scelte') or contains(., 'Stel uw keuzes in') or contains(., 'Ustaw swoje wybory') or contains(., 'Definir suas escolhas') or contains(., 'Setați-vă opțiunile') or contains(., 'Ställ in dina val')]"
-                                        ]
+                                        "check": "any",
+                                        "v": 4095
                                     },
                                     "then": [
                                         {
-                                            "waitForThenClick": [
-                                                "#sd-cmp",
-                                                "xpath///span[contains(., 'Задайте вашите избори') or contains(., 'Nastavit vaše volby') or contains(., 'Angiv dine valg') or contains(., 'Ihre Auswahl treffen') or contains(., 'Ορίστε τις επιλογές σας') or contains(., 'Set your choices') or contains(., 'Establecer preferencias') or contains(., 'Paramétrer vos choix') or contains(., 'Válassza ki a beállításokat') or contains(., 'Imposta le tue scelte') or contains(., 'Stel uw keuzes in') or contains(., 'Ustaw swoje wybory') or contains(., 'Definir suas escolhas') or contains(., 'Setați-vă opțiunile') or contains(., 'Ställ in dina val')]"
-                                            ]
+                                            "k": 4095
                                         },
                                         {
-                                            "waitForThenClick": [
-                                                "#sd-cmp",
-                                                "xpath///span[contains(., 'Отхвърлям всичко') or contains(., 'Odmítnout vše') or contains(., 'Afvis alt') or contains(., 'Alle ablehnen') or contains(., 'Απόρριψη όλων') or contains(., 'Reject all') or contains(., 'Rechazar todo') or contains(., 'Tout refuser') or contains(., 'Mind elutasítása') or contains(., 'Rifiuta tutto') or contains(., 'Alles weigeren') or contains(., 'Odrzuć wszystkie') or contains(., 'Rejeitar todos') or contains(., 'Respingeți toate') or contains(., 'Avvisa allt')]"
-                                            ]
+                                            "c": 4096
                                         }
                                     ],
                                     "else": [
                                         {
-                                            "if": {
-                                                "check": "any",
-                                                "v": 3083
-                                            },
-                                            "then": [
-                                                {
-                                                    "k": 3083
-                                                },
-                                                {
-                                                    "waitForThenClick": [
-                                                        "#sd-cmp",
-                                                        "xpath///span[contains(., 'Отхвърлям всичко') or contains(., 'Odmítnout vše') or contains(., 'Afvis alt') or contains(., 'Alle ablehnen') or contains(., 'Απόρριψη όλων') or contains(., 'Reject all') or contains(., 'Rechazar todo') or contains(., 'Tout refuser') or contains(., 'Mind elutasítása') or contains(., 'Rifiuta tutto') or contains(., 'Alles weigeren') or contains(., 'Odrzuć wszystkie') or contains(., 'Rejeitar todos') or contains(., 'Respingeți toate') or contains(., 'Avvisa allt')]"
-                                                    ]
-                                                }
-                                            ],
-                                            "else": [
-                                                {
-                                                    "check": "any",
-                                                    "wv": 572
-                                                },
-                                                {
-                                                    "k": 572
-                                                }
-                                            ]
+                                            "check": "any",
+                                            "wv": 4097
+                                        },
+                                        {
+                                            "k": 4097
                                         }
                                     ]
                                 }
@@ -45315,38 +45530,6 @@
                 ],
                 [
                     1,
-                    "umcg",
-                    2,
-                    "",
-                    22,
-                    [
-                        1959
-                    ],
-                    [
-                        {
-                            "e": 1960
-                        }
-                    ],
-                    [
-                        {
-                            "v": 1961
-                        }
-                    ],
-                    [
-                        {
-                            "all": true,
-                            "optional": true,
-                            "k": 1962
-                        },
-                        {
-                            "c": 1963
-                        }
-                    ],
-                    [],
-                    {}
-                ],
-                [
-                    1,
                     "uned-barbastro",
                     2,
                     "",
@@ -46714,14 +46897,14 @@
                                     ],
                                     "else": [
                                         {
+                                            "eval": "EVAL_WBD_LTP_REMOVE_INERT"
+                                        },
+                                        {
                                             "h": 3713
                                         },
                                         {
                                             "stylesheet": "body:has(> div[aria-hidden=\"true\"] > div[role=\"dialog\"][aria-modal=\"true\"] a[href$=\"/usstatesupplement\"]) { overflow: auto !important; position: static !important; height: auto !important; max-height: none !important; width: auto !important; max-width: none !important; }",
                                             "stylesheetId": "wbd-legal-terms-inline-scroll-unlock"
-                                        },
-                                        {
-                                            "eval": "EVAL_WBD_LTP_REMOVE_INERT"
                                         }
                                     ]
                                 }
@@ -48969,12 +49152,12 @@
                     [],
                     [
                         {
-                            "e": 4092
+                            "e": 4098
                         }
                     ],
                     [
                         {
-                            "v": 4092
+                            "v": 4098
                         }
                     ],
                     [
@@ -48982,7 +49165,7 @@
                             "wait": 500
                         },
                         {
-                            "c": 4092
+                            "c": 4098
                         }
                     ],
                     [],
@@ -48997,12 +49180,12 @@
                     [],
                     [
                         {
-                            "e": 4093
+                            "e": 4099
                         }
                     ],
                     [
                         {
-                            "v": 4093
+                            "v": 4099
                         }
                     ],
                     [
@@ -49010,7 +49193,7 @@
                             "wait": 500
                         },
                         {
-                            "c": 4093
+                            "c": 4099
                         }
                     ],
                     [],
@@ -49021,83 +49204,6 @@
                     "barstoolsports-vppa",
                     2,
                     "^https://union\\.barstoolsports\\.com/v2/vppa-consent",
-                    1,
-                    [],
-                    [
-                        {
-                            "e": 4094
-                        }
-                    ],
-                    [
-                        {
-                            "v": 4094
-                        }
-                    ],
-                    [
-                        {
-                            "c": 4094
-                        }
-                    ],
-                    [],
-                    {}
-                ],
-                [
-                    1,
-                    "bmedonline.es",
-                    0,
-                    "^https?://(www\\.)?bmedonline\\.es/",
-                    11,
-                    [
-                        4095
-                    ],
-                    [
-                        {
-                            "e": 4096
-                        }
-                    ],
-                    [
-                        {
-                            "v": 4095
-                        }
-                    ],
-                    [
-                        {
-                            "c": 4097
-                        }
-                    ],
-                    [],
-                    {}
-                ],
-                [
-                    1,
-                    "buyee-connect",
-                    2,
-                    "^https://connect\\.buyee\\.jp/[^/]+/cookie_widget/",
-                    1,
-                    [],
-                    [
-                        {
-                            "e": 4098
-                        }
-                    ],
-                    [
-                        {
-                            "v": 4098
-                        }
-                    ],
-                    [
-                        {
-                            "c": 4099
-                        }
-                    ],
-                    [],
-                    {}
-                ],
-                [
-                    1,
-                    "clym-tcf-frame",
-                    2,
-                    "^https://(cf\\.clym-widget\\.net|widget-next\\.clym-sdk\\.net)/latest/",
                     1,
                     [],
                     [
@@ -49120,6 +49226,83 @@
                 ],
                 [
                     1,
+                    "bmedonline.es",
+                    0,
+                    "^https?://(www\\.)?bmedonline\\.es/",
+                    11,
+                    [
+                        4101
+                    ],
+                    [
+                        {
+                            "e": 4102
+                        }
+                    ],
+                    [
+                        {
+                            "v": 4101
+                        }
+                    ],
+                    [
+                        {
+                            "c": 4103
+                        }
+                    ],
+                    [],
+                    {}
+                ],
+                [
+                    1,
+                    "buyee-connect",
+                    2,
+                    "^https://connect\\.buyee\\.jp/[^/]+/cookie_widget/",
+                    1,
+                    [],
+                    [
+                        {
+                            "e": 4104
+                        }
+                    ],
+                    [
+                        {
+                            "v": 4104
+                        }
+                    ],
+                    [
+                        {
+                            "c": 4105
+                        }
+                    ],
+                    [],
+                    {}
+                ],
+                [
+                    1,
+                    "clym-tcf-frame",
+                    2,
+                    "^https://(cf\\.clym-widget\\.net|widget-next\\.clym-sdk\\.net)/latest/",
+                    1,
+                    [],
+                    [
+                        {
+                            "e": 4106
+                        }
+                    ],
+                    [
+                        {
+                            "v": 4106
+                        }
+                    ],
+                    [
+                        {
+                            "c": 4106
+                        }
+                    ],
+                    [],
+                    {}
+                ],
+                [
+                    1,
                     "dropbox",
                     2,
                     "^https://www\\.dropbox\\.com/",
@@ -49127,12 +49310,12 @@
                     [],
                     [
                         {
-                            "e": 4101
+                            "e": 4107
                         }
                     ],
                     [
                         {
-                            "v": 4101
+                            "v": 4107
                         },
                         {
                             "eval": "EVAL_IFRAME_SHOWN"
@@ -49140,18 +49323,18 @@
                     ],
                     [
                         {
-                            "c": 4101
+                            "c": 4107
                         },
                         {
                             "wait": 1000
                         },
                         {
                             "if": {
-                                "v": 4101
+                                "v": 4107
                             },
                             "then": [
                                 {
-                                    "k": 4101
+                                    "k": 4107
                                 }
                             ]
                         }
@@ -49168,23 +49351,23 @@
                     [],
                     [
                         {
-                            "e": 4102
+                            "e": 4108
                         }
                     ],
                     [
                         {
-                            "v": 4102
+                            "v": 4108
                         }
                     ],
                     [
                         {
-                            "wv": 4103
+                            "wv": 4109
                         },
                         {
                             "wait": 500
                         },
                         {
-                            "k": 4102
+                            "k": 4108
                         }
                     ],
                     [],
@@ -49199,12 +49382,12 @@
                     [],
                     [
                         {
-                            "e": 4104
+                            "e": 4110
                         }
                     ],
                     [
                         {
-                            "v": 4104
+                            "v": 4110
                         },
                         {
                             "eval": "EVAL_IFRAME_SHOWN"
@@ -49212,7 +49395,7 @@
                     ],
                     [
                         {
-                            "c": 4104
+                            "c": 4110
                         }
                     ],
                     [],
@@ -49225,22 +49408,22 @@
                     "^https://([a-z0-9-]+\\.)*figma\\.com/",
                     11,
                     [
-                        4105,
-                        4106
+                        4111,
+                        4112
                     ],
                     [
                         {
-                            "e": 4107
+                            "e": 4113
                         }
                     ],
                     [
                         {
-                            "v": 4108
+                            "v": 4114
                         }
                     ],
                     [
                         {
-                            "c": 4109
+                            "c": 4115
                         }
                     ],
                     [],
@@ -49260,32 +49443,32 @@
                     ],
                     [
                         {
-                            "v": 4110
+                            "v": 4116
                         }
                     ],
                     [
                         {
                             "if": {
-                                "e": 4111
+                                "e": 4117
                             },
                             "then": [
                                 {
-                                    "c": 4111
+                                    "c": 4117
                                 }
                             ],
                             "else": [
                                 {
                                     "if": {
-                                        "e": 4112
+                                        "e": 4118
                                     },
                                     "then": [
                                         {
-                                            "k": 4112
+                                            "k": 4118
                                         }
                                     ],
                                     "else": [
                                         {
-                                            "e": 4113
+                                            "e": 4119
                                         }
                                     ]
                                 },
@@ -49311,47 +49494,47 @@
                     "^https://plus\\.gmx\\.com/lt(?:[?#]|$)",
                     1,
                     [
-                        4114
+                        4120
                     ],
                     [
                         {
-                            "e": 4114
+                            "e": 4120
                         }
                     ],
                     [
                         {
-                            "v": 4115
+                            "v": 4121
                         }
                     ],
                     [
                         {
                             "if": {
-                                "e": 4116
+                                "e": 4122
                             },
                             "then": [
                                 {
-                                    "c": 4116
+                                    "c": 4122
                                 }
                             ],
                             "else": [
                                 {
                                     "if": {
-                                        "e": 4117
+                                        "e": 4123
                                     },
                                     "then": [
                                         {
-                                            "c": 4117
+                                            "c": 4123
                                         },
                                         {
-                                            "wv": 4118
+                                            "wv": 4124
                                         },
                                         {
-                                            "c": 4118
+                                            "c": 4124
                                         }
                                     ],
                                     "else": [
                                         {
-                                            "c": 4118
+                                            "c": 4124
                                         }
                                     ]
                                 }
@@ -49370,7 +49553,7 @@
                     [],
                     [
                         {
-                            "e": 4119
+                            "e": 4125
                         },
                         {
                             "eval": "EVAL_MERCADOLIBRE_CROSS_ORIGIN_PARENT"
@@ -49378,31 +49561,31 @@
                     ],
                     [
                         {
-                            "v": 4119
+                            "v": 4125
                         }
                     ],
                     [
                         {
                             "timeout": 10000,
-                            "w": 4120
+                            "w": 4126
                         },
                         {
                             "if": {
-                                "e": 4121
+                                "e": 4127
                             },
                             "then": [
                                 {
                                     "all": true,
                                     "retry": 5,
                                     "retryInterval": 500,
-                                    "c": 4121
+                                    "c": 4127
                                 }
                             ]
                         },
                         {
                             "check": "none",
                             "timeout": 3000,
-                            "wv": 4121
+                            "wv": 4127
                         },
                         {
                             "eval": "EVAL_MERCADOLIBRE_SAVE"
@@ -49422,56 +49605,7 @@
                     [],
                     [
                         {
-                            "e": 4122
-                        }
-                    ],
-                    [
-                        {
-                            "v": 4122
-                        }
-                    ],
-                    [
-                        {
-                            "if": {
-                                "v": 4123
-                            },
-                            "then": [
-                                {
-                                    "k": 4123
-                                }
-                            ],
-                            "else": [
-                                {
-                                    "retry": 10,
-                                    "c": 4122
-                                },
-                                {
-                                    "w": 4124
-                                },
-                                {
-                                    "all": true,
-                                    "optional": true,
-                                    "k": 4125
-                                },
-                                {
-                                    "c": 4126
-                                }
-                            ]
-                        }
-                    ],
-                    [],
-                    {}
-                ],
-                [
-                    1,
-                    "pdf24",
-                    2,
-                    "^https://consent\\.pdf24\\.org/",
-                    1,
-                    [],
-                    [
-                        {
-                            "e": 4127
+                            "e": 4128
                         }
                     ],
                     [
@@ -49491,13 +49625,62 @@
                             ],
                             "else": [
                                 {
-                                    "k": 4127
+                                    "retry": 10,
+                                    "c": 4128
                                 },
                                 {
-                                    "wv": 4130
+                                    "w": 4130
                                 },
                                 {
-                                    "c": 4131
+                                    "all": true,
+                                    "optional": true,
+                                    "k": 4131
+                                },
+                                {
+                                    "c": 4132
+                                }
+                            ]
+                        }
+                    ],
+                    [],
+                    {}
+                ],
+                [
+                    1,
+                    "pdf24",
+                    2,
+                    "^https://consent\\.pdf24\\.org/",
+                    1,
+                    [],
+                    [
+                        {
+                            "e": 4133
+                        }
+                    ],
+                    [
+                        {
+                            "v": 4134
+                        }
+                    ],
+                    [
+                        {
+                            "if": {
+                                "v": 4135
+                            },
+                            "then": [
+                                {
+                                    "k": 4135
+                                }
+                            ],
+                            "else": [
+                                {
+                                    "k": 4133
+                                },
+                                {
+                                    "wv": 4136
+                                },
+                                {
+                                    "c": 4137
                                 }
                             ]
                         }
@@ -49512,36 +49695,36 @@
                     "^https?://([\\w-]+\\.)*roundshot\\.com/",
                     11,
                     [
-                        4132
+                        4138
                     ],
                     [
                         {
-                            "e": 4133
+                            "e": 4139
                         }
                     ],
                     [
                         {
-                            "v": 4133
+                            "v": 4139
                         }
                     ],
                     [
                         {
                             "if": {
-                                "e": 4134
+                                "e": 4140
                             },
                             "then": [
                                 {
-                                    "k": 4134
+                                    "k": 4140
                                 }
                             ]
                         },
                         {
-                            "c": 4135
+                            "c": 4141
                         },
                         {
                             "timeout": 2000,
                             "check": "none",
-                            "wv": 4136
+                            "wv": 4142
                         }
                     ],
                     [],
@@ -49586,7 +49769,7 @@
                     [],
                     [
                         {
-                            "e": 4137
+                            "e": 4143
                         }
                     ],
                     [
@@ -49617,17 +49800,17 @@
                     [],
                     [
                         {
-                            "e": 4138
+                            "e": 4144
                         }
                     ],
                     [
                         {
-                            "v": 4139
+                            "v": 4145
                         }
                     ],
                     [
                         {
-                            "c": 4139
+                            "c": 4145
                         }
                     ],
                     [],
@@ -49642,20 +49825,20 @@
                     [],
                     [
                         {
-                            "e": 4140
+                            "e": 4146
                         },
                         {
-                            "e": 4141
+                            "e": 4147
                         }
                     ],
                     [
                         {
-                            "v": 4141
+                            "v": 4147
                         }
                     ],
                     [
                         {
-                            "c": 4141
+                            "c": 4147
                         }
                     ],
                     [],
@@ -49678,22 +49861,22 @@
                     [
                         {
                             "check": "any",
-                            "v": 4142
+                            "v": 4148
                         }
                     ],
                     [
                         {
                             "if": {
-                                "v": 4143
+                                "v": 4149
                             },
                             "then": [
                                 {
-                                    "k": 4143
+                                    "k": 4149
                                 }
                             ],
                             "else": [
                                 {
-                                    "c": 4144
+                                    "c": 4150
                                 },
                                 {
                                     "c": 1382
@@ -49986,7 +50169,7 @@
                                     "v": 275
                                 },
                                 {
-                                    "v": 4110
+                                    "v": 4116
                                 }
                             ]
                         }
@@ -50005,11 +50188,11 @@
                         {
                             "timeout": 4000,
                             "optional": true,
-                            "wv": 4110
+                            "wv": 4116
                         },
                         {
                             "if": {
-                                "v": 4110
+                                "v": 4116
                             },
                             "then": [
                                 {
@@ -52421,34 +52604,6 @@
                         },
                         {
                             "c": 4473
-                        }
-                    ],
-                    [],
-                    {}
-                ],
-                [
-                    1,
-                    "auto_DE_eezy.nrw_9aj",
-                    0,
-                    "^https?://(www\\.)?eezy\\.nrw/",
-                    10,
-                    [],
-                    [
-                        {
-                            "e": 4663
-                        }
-                    ],
-                    [
-                        {
-                            "v": 4663
-                        }
-                    ],
-                    [
-                        {
-                            "wait": 500
-                        },
-                        {
-                            "c": 4663
                         }
                     ],
                     [],
@@ -56400,6 +56555,33 @@
                             "timeout": 2000,
                             "optional": true,
                             "wv": 6179
+                        }
+                    ],
+                    [],
+                    {}
+                ],
+                [
+                    1,
+                    "cna-com-tw",
+                    1,
+                    "^https?://(\\w+\\.)?cna\\.com\\.tw/",
+                    22,
+                    [
+                        4663
+                    ],
+                    [
+                        {
+                            "e": 7412
+                        }
+                    ],
+                    [
+                        {
+                            "v": 7413
+                        }
+                    ],
+                    [
+                        {
+                            "h": 6281
                         }
                     ],
                     [],
@@ -62141,7 +62323,7 @@
                                     "v": 5411
                                 },
                                 {
-                                    "e": 4110
+                                    "e": 4116
                                 }
                             ]
                         }
@@ -62149,7 +62331,7 @@
                     [
                         {
                             "if": {
-                                "e": 4110
+                                "e": 4116
                             },
                             "then": [
                                 {
@@ -64175,7 +64357,7 @@
                     "^https?://(www\\.)?instytutkryptografii\\.pl/",
                     22,
                     [
-                        4095
+                        4101
                     ],
                     [
                         {
@@ -64184,12 +64366,12 @@
                     ],
                     [
                         {
-                            "v": 4096
+                            "v": 4102
                         }
                     ],
                     [
                         {
-                            "c": 4096
+                            "c": 4102
                         }
                     ],
                     [],
@@ -66096,11 +66278,11 @@
                     "^https?://(\\w+\\.)?koreanair\\.com/",
                     22,
                     [
-                        4145
+                        7414
                     ],
                     [
                         {
-                            "e": 4145
+                            "e": 7414
                         }
                     ],
                     [
@@ -66131,23 +66313,23 @@
                     "^https?://(\\w+\\.)?kosazukari\\.com/",
                     22,
                     [
-                        4146
+                        7415
                     ],
                     [
                         {
-                            "e": 4146
+                            "e": 7415
                         }
                     ],
                     [
                         {
-                            "v": 4146
+                            "v": 7415
                         }
                     ],
                     [
                         {
                             "retry": 5,
                             "retryInterval": 500,
-                            "c": 4147
+                            "c": 7416
                         }
                     ],
                     [],
@@ -66160,21 +66342,21 @@
                     "^https?://(www\\.)?(kraemer\\.(de|at)|felix-buehler\\.ch)/",
                     22,
                     [
-                        4148
+                        7417
                     ],
                     [
                         {
-                            "e": 4149
+                            "e": 7418
                         }
                     ],
                     [
                         {
-                            "v": 4148
+                            "v": 7417
                         }
                     ],
                     [
                         {
-                            "c": 4150
+                            "c": 7419
                         },
                         {
                             "c": 4151
@@ -68286,16 +68468,16 @@
                     "^https?://(\\w+\\.)?luv-escorts\\.com/",
                     22,
                     [
-                        4146
+                        7415
                     ],
                     [
                         {
-                            "e": 4146
+                            "e": 7415
                         }
                     ],
                     [
                         {
-                            "v": 4146
+                            "v": 7415
                         },
                         {
                             "negated": true,
@@ -68927,11 +69109,11 @@
                         {
                             "timeout": 3000,
                             "optional": true,
-                            "wv": 4110
+                            "wv": 4116
                         },
                         {
                             "if": {
-                                "v": 4110
+                                "v": 4116
                             },
                             "then": [
                                 {
@@ -68950,7 +69132,7 @@
                                     "timeout": 2000,
                                     "check": "none",
                                     "optional": true,
-                                    "wv": 4110
+                                    "wv": 4116
                                 }
                             ]
                         },
@@ -71027,7 +71209,7 @@
                     [
                         {
                             "timeout": 5000,
-                            "wv": 4143
+                            "wv": 4149
                         },
                         {
                             "any": [
@@ -71040,7 +71222,7 @@
                                     "wv": 3040
                                 },
                                 {
-                                    "k": 4143
+                                    "k": 4149
                                 }
                             ]
                         },
@@ -71740,6 +71922,33 @@
                         },
                         {
                             "c": 5161
+                        }
+                    ],
+                    [],
+                    {}
+                ],
+                [
+                    1,
+                    "nv.ua",
+                    2,
+                    "^https?://(\\w+\\.)?nv\\.ua/",
+                    22,
+                    [
+                        6336
+                    ],
+                    [
+                        {
+                            "v": 6338
+                        }
+                    ],
+                    [
+                        {
+                            "v": 6338
+                        }
+                    ],
+                    [
+                        {
+                            "c": 6338
                         }
                     ],
                     [],
@@ -73480,16 +73689,16 @@
                         },
                         {
                             "if": {
-                                "v": 4143
+                                "v": 4149
                             },
                             "then": [
                                 {
-                                    "k": 4143
+                                    "k": 4149
                                 }
                             ],
                             "else": [
                                 {
-                                    "c": 4144
+                                    "c": 4150
                                 },
                                 {
                                     "timeout": 3000,
@@ -73508,7 +73717,7 @@
                         {
                             "timeout": 5000,
                             "check": "none",
-                            "wv": 4142
+                            "wv": 4148
                         }
                     ],
                     [],
@@ -77488,7 +77697,7 @@
                                     "v": 4994
                                 },
                                 {
-                                    "v": 4110
+                                    "v": 4116
                                 }
                             ]
                         }
@@ -77497,11 +77706,11 @@
                         {
                             "timeout": 4000,
                             "optional": true,
-                            "wv": 4110
+                            "wv": 4116
                         },
                         {
                             "if": {
-                                "v": 4110
+                                "v": 4116
                             },
                             "then": [
                                 {
@@ -79558,6 +79767,33 @@
                                     "c": 6198
                                 }
                             ]
+                        }
+                    ],
+                    [],
+                    {}
+                ],
+                [
+                    1,
+                    "stheadline",
+                    1,
+                    "^https?://(\\w+\\.)?stheadline\\.com/",
+                    22,
+                    [
+                        7420
+                    ],
+                    [
+                        {
+                            "e": 7421
+                        }
+                    ],
+                    [
+                        {
+                            "v": 7420
+                        }
+                    ],
+                    [
+                        {
+                            "h": 7420
                         }
                     ],
                     [],
@@ -85384,18 +85620,18 @@
             "index": {
                 "genericRuleRange": [
                     0,
-                    1015
+                    1019
                 ],
                 "frameRuleRange": [
-                    1014,
-                    1036
+                    1018,
+                    1040
                 ],
                 "specificRuleRange": [
-                    1015,
-                    2094
+                    1019,
+                    2100
                 ],
-                "genericStringEnd": 4092,
-                "frameStringEnd": 4145
+                "genericStringEnd": 4098,
+                "frameStringEnd": 4151
             }
         }
     }
