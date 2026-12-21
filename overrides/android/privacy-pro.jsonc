@@ -281,6 +281,19 @@
         },
         "stripeTierOptionsByCountry": {
             "state": "enabled"
+        },
+        "failedPaymentMessage": {
+            "state": "enabled",
+            "settings": {
+                "includeAccountHold": true,
+                "gracePeriodDays": 3,
+                "schedule": [
+                    { "fromDay": 1, "toDay": 3, "minIntervalHours": 24 },
+                    { "fromDay": 4, "toDay": 16, "minIntervalHours": 72 },
+                    { "fromDay": 17, "toDay": 30, "minIntervalHours": 96 },
+                    { "fromDay": 31, "toDay": 60, "minIntervalHours": 120 }
+                ]
+            }
         }
     }
 }
