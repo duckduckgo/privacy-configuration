@@ -9,12 +9,12 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - name: Checkout repository
-              uses: actions/checkout@v6
+              uses: actions/checkout@v7
               with:
                   repository: duckduckgo/privacy-configuration
                   path: privacy-configuration/
             - name: Use Node.js
-              uses: actions/setup-node@v6
+              uses: actions/setup-node@v7
               with:
                   node-version-file: privacy-configuration/.nvmrc
             - name: Execute Update Script
@@ -54,7 +54,7 @@ jobs:
                   echo "should_create=true" >> "$GITHUB_OUTPUT"
             - name: Create PR with updated configs
               if: steps.prep.outputs.should_create == 'true'
-              uses: peter-evans/create-pull-request@3afad46a91e1234a4e2800ffa47bd6c2a6b66b6c
+              uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03
               id: create-pr
               with:
                   github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -63,11 +63,11 @@ jobs:
                   # "./" sweeps in unrelated working-tree churn (e.g. package-lock.json metadata
                   # rewritten by "npm i") under a misleading title.
                   add-paths: |
-                      features/malicious-site-protection.json
-                      overrides/ios-override.json
-                      overrides/macos-override.json
-                      overrides/windows-override.json
-                      overrides/android-override.json
+                      features/malicious-site-protection.jsonc
+                      overrides/ios/malicious-site-protection.jsonc
+                      overrides/macos/malicious-site-protection.jsonc
+                      overrides/windows/malicious-site-protection.jsonc
+                      overrides/android/malicious-site-protection.jsonc
                   commit-message: Remove stale exemptions from malicious site protection
                   assignees: not-a-rootkit
                   branch: remove-stale-exemptions-${{ env.PR_ID }}

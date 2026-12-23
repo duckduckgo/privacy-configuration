@@ -300,6 +300,8 @@ describe('webDetection config tests', () => {
 
         // The last iOS and macOS releases carrying C-S-S before 19.0.0, which read `fireEvent` and
         // `breakageReportData` from an `actions` object only. iOS 7.246.0 and macOS 1.216.0 carry 20.5.0.
+        // These releases don't read `minContentScopeScriptsVersion`, which C-S-S reads from 20.4.0, so
+        // their views leave the C-S-S release unset.
         //
         // Remove once Apple's webDetection minSupportedVersion is above these.
         const PRE_EXPRESSION_APPLE_VERSIONS = {
@@ -311,7 +313,7 @@ describe('webDetection config tests', () => {
             const platform = config.name.includes('ios') ? 'ios' : 'macos';
             const version = PRE_EXPRESSION_APPLE_VERSIONS[platform];
             it(`${config.name} gives apple-isolated ${version} every enabled detector's actions as an object`, () => {
-                const detectors = clientViews(config.body, platform, version)
+                const detectors = clientViews(config.body, platform, version, { contentScopeScriptsVersion: undefined })
                     .filter(({ injectName }) => injectName === 'apple-isolated')
                     .flatMap((view) => Object.entries(view.detectors));
                 /** @type {string[]} */

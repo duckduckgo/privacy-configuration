@@ -23,7 +23,7 @@ import {
     maxVersion,
     sameVersionFamily,
 } from './config-conditions.mjs';
-import { Workspace, buildConfigs, copyWorkingTree, isShallowClone, overrideFile } from './config-files.mjs';
+import { Workspace, buildConfigs, copyWorkingTree, isShallowClone } from './config-files.mjs';
 import {
     ANDROID_SLOTS,
     EXPERIMENTS_FEATURE,
@@ -514,9 +514,11 @@ export function create(options, ws = Workspace.fromRepository()) {
     const plans = platforms.map((platform) => {
         const settings = settingsFor(platform);
         /** @type {{ state: string, minSupportedVersion?: Version } | undefined} */
-        const webDetection = ws.parse(overrideFile(platform)).features.webDetection;
+        const webDetection = ws.override(platform, 'webDetection');
         if (webDetection === undefined || webDetection.state !== 'enabled') {
-            warnings.push(`webDetection is not enabled in ${overrideFile(platform)}; no cohort runs detectors there until it is`);
+            warnings.push(
+                `webDetection is not enabled in ${ws.overrideFile(platform, 'webDetection')}; no cohort runs detectors there until it is`,
+            );
         }
         const floor = webDetection?.minSupportedVersion;
         const experimentsFloor = EXPERIMENTS_MIN_VERSION[platform];

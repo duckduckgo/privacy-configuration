@@ -1,0 +1,459 @@
+{
+    "state": "enabled",
+    "settings": {
+        "promptCooldownInterval": 24,
+        "onboardingAIModelsFallback": {
+            "defaultModelId": "gpt-5.4-nano",
+            "models": [
+                { "id": "gpt-5.4-nano", "provider": "openai", "modelShortName": "5.4-nano" },
+                { "id": "claude-haiku-4-5", "provider": "anthropic", "modelShortName": "Haiku 4.5" },
+                { "id": "mistral-small-2603", "provider": "mistral", "modelShortName": "Mistral" },
+                { "id": "tinfoil/gemma4-31b", "provider": "tinfoil", "modelShortName": "Gemma" }
+            ]
+        }
+    },
+    "features": {
+        "tabTerminationErrorPage": {
+            "state": "enabled",
+            "settings": {
+                "terminationCount": 2,
+                "timeWindowSeconds": 180
+            }
+        },
+        "startupFailureMetrics": {
+            "state": "enabled"
+        },
+        "iPhoneDuoLaunchReporting": {
+            "state": "enabled"
+        },
+        "atRiskSearchCount": {
+            "state": "enabled"
+        },
+        "contextualOnboardingTimeLimit": {
+            "state": "enabled",
+            "minSupportedVersion": "7.247.0"
+        },
+        "searchSubmitPageCover": {
+            "state": "enabled",
+            "minSupportedVersion": "7.248.0"
+        },
+        "toolbarRevealTelemetry": {
+            "state": "enabled",
+            "minSupportedVersion": "7.250.0",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 1
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            }
+        },
+        "slideToDelete": {
+            "state": "enabled",
+            "minSupportedVersion": "7.250.0",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 25
+                    }
+                ]
+            }
+        },
+        "floatingUIiOS26": {
+            "state": "enabled",
+            "minSupportedVersion": "7.246.0",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 10
+                    },
+                    {
+                        "percent": 50
+                    }
+                ]
+            }
+        },
+        "floatingUIiOS27": {
+            "state": "enabled",
+            "minSupportedVersion": "7.241.0",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 50
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            }
+        },
+        "widgetReporting": {
+            "state": "disabled"
+        },
+        "pageSignals": {
+            "state": "enabled",
+            "minSupportedVersion": "7.243.0",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 5
+                    },
+                    {
+                        "percent": 10
+                    },
+                    {
+                        "percent": 20
+                    },
+                    {
+                        "percent": 50
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            }
+        },
+        "inactivityNotification": {
+            "state": "enabled",
+            "minSupportedVersion": "7.234.0",
+            "description": "Local inactivity provisional notifications delivered to Notification Center.",
+            "settings": {
+                "daysInactive": 7,
+                "maxInteractions": 4
+            }
+        },
+        "customization": {
+            "state": "enabled",
+            "minSupportedVersion": "7.198.0",
+            "description": "Allow users to customize button on toolbar and addressbar",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 25
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            }
+        },
+        "productTelemetrySurfaceUsage": {
+            "state": "disabled",
+            "minSupportedVersion": "7.199.0",
+            "description": "Temporarily gather telemetry around product surfaces being used."
+        },
+        "browsingMenuSheetEnabledByDefault": {
+            "state": "enabled",
+            "minSupportedVersion": "7.206.0",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 1
+                    },
+                    {
+                        "percent": 5
+                    },
+                    {
+                        "percent": 50
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            }
+        },
+        "enhancedDataClearingSettings": {
+            "state": "enabled",
+            "minSupportedVersion": "7.207.0"
+        },
+        "burnSingleTab": {
+            "state": "enabled",
+            "minSupportedVersion": "7.207.0",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 10
+                    },
+                    {
+                        "percent": 25
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            }
+        },
+        "genericBackgroundTask": {
+            "state": "disabled"
+        },
+        "autoplayBlocking": {
+            "state": "enabled",
+            "minSupportedVersion": "7.216.0",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 10
+                    },
+                    {
+                        "percent": 25
+                    },
+                    {
+                        "percent": 50
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            }
+        },
+        "showNTPAfterIdleReturn": {
+            "state": "enabled",
+            "minSupportedVersion": "7.212.0",
+            "settings": {
+                "idleThresholdSeconds": 1800
+            }
+        },
+        "alwaysShowKeyboardOnNewTabPage": {
+            "state": "enabled",
+            "minSupportedVersion": "7.242.0",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 10
+                    },
+                    {
+                        "percent": 25
+                    },
+                    {
+                        "percent": 50
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            }
+        },
+        "newTabPageRedesign": {
+            "state": "enabled",
+            "minSupportedVersion": "7.250.0",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 5
+                    }
+                ]
+            }
+        },
+        "defaultExistingIPhoneUsersToNewTabAfterIdle": {
+            "state": "enabled",
+            "minSupportedVersion": "7.220.0",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 2
+                    },
+                    {
+                        "percent": 10
+                    },
+                    {
+                        "percent": 25
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            }
+        },
+        "onboardingRebranding": {
+            "state": "enabled",
+            "minSupportedVersion": "7.214.0"
+        },
+        "fireproofingETLDPlus1": {
+            "state": "enabled",
+            "minSupportedVersion": "7.214.0",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 10
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            }
+        },
+        "fireButtonRefinements": {
+            "state": "enabled",
+            "minSupportedVersion": "7.218.0"
+        },
+        "fireMode": {
+            "state": "enabled",
+            "minSupportedVersion": "7.218.0",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 10
+                    },
+                    {
+                        "percent": 25
+                    },
+                    {
+                        "percent": 50
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            }
+        },
+        "minimalChromeInLandscape": {
+            "state": "enabled",
+            "minSupportedVersion": "7.217.0"
+        },
+        "escapeHatchActions": {
+            "state": "enabled",
+            "minSupportedVersion": "7.222.0"
+        },
+        "scrollableEscapeHatch": {
+            "state": "enabled",
+            "minSupportedVersion": "7.246.0"
+        },
+        "removeChatHistory": {
+            "state": "enabled",
+            "minSupportedVersion": "7.225.0"
+        },
+        "webScrollFreezeObservability": {
+            "state": "disabled"
+        },
+        "newTabPageSessionInstrumentation": {
+            "state": "enabled",
+            "minSupportedVersion": "7.233.0",
+            "description": "Wide event measuring Starting Experience Success Rate."
+        },
+        "onboardingFlowByDownloadReasonExperiment": {
+            "state": "disabled",
+            "minSupportedVersion": "7.235.0",
+            "description": "NA Experiment: tailor the onboarding flow based on the user's download reason. `settings` provides the fallback AI model list for the model-picker step when the /models API is unavailable.",
+            "targets": [
+                {
+                    "localeLanguage": "en",
+                    "localeCountry": "US"
+                }
+            ],
+            "cohorts": [
+                {
+                    "name": "control",
+                    "weight": 1
+                },
+                {
+                    "name": "treatment",
+                    "weight": 1
+                }
+            ]
+        },
+        "onboardingReinstallerQuickSetup": {
+            "state": "enabled",
+            "minSupportedVersion": "7.253.0",
+            "cohorts": [
+                {
+                    "name": "control",
+                    "weight": 1
+                },
+                {
+                    "name": "treatment",
+                    "weight": 1
+                }
+            ]
+        },
+        "promoPresentationCoordination": {
+            "state": "enabled",
+            "minSupportedVersion": "7.235.0"
+        },
+        "appRatingPromptCoordination": {
+            "state": "enabled",
+            "minSupportedVersion": "7.238.0"
+        },
+        "sitePermissions": {
+            "state": "enabled",
+            "minSupportedVersion": "7.241.0"
+        },
+        "fastTrackingParameterFilter": {
+            "state": "enabled",
+            "minSupportedVersion": "7.243.0",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 10
+                    },
+                    {
+                        "percent": 50
+                    },
+                    {
+                        "percent": 100
+                    }
+                ]
+            }
+        },
+        "singleTabBurnOptimization": {
+            "state": "enabled",
+            "minSupportedVersion": "7.244.0"
+        },
+        "deferredMemoryCacheDelete": {
+            "state": "enabled",
+            "minSupportedVersion": "7.244.0"
+        },
+        "launchBackgroundTask": {
+            "state": "disabled",
+            "minSupportedVersion": "7.249.0",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 1
+                    },
+                    {
+                        "percent": 10
+                    },
+                    {
+                        "percent": 50
+                    }
+                ]
+            }
+        },
+        "idleReturnNewTabPageAtLaunch": {
+            "state": "enabled",
+            "minSupportedVersion": "7.246.0"
+        },
+        "idleReturnNewTabPageOnForeground": {
+            "state": "enabled",
+            "minSupportedVersion": "7.248.0"
+        },
+        "blankFrameOptimizations": {
+            "state": "enabled",
+            "minSupportedVersion": "7.250.0",
+            "cohorts": [
+                {
+                    "name": "control",
+                    "weight": 1
+                },
+                {
+                    "name": "treatment",
+                    "weight": 1
+                }
+            ]
+        },
+        "newTabTransition": {
+            "state": "enabled",
+            "minSupportedVersion": "7.247.0",
+            "rollout": {
+                "steps": [
+                    {
+                        "percent": 100
+                    }
+                ]
+            }
+        }
+    }
+}

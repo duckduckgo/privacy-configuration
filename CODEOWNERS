@@ -6,9 +6,9 @@
 * @daxtheduck
 
 # dax opens PRs for these files and GitHub does not let dax approve its own PR, so a named person must be able to.
-features/autoconsent.json @daxtheduck @muodov @sammacbeth
-features/ad-blocking-extension.json @daxtheduck @muodov @sammacbeth
-overrides/windows-override.json @daxtheduck @muodov @sammacbeth
+features/autoconsent.jsonc @daxtheduck @muodov @sammacbeth @mgurgel @noisysocks
+features/ad-blocking-extension.jsonc @daxtheduck @muodov @sammacbeth
+overrides/windows/ad-block-v2-extension.jsonc @daxtheduck @muodov @sammacbeth
 
 # Human owned: these files decide how approval works or what the build outputs, so dax cannot approve them alone.
 /*.js @duckduckgo/config-aor @duckduckgo/breakage-aor @duckduckgo/breakage
@@ -18,5 +18,5 @@ CODEOWNERS @duckduckgo/config-aor @duckduckgo/breakage-aor @duckduckgo/breakage
 .github/ @duckduckgo/config-aor @duckduckgo/breakage-aor @duckduckgo/breakage
 .github/workflows/feature-flag-cleanup-tracker.yml @duckduckgo/config-aor @duckduckgo/android-devs
 
-# Web detection detectors that may write to the page
+# Web detection detectors that may read restricted APIs
 tests/web-detection/validator/restricted-apis.js @jdorweiler @GuiltyDolphin

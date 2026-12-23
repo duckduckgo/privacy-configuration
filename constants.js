@@ -3,7 +3,9 @@ export const OVERRIDE_DIR = 'overrides';
 export const GENERATED_DIR = 'generated';
 export const LISTS_DIR = 'features';
 export const BROWSERS_SUBDIR = 'browsers/';
-export const UNPROTECTED_LIST_NAME = 'unprotected-temporary.json';
+// Files in features/ and overrides/ are JSONC: JSON that may hold comments.
+export const CONFIG_FILE_EXT = '.jsonc';
+export const UNPROTECTED_LIST_NAME = `unprotected-temporary${CONFIG_FILE_EXT}`;
 // TDS each platform's clients load, relative to https://staticcdn.duckduckgo.com/trackerblocking/.
 // Keep in step with the latest version per file in https://github.com/duckduckgo/tracker-blocklists/tree/main/web.
 export const TDS_PATH_FOR_PLATFORM = {

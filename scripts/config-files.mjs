@@ -3,14 +3,15 @@
  */
 
 import { execFile, execFileSync } from 'child_process';
-import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
-import { dirname, join, relative, resolve, sep } from 'path';
+import { basename, dirname, join, relative, resolve, sep } from 'path';
 import { fileURLToPath } from 'url';
 import { promisify } from 'util';
 import { applyEdits, modify } from 'jsonc-parser';
 import * as prettier from 'prettier';
-import { CURRENT_CONFIG_VERSION } from '../constants.js';
+import { CONFIG_FILE_EXT, CURRENT_CONFIG_VERSION } from '../constants.js';
+import { featureFileName, featureKeyFromFileName, overrideFeatureDir } from '../util.js';
 import { parseJsonc } from './set-jsonc-path.mjs';
 
 /**
@@ -53,7 +54,7 @@ const NOT_BUILT = new Set([
 /**
  * Copy the working tree to a temporary directory and write `files` over it.
  *
- * @param {Map<string, string>} [files] - text by path relative to the repository root
+ * @param {Map<string, string | null>} [files] - text by path relative to the repository root; null deletes the file
  * @returns {string} the directory
  */
 export function copyWorkingTree(files = new Map()) {
@@ -63,7 +64,12 @@ export function copyWorkingTree(files = new Map()) {
         file,
         text,
     ] of files) {
-        writeFileSync(join(dir, file), text);
+        if (text === null) {
+            rmSync(join(dir, file), { force: true });
+        } else {
+            mkdirSync(dirname(join(dir, file)), { recursive: true });
+            writeFileSync(join(dir, file), text);
+        }
     }
     return dir;
 }
@@ -97,13 +103,6 @@ export async function buildConfigs(dir, platforms) {
 }
 
 /**
- * @param {Platform} platform
- */
-export function overrideFile(platform) {
-    return `overrides/${platform}-override.json`;
-}
-
-/**
  * Feature keys mapped to their base files, named as the build names them.
  *
  * @returns {Record<string, string>}
@@ -112,8 +111,8 @@ export function listFeatureFiles() {
     /** @type {Record<string, string>} */
     const files = {};
     for (const name of readdirSync(resolve(ROOT, 'features'))) {
-        if (!name.endsWith('.json')) continue;
-        const key = name.replace(/[.]json$/, '').replace(/-([a-z0-9])/g, (match) => match[1].toUpperCase());
+        if (!name.endsWith(CONFIG_FILE_EXT)) continue;
+        const key = featureKeyFromFileName(name);
         files[key] = `features/${name}`;
     }
     return files;
@@ -135,9 +134,24 @@ export function editJsonc(text, path, value, options = {}) {
 
 /**
  * @param {string} file - relative to the repository root
+ * @returns {string | undefined} undefined when there is no such file
  */
 export function readRepoFile(file) {
-    return readFileSync(resolve(ROOT, file), 'utf8');
+    const filepath = resolve(ROOT, file);
+    return existsSync(filepath) ? readFileSync(filepath, 'utf8') : undefined;
+}
+
+/**
+ * @param {string} dir - relative to the repository root
+ * @returns {string[]} the names of the files in it, none when there is no such directory
+ */
+export function listRepoDir(dir) {
+    const dirpath = resolve(ROOT, dir);
+    return existsSync(dirpath)
+        ? readdirSync(dirpath, { withFileTypes: true })
+              .filter((entry) => entry.isFile() && !entry.name.startsWith('.'))
+              .map((entry) => entry.name)
+        : [];
 }
 
 /**
@@ -147,6 +161,7 @@ export function readRepoFile(file) {
 export async function writeFormatted(file, text) {
     const filepath = resolve(ROOT, file);
     const config = await prettier.resolveConfig(filepath);
+    mkdirSync(dirname(filepath), { recursive: true });
     writeFileSync(filepath, await prettier.format(text, { ...config, filepath }));
 }
 
@@ -155,13 +170,15 @@ export async function writeFormatted(file, text) {
  */
 export class Workspace {
     /**
-     * @param {(file: string) => string} reader
+     * @param {(file: string) => string | undefined} reader - a file's text, undefined when there is no such file
      * @param {Record<string, string>} featureFiles - feature key to base file
+     * @param {(dir: string) => string[]} [lister] - the names of the files in a directory
      */
-    constructor(reader, featureFiles) {
+    constructor(reader, featureFiles, lister = () => []) {
         this.reader = reader;
         this.featureFiles = featureFiles;
-        /** @type {Map<string, string>} */
+        this.lister = lister;
+        /** @type {Map<string, string | null>} null marks a removed file */
         this.texts = new Map();
         /** @type {Set<string>} */
         this.changed = new Set();
@@ -173,17 +190,50 @@ export class Workspace {
      * The workspace over the repository's files.
      */
     static fromRepository() {
-        return new Workspace(readRepoFile, listFeatureFiles());
+        return new Workspace(readRepoFile, listFeatureFiles(), listRepoDir);
+    }
+
+    /**
+     * A workspace over files held in memory, for tests.
+     *
+     * @param {Record<string, string>} files - text by path relative to the repository root
+     * @param {Record<string, string>} featureFiles - feature key to base file
+     */
+    static fromFiles(files, featureFiles) {
+        return new Workspace(
+            (file) => files[file],
+            featureFiles,
+            (dir) =>
+                Object.keys(files)
+                    .filter((file) => dirname(file) === dir)
+                    .map((file) => basename(file)),
+        );
+    }
+
+    /**
+     * @param {string} file
+     * @returns {string | undefined} undefined when there is no such file
+     */
+    textOf(file) {
+        if (this.texts.has(file)) return this.texts.get(file) ?? undefined;
+        const text = this.reader(file);
+        if (text !== undefined) this.texts.set(file, text);
+        return text;
+    }
+
+    /**
+     * @param {string} file
+     */
+    exists(file) {
+        return this.textOf(file) !== undefined;
     }
 
     /**
      * @param {string} file
      */
     read(file) {
-        const cached = this.texts.get(file);
-        if (cached !== undefined) return cached;
-        const text = this.reader(file);
-        this.texts.set(file, text);
+        const text = this.textOf(file);
+        if (text === undefined) throw new Error(`${file} does not exist`);
         return text;
     }
 
@@ -221,6 +271,14 @@ export class Workspace {
     }
 
     /**
+     * @param {string} file
+     */
+    remove(file) {
+        this.texts.set(file, null);
+        this.changed.add(file);
+    }
+
+    /**
      * @param {string} feature
      * @returns {string | undefined}
      */
@@ -229,7 +287,57 @@ export class Workspace {
     }
 
     /**
-     * @returns {Map<string, string>} the edited files' text by path
+     * The file holding the platform's override of the feature, whether or not it exists yet.
+     *
+     * @param {Platform} platform
+     * @param {string} feature
+     */
+    overrideFile(platform, feature) {
+        const baseFileNames = Object.values(this.featureFiles).map((file) => basename(file));
+        return `${overrideFeatureDir(platform)}/${featureFileName(feature, baseFileNames)}`;
+    }
+
+    /**
+     * The platform's override of the feature, or undefined when it has none.
+     *
+     * @param {Platform} platform
+     * @param {string} feature
+     * @returns {any}
+     */
+    override(platform, feature) {
+        const file = this.overrideFile(platform, feature);
+        return this.exists(file) ? this.parse(file) : undefined;
+    }
+
+    /**
+     * Every feature the platform overrides, mapped to its file.
+     *
+     * @param {Platform} platform
+     * @returns {Record<string, string>}
+     */
+    overrideFiles(platform) {
+        const dir = overrideFeatureDir(platform);
+        const names = new Set(this.lister(dir).filter((name) => name.endsWith(CONFIG_FILE_EXT)));
+        for (const [
+            file,
+            text,
+        ] of this.texts) {
+            if (dirname(file) !== dir) continue;
+            if (text === null) names.delete(basename(file));
+            else names.add(basename(file));
+        }
+        /** @type {Record<string, string>} */
+        const files = {};
+        for (const name of [
+            ...names,
+        ].sort()) {
+            files[featureKeyFromFileName(name)] = `${dir}/${name}`;
+        }
+        return files;
+    }
+
+    /**
+     * @returns {Map<string, string | null>} the edited files' text by path, null for a removed file
      */
     pending() {
         return new Map(
@@ -237,14 +345,16 @@ export class Workspace {
                 ...this.changed,
             ].map((file) => [
                 file,
-                /** @type {string} */ (this.texts.get(file)),
+                /** @type {string | null} */ (this.texts.get(file)),
             ]),
         );
     }
 
     async flush() {
         for (const file of this.changed) {
-            await writeFormatted(file, /** @type {string} */ (this.texts.get(file)));
+            const text = /** @type {string | null} */ (this.texts.get(file));
+            if (text === null) rmSync(resolve(ROOT, file), { force: true });
+            else await writeFormatted(file, text);
         }
         this.changed.clear();
     }

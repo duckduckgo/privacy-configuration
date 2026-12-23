@@ -1,0 +1,50 @@
+{
+    "state": "enabled",
+    "exceptions": [
+        {
+            "domain": "lastpass.com",
+            "reason": "https://github.com/duckduckgo/privacy-configuration/issues/533"
+        }
+    ],
+    "settings": {
+        "windowSizing": "enabled",
+        "navigatorCredentials": "enabled",
+        "passkeyDetection": "disabled",
+        "safariObject": "enabled",
+        "applePayPaymentRequest": "internal",
+        "webNotifications": {
+            "state": "enabled",
+            "nativeEnabled": true
+        },
+        "messageHandlers": {
+            "state": "disabled",
+            "handlerStrategies": {
+                "reflect": [
+                    "contentScopeScripts",
+                    "trackerDetectedMessage",
+                    "printHandler",
+                    "specialPages"
+                ],
+                "polyfill": [
+                    "*"
+                ],
+                "undefined": []
+            }
+        },
+        "domains": [
+            {
+                "domain": [
+                    "www.cbsnews.com",
+                    "myhome.experian.co.uk"
+                ],
+                "patchSettings": [
+                    {
+                        "op": "replace",
+                        "path": "/messageHandlers/state",
+                        "value": "enabled"
+                    }
+                ]
+            }
+        ]
+    }
+}
