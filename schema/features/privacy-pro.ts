@@ -37,10 +37,44 @@ type SubscriptionWebViewAllowedDomains = {
     additionalAllowedDomains: AllowedDomain[];
 };
 
+/**
+ * Days are counted from the day the app first sees the payment problem, both ends inclusive. The app also rejects a
+ * schedule where toDay is below fromDay or two entries overlap, which this schema cannot express.
+ */
+type FailedPaymentMessageScheduleEntry = {
+    /**
+     * @asType integer
+     * @minimum 1
+     */
+    fromDay: number;
+    /** @asType integer */
+    toDay: number;
+    /**
+     * @asType integer
+     * @minimum 1
+     */
+    minIntervalHours: number;
+};
+
+type FailedPaymentMessage = {
+    /** False limits the message to the grace period. Missing counts as true. */
+    includeAccountHold?: boolean;
+    /**
+     * Length of the grace period set in the Play Console. When the app first sees the payment problem in account hold, it
+     * counts that day as the day after the grace period.
+     * @asType integer
+     * @minimum 0
+     */
+    gracePeriodDays: number;
+    /** @minItems 1 */
+    schedule: FailedPaymentMessageScheduleEntry[];
+};
+
 // Add more privacy-pro subfeatures here
 type SubFeatures<VersionType> = {
     performanceOptimizedPaywalls?: PerfPaywallSubFeature<VersionType>;
     subscriptionWebViewAllowedDomains?: SubFeature<VersionType, SubscriptionWebViewAllowedDomains>;
+    failedPaymentMessage?: SubFeature<VersionType, FailedPaymentMessage>;
 };
 
 export type PrivacyProFeature<VersionType> = Feature<any, VersionType, SubFeatures<VersionType> & Record<string, SubFeature<VersionType>>>;
