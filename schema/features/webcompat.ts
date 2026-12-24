@@ -30,6 +30,7 @@ type FullWebCompatOptions = CSSInjectFeatureSettings<{
     mediaSession: FeatureState;
     presentation: FeatureState;
     applePayPaymentRequest: FeatureState;
+    captionBackdrop: FeatureState;
     webShare: FeatureState;
     viewportWidth:
         | FeatureState
