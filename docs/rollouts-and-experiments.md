@@ -18,6 +18,17 @@ A sub-feature's `rollout.steps[].percent` (0–100) enrols that share of users. 
 
 For how clients process rollouts, see [this Asana task](https://app.asana.com/0/1198194956794324/1204934761241565/f).
 
+### Raise or disable from GitHub
+
+The [Rollout workflow](../.github/workflows/rollout.yml) runs `experiment.mjs` on the latest `main` and opens the PR for you. It stops callers who are not active members of the `duckduckgo/core` team. Its bot token lives in the `rollout` environment, which only runs from `main` can use. Start it from **Run workflow** on the workflow's Actions page, or with `gh`:
+
+```sh
+gh workflow run rollout.yml -f platform=ios -f feature=iOSBrowserConfig -f subfeature=launchBackgroundTask -f percent=75
+gh workflow run rollout.yml -f platform=ios -f feature=iOSBrowserConfig -f subfeature=launchBackgroundTask -f operation=disable
+```
+
+A raise appends one rollout step, so dax approves its PR when the checks pass. A disable needs a human review. The workflow cannot lower a rollout. Add `-f dry_run=true` to print the change without a PR.
+
 ## Content scope experiments
 
 An experiment is a sub-feature of `contentScopeExperiments`, a slot, with `cohorts` (`{ "name", "weight" }`, weights relative) and usually a rollout. A feature changes per cohort through a `conditionalChanges` entry with the condition `{ "experiment": { "experimentName": "<slot>", "cohort": "<cohort>" } }`. A whole C-S-S feature is switched per cohort through its `additionalCheck` setting, which the feature's schema must declare.
