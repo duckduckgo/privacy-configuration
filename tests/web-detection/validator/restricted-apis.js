@@ -11,17 +11,10 @@ import { isPlainObject } from '../../../util.js';
  *
  * @type {RestrictedApi[]}
  */
-export const RESTRICTED_API_LIST = [
-    { name: 'window', kind: 'property', reason: 'is the global object' },
-];
+export const RESTRICTED_API_LIST = [{ name: 'window', kind: 'property', reason: 'is the global object' }];
 
 /** @type {Record<string, Omit<RestrictedApi, 'name'>>} */
-export const RESTRICTED_APIS = Object.fromEntries(
-    RESTRICTED_API_LIST.map(({ name, ...api }) => [
-        name,
-        api,
-    ]),
-);
+export const RESTRICTED_APIS = Object.fromEntries(RESTRICTED_API_LIST.map(({ name, ...api }) => [name, api]));
 
 /**
  * The RESTRICTED_APIS names a detector may use: a name, which it may use anywhere, or `{ api }`, an
@@ -46,10 +39,7 @@ export function restrictedNamesIn(body) {
         if (Array.isArray(node)) {
             node.forEach(visit);
         } else if (node !== null && typeof node === 'object') {
-            for (const [
-                key,
-                value,
-            ] of Object.entries(node)) {
+            for (const [key, value] of Object.entries(node)) {
                 if (key === 'api') visitBody(value);
                 else visit(value);
             }
@@ -68,9 +58,7 @@ export function restrictedNamesIn(body) {
         visit(body);
     };
     visitBody(body);
-    return [
-        ...names,
-    ];
+    return [...names];
 }
 
 /**
@@ -85,10 +73,7 @@ export const RESTRICTED_API_DETECTORS = {
         {
             api: {
                 path: 'Reflect.has',
-                args: [
-                    { api: 'window' },
-                    '_afsr',
-                ],
+                args: [{ api: 'window' }, '_afsr'],
             },
         },
     ],
