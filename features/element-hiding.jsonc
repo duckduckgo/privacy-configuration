@@ -894,6 +894,15 @@
                 ]
             },
             {
+                "domain": "americanexpress.com",
+                "rules": [
+                    {
+                        "selector": "#user-consent-management-gpc-opt-out-confirmation-overlay",
+                        "type": "hide"
+                    }
+                ]
+            },
+            {
                 "domain": "androidauthority.com",
                 "rules": [
                     {
@@ -1500,6 +1509,15 @@
                     {
                         "selector": ".instoryAdBlock",
                         "type": "hide"
+                    }
+                ]
+            },
+            {
+                "domain": "dailymail.com",
+                "rules": [
+                    {
+                        "selector": "ad-slot > aside",
+                        "type": "closest-empty"
                     }
                 ]
             },
@@ -3665,11 +3683,11 @@
                         "type": "hide"
                     },
                     {
-                        "selector": "shreddit-experience-tree[active-experiences*=\"app_selector\"], .XPromoBlockingModal, .XPromoInFeed, .xPromoAppStoreFooter, #configured-xpromo-blocking_xpromo_nsfw_blocking, #configured-xpromo-unrated_block, .configured-xpromo-full-screen, .configured-xpromo-bottom-sheet, .configured-xpromo, #xpromo-bottom-sheet[aria-label*=\"See Reddit in...\"], #xpromo-bottom-sheet[aria-label*=\"See this post in...\"], .AppSelectorModal__body, .XPromoBottomBar, [bundlename=\"bottom_bar_xpromo\"], [data-testid=\"bottom-sheet-upsell-wrapper\"], [slot=\"use-app\"], bottom-bar[app-link-params], xpromo-app-selector, .mobile-web-redirect-bar, .upsell_banner",
+                        "selector": "shreddit-experience-tree[active-experiences*=\"app_selector\"], .XPromoBlockingModal, .XPromoInFeed, .xPromoAppStoreFooter, #configured-xpromo-blocking_xpromo_nsfw_blocking, #configured-xpromo-unrated_block, .configured-xpromo-full-screen, .configured-xpromo-bottom-sheet, [id^=\"configured-xpromo-mweb3x_feeds_blocking_xpromo\"], #xpromo-bottom-sheet[aria-label*=\"See Reddit in...\"], #xpromo-bottom-sheet[aria-label*=\"See this post in...\"], .AppSelectorModal__body, .XPromoBottomBar, [bundlename=\"bottom_bar_xpromo\"], [data-testid=\"bottom-sheet-upsell-wrapper\"], [slot=\"use-app\"], bottom-bar[app-link-params], xpromo-app-selector, .mobile-web-redirect-bar, .upsell_banner, desktop-dynamic-upsell-modal, #desktop-dynamic-upsell, #desktop-dynamic-upsell-dialog",
                         "type": "hide"
                     },
                     {
-                        "selector": "html[device='mobile'] body, html[device='tablet'] body",
+                        "selector": "html[device='mobile'] body, html[device='tablet'] body, html[device='desktop'] body",
                         "type": "modify-style",
                         "values": [
                             {
