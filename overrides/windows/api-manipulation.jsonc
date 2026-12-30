@@ -6,10 +6,6 @@
             "reason": "https://github.com/duckduckgo/privacy-configuration/pull/5211"
         },
         {
-            "domain": "facebook.com",
-            "reason": "reCAPTCHA failing on Facebook login"
-        },
-        {
             "domain": "instagram.com",
             "reason": "reCAPTCHA failing on Instagram login"
         }
@@ -1192,6 +1188,36 @@
                                 "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36"
                             }
                         }
+                    }
+                ]
+            },
+            {
+                // Stops Facebook's notification popup leaving a grey overlay that blocks the page (see PR 4262).
+                // The two "remove" steps keep the other API changes off, because of reCAPTCHA failures on login (see PR 5290).
+                "condition": [
+                    {
+                        "domain": "facebook.com"
+                    }
+                ],
+                "patchSettings": [
+                    {
+                        "op": "add",
+                        "path": "/apiChanges/Notification.permission",
+                        "value": {
+                            "type": "descriptor",
+                            "getterValue": {
+                                "type": "string",
+                                "value": "denied"
+                            }
+                        }
+                    },
+                    {
+                        "op": "remove",
+                        "path": "/apiChanges/Navigator.prototype.deviceMemory"
+                    },
+                    {
+                        "op": "remove",
+                        "path": "/apiChanges/Navigator.prototype.keyboard"
                     }
                 ]
             }
