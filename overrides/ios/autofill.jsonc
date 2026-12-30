@@ -618,6 +618,38 @@
                                 }
                             }
                         ]
+                    },
+                    {
+                        "condition": [
+                            { "domain": "signin.att.com" }
+                        ],
+                        "patchSettings": [
+                            {
+                                "path": "/formTypeSettings/-",
+                                "op": "add",
+                                "value": {
+                                    "selector": "#login",
+                                    "type": "hybrid"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "condition": [
+                            { "domain": "verified.usps.com" },
+                            { "domain": "auth.healthpartners.com" },
+                            { "domain": "customerlogin.southernco.com" }
+                        ],
+                        "patchSettings": [
+                            {
+                                "path": "/formTypeSettings/-",
+                                "op": "add",
+                                "value": {
+                                    "selector": "#wrapper",
+                                    "type": "hybrid"
+                                }
+                            }
+                        ]
                     }
                 ]
             }
