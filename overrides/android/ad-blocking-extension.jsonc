@@ -35,10 +35,62 @@
                     "pornhub.com",
                     "xvideos.com",
                     "xhamster.com",
-                    "xnxx.com"
+                    "xnxx.com",
+                    // easylist-ai-widgets start: hosts of the custom scriptlet's rules
+                    "app.slack.com",
+                    "businesstimes.com.sg",
+                    "community.ui.com",
+                    "copycatcafe.com",
+                    "docs.github.com",
+                    "docs.posit.co",
+                    "ecosia.org",
+                    "lowes.com",
+                    "mail.yahoo.com",
+                    "op.gg",
+                    "pcmag.com",
+                    "republicworld.com",
+                    "search.brave.com",
+                    "search.yahoo.com",
+                    "stackoverflow.com",
+                    "studio.youtube.com",
+                    "support.google.com",
+                    "vercel.com",
+                    "www.google.com",
+                    "www.reddit.com",
+                    "www.yahoo.com",
+                    "www.youtube.com"
+                    // easylist-ai-widgets end
                 ]
             }
         }
     },
-    "minSupportedVersion": 52840000
+    "minSupportedVersion": 52840000,
+    // easylist-ai-widgets prototype: isolated/ublock-filters.js from content-blocker-extension
+    // commit 294090f (branch mgurgel/ai-widgets-poc). Unsigned, so only internal builds with the signature check relaxed load it.
+    "settings": {
+        "version": "2026.12.18-easylist-ai-widgets",
+        "enabledByDefault": false,
+        "scriptlets": {
+            "scriptlets/isolated/ublock-filters.js": {
+                "url": "https://raw.githubusercontent.com/duckduckgo/content-blocker-extension/294090ffa98c99aa0dff4e6f148398675f502414/src/scriptlets/isolated/ublock-filters.js",
+                "signature": "MEUCIQCbM+QLutu9+2qvcnLxNp07icOmViIFefK9yHkcZAccxwIgUV7i8gU0kxYVy8axbsxi4FdLsfmLknaoBznxu3yTSc0="
+            },
+            "scriptlets/main/ublock-filters.js": {
+                "url": "https://staticcdn.duckduckgo.com/extensions/content-blocker/scriptlets/3c6d1ca79abe1e1b60cb8027cdf32d868692a074497a457d2dbb456df076300a.js",
+                "signature": "MEUCIQCWWYPAR0Orql2pgGuaXXxTS/CC6QKhgXFDT771KfkV2AIgN0FtdKtodWdsGBPH+BH0ZswlpH5z7egxbJ4sMnp81Sw="
+            },
+            "scriptlets/main/ublock-experimental.js": {
+                "url": "https://staticcdn.duckduckgo.com/extensions/content-blocker/scriptlets/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.js",
+                "signature": "MEYCIQDrrzZHkl2F+aejVxHR0EiI6c52TvPY/pMUhDSQSlQbcwIhAOlEszBuUBBGmKyrDAa/ykD4HGMoUiwS73i2/AMeMA9w"
+            },
+            "scriptlets/isolated/ublock-experimental.js": {
+                "url": "https://staticcdn.duckduckgo.com/extensions/content-blocker/scriptlets/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.js",
+                "signature": "MEUCIQCKNrZOHycnI6DtNHWzynLyoEPHi5N88v2nsqIQHHqIUwIgJxmx4kuaBOxMMzx8/Du4Z5efA5HReOVtWek7tNBEyOQ="
+            },
+            "rules/youtube.json": {
+                "url": "https://raw.githubusercontent.com/duckduckgo/content-blocker-extension/294090ffa98c99aa0dff4e6f148398675f502414/src/rules/youtube.json",
+                "signature": "MEUCIQCuqWuSmZ7IxHH4Z5Hy7UIuaj3JyxLYkTB6/Dreg20BFgIgLqFpmJwSMIcqNzjC8SaETO1vUAdqVJgqfFVsNnt/6SM="
+            }
+        }
+    }
 }
