@@ -14,6 +14,7 @@ type SettingsType = CSSInjectFeatureSettings<{
 
 type SubFeatures<VersionType> = {
     softLaunchEnabled?: SubFeature<VersionType>;
+    enabledByDefault?: SubFeature<VersionType>;
 };
 
 export type SegmentSkipFeature<VersionType> = Feature<
