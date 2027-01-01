@@ -894,6 +894,15 @@
                 ]
             },
             {
+                "domain": "americanexpress.com",
+                "rules": [
+                    {
+                        "selector": "#user-consent-management-gpc-opt-out-confirmation-overlay",
+                        "type": "hide"
+                    }
+                ]
+            },
+            {
                 "domain": "androidauthority.com",
                 "rules": [
                     {
@@ -1286,6 +1295,25 @@
                 ]
             },
             {
+                "domain": "character.ai",
+                "rules": [
+                    {
+                        "selector": "[data-testid='chat-top-ad-band']",
+                        "type": "hide-empty"
+                    },
+                    {
+                        "selector": "#chat-header-background[style*=' top: ']:not([style*=' top: 0px'])",
+                        "type": "modify-style",
+                        "values": [
+                            {
+                                "property": "top",
+                                "value": "0px"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
                 "domain": "chase.com",
                 "rules": [
                     {
@@ -1500,6 +1528,15 @@
                     {
                         "selector": ".instoryAdBlock",
                         "type": "hide"
+                    }
+                ]
+            },
+            {
+                "domain": "dailymail.com",
+                "rules": [
+                    {
+                        "selector": "ad-slot > aside",
+                        "type": "closest-empty"
                     }
                 ]
             },
@@ -2754,6 +2791,18 @@
                 ]
             },
             {
+                "domain": "lequipe.fr",
+                "rules": [
+                    {
+                        "type": "disable-default"
+                    },
+                    {
+                        "selector": ".AmPlaceholder",
+                        "type": "hide"
+                    }
+                ]
+            },
+            {
                 "domain": "lifehacker.com",
                 "rules": [
                     {
@@ -3665,7 +3714,7 @@
                         "type": "hide"
                     },
                     {
-                        "selector": "shreddit-experience-tree[active-experiences*=\"app_selector\"], .XPromoBlockingModal, .XPromoInFeed, .xPromoAppStoreFooter, #configured-xpromo-blocking_xpromo_nsfw_blocking, #configured-xpromo-unrated_block, .configured-xpromo-full-screen, .configured-xpromo-bottom-sheet, .configured-xpromo, #xpromo-bottom-sheet[aria-label*=\"See Reddit in...\"], #xpromo-bottom-sheet[aria-label*=\"See this post in...\"], .AppSelectorModal__body, .XPromoBottomBar, [bundlename=\"bottom_bar_xpromo\"], [data-testid=\"bottom-sheet-upsell-wrapper\"], [slot=\"use-app\"], bottom-bar[app-link-params], xpromo-app-selector, .mobile-web-redirect-bar, .upsell_banner, desktop-dynamic-upsell-modal, #desktop-dynamic-upsell, #desktop-dynamic-upsell-dialog",
+                        "selector": "shreddit-experience-tree[active-experiences*=\"app_selector\"], .XPromoBlockingModal, .XPromoInFeed, .xPromoAppStoreFooter, #configured-xpromo-blocking_xpromo_nsfw_blocking, #configured-xpromo-unrated_block, .configured-xpromo-full-screen, .configured-xpromo-bottom-sheet, .configured-xpromo-bottom-sheet-v2:not([id*=\"nsfw\"]), [id^=\"configured-xpromo-mweb3x_feeds_blocking_xpromo\"], [id^=\"configured-xpromo-mweb3x_mid_funnel_blocking\"], #xpromo-bottom-sheet[aria-label*=\"See Reddit in...\"], #xpromo-bottom-sheet[aria-label*=\"See this post in...\"], .AppSelectorModal__body, .XPromoBottomBar, [bundlename=\"bottom_bar_xpromo\"], [data-testid=\"bottom-sheet-upsell-wrapper\"], [slot=\"use-app\"], bottom-bar[app-link-params], xpromo-app-selector, .mobile-web-redirect-bar, .upsell_banner, desktop-dynamic-upsell-modal, #desktop-dynamic-upsell, #desktop-dynamic-upsell-dialog",
                         "type": "hide"
                     },
                     {

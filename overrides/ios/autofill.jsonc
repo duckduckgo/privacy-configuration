@@ -618,6 +618,57 @@
                                 }
                             }
                         ]
+                    },
+                    {
+                        "condition": [
+                            { "domain": "signin.att.com" }
+                        ],
+                        "patchSettings": [
+                            {
+                                "path": "/formTypeSettings/-",
+                                "op": "add",
+                                "value": {
+                                    "selector": "#login",
+                                    "type": "hybrid"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "condition": [
+                            { "domain": "verified.usps.com" },
+                            { "domain": "auth.healthpartners.com" },
+                            { "domain": "customerlogin.southernco.com" },
+                            { "domain": "identity.staples.com" },
+                            { "domain": "auth.sigsauer.com" }
+                        ],
+                        "patchSettings": [
+                            {
+                                "path": "/formTypeSettings/-",
+                                "op": "add",
+                                "value": {
+                                    "selector": "#wrapper",
+                                    "type": "hybrid"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "condition": [
+                            { "urlPattern": "https://identity.walmart.com/account/login*" },
+                            { "urlPattern": "https://identity.samsclub.com/account/login*" },
+                            { "urlPattern": "https://www.macys.com/account/signin*" }
+                        ],
+                        "patchSettings": [
+                            {
+                                "path": "/formTypeSettings/-",
+                                "op": "add",
+                                "value": {
+                                    "selector": "*",
+                                    "type": "hybrid"
+                                }
+                            }
+                        ]
                     }
                 ]
             }
