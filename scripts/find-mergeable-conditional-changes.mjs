@@ -49,12 +49,7 @@ function mergeable(entry) {
 
 /** @param {any[]} patch */
 function touchedPaths(patch) {
-    return patch.flatMap((op) =>
-        [
-            op.path,
-            op.from,
-        ].filter((p) => p !== undefined),
-    );
+    return patch.flatMap((op) => [op.path, op.from].filter((p) => p !== undefined));
 }
 
 /** @param {string} a @param {string} b */
@@ -75,9 +70,7 @@ export function findMergeableConditionalChanges(settings) {
         if (used.has(i) || !mergeable(entry)) return;
         const key = canonical(entry.patchSettings);
         const paths = touchedPaths(entry.patchSettings);
-        const group = [
-            i,
-        ];
+        const group = [i];
         for (let j = i + 1; j < entries.length; j++) {
             const other = entries[j];
             if (!used.has(j) && mergeable(other) && canonical(other.patchSettings) === key) {
@@ -107,9 +100,7 @@ export function mergeConditionalChanges(settings) {
     const key = settings.conditionalChanges ? 'conditionalChanges' : 'domains';
     const entries = conditionalEntries(settings);
     const drop = new Set();
-    const merged = [
-        ...entries,
-    ];
+    const merged = [...entries];
     for (const { indexes } of findMergeableConditionalChanges(settings)) {
         const group = indexes.map((i) => entries[i]);
         const { domain: _domain, condition: _condition, ...first } = group[0];

@@ -27,9 +27,7 @@ export async function listPullFiles(github, { owner, repo, pullNumber, changedFi
         if (file.previous_filename) paths.add(file.previous_filename);
     }
     return {
-        paths: [
-            ...paths,
-        ],
+        paths: [...paths],
         complete: changed.length === changedFiles && changed.length < FILES_API_LIMIT,
     };
 }
@@ -51,12 +49,7 @@ export function filesBlockingAutoApproval(approverRules, paths) {
 export function daxHandledHead(reviews, headSha) {
     return reviews.some(
         (review) =>
-            review.user?.login.toLowerCase() === DAX &&
-            [
-                'APPROVED',
-                'DISMISSED',
-            ].includes(review.state) &&
-            review.commit_id === headSha,
+            review.user?.login.toLowerCase() === DAX && ['APPROVED', 'DISMISSED'].includes(review.state) && review.commit_id === headSha,
     );
 }
 

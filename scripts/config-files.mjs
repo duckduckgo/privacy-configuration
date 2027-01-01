@@ -9,9 +9,9 @@ import { basename, dirname, join, relative, resolve, sep } from 'path';
 import { fileURLToPath } from 'url';
 import { promisify } from 'util';
 import { applyEdits, modify } from 'jsonc-parser';
-import * as prettier from 'prettier';
 import { CONFIG_FILE_EXT, CURRENT_CONFIG_VERSION } from '../constants.js';
 import { featureFileName, featureKeyFromFileName, overrideFeatureDir } from '../util.js';
+import { formatJson, isFormattedJsonFile } from './format-json.mjs';
 import { parseJsonc } from './set-jsonc-path.mjs';
 
 /**
@@ -45,11 +45,7 @@ export function usedInHistory(name, paths, ref = 'HEAD') {
 }
 
 /** Top-level entries the build does not read. */
-const NOT_BUILT = new Set([
-    '.git',
-    'node_modules',
-    'generated',
-]);
+const NOT_BUILT = new Set(['.git', 'node_modules', 'generated']);
 
 /**
  * Copy the working tree to a temporary directory and write `files` over it.
@@ -60,10 +56,7 @@ const NOT_BUILT = new Set([
 export function copyWorkingTree(files = new Map()) {
     const dir = mkdtempSync(join(tmpdir(), 'config-build-'));
     cpSync(ROOT, dir, { recursive: true, filter: (source) => !NOT_BUILT.has(relative(ROOT, source).split(sep)[0]) });
-    for (const [
-        file,
-        text,
-    ] of files) {
+    for (const [file, text] of files) {
         if (text === null) {
             rmSync(join(dir, file), { force: true });
         } else {
@@ -84,13 +77,7 @@ export function copyWorkingTree(files = new Map()) {
 export async function buildConfigs(dir, platforms) {
     try {
         symlinkSync(resolve(ROOT, 'node_modules'), join(dir, 'node_modules'));
-        await promisify(execFile)(
-            'node',
-            [
-                'index.js',
-            ],
-            { cwd: dir },
-        );
+        await promisify(execFile)('node', ['index.js'], { cwd: dir });
         return new Map(
             platforms.map((platform) => [
                 platform,
@@ -160,9 +147,9 @@ export function listRepoDir(dir) {
  */
 export async function writeFormatted(file, text) {
     const filepath = resolve(ROOT, file);
-    const config = await prettier.resolveConfig(filepath);
     mkdirSync(dirname(filepath), { recursive: true });
-    writeFileSync(filepath, await prettier.format(text, { ...config, filepath }));
+    // Files that format-json.mjs skips, such as the generated autoconsent.jsonc, keep their layout.
+    writeFileSync(filepath, isFormattedJsonFile(file) ? await formatJson(filepath, text) : text);
 }
 
 /**
@@ -318,19 +305,14 @@ export class Workspace {
     overrideFiles(platform) {
         const dir = overrideFeatureDir(platform);
         const names = new Set(this.lister(dir).filter((name) => name.endsWith(CONFIG_FILE_EXT)));
-        for (const [
-            file,
-            text,
-        ] of this.texts) {
+        for (const [file, text] of this.texts) {
             if (dirname(file) !== dir) continue;
             if (text === null) names.delete(basename(file));
             else names.add(basename(file));
         }
         /** @type {Record<string, string>} */
         const files = {};
-        for (const name of [
-            ...names,
-        ].sort()) {
+        for (const name of [...names].sort()) {
             files[featureKeyFromFileName(name)] = `${dir}/${name}`;
         }
         return files;
@@ -340,14 +322,7 @@ export class Workspace {
      * @returns {Map<string, string | null>} the edited files' text by path, null for a removed file
      */
     pending() {
-        return new Map(
-            [
-                ...this.changed,
-            ].map((file) => [
-                file,
-                /** @type {string | null} */ (this.texts.get(file)),
-            ]),
-        );
+        return new Map([...this.changed].map((file) => [file, /** @type {string | null} */ (this.texts.get(file))]));
     }
 
     async flush() {

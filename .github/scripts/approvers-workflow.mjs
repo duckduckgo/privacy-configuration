@@ -57,14 +57,9 @@ export async function run({ github, context, core, workspace, denyList }) {
         /** @type {MembersOf} */
         const membersOf = new Map();
         for (const entry of owners) {
-            const [
-                org,
-                teamSlug,
-            ] = entry.slice(1).split('/');
+            const [org, teamSlug] = entry.slice(1).split('/');
             if (!teamSlug) {
-                membersOf.set(entry, [
-                    org,
-                ]);
+                membersOf.set(entry, [org]);
                 continue;
             }
             if (!teamMembers.has(entry)) {
@@ -92,13 +87,7 @@ export async function run({ github, context, core, workspace, denyList }) {
         if (!writeAccess.has(login)) {
             try {
                 const { data } = await github.rest.repos.getCollaboratorPermissionLevel({ owner, repo, username: login });
-                writeAccess.set(
-                    login,
-                    [
-                        'admin',
-                        'write',
-                    ].includes(data.permission),
-                );
+                writeAccess.set(login, ['admin', 'write'].includes(data.permission));
             } catch (error) {
                 if (statusOf(error) !== 404) throw error;
                 writeAccess.set(login, false);
@@ -166,11 +155,7 @@ export async function run({ github, context, core, workspace, denyList }) {
 
         // Whoever wrote or committed the head commit cannot approve it, like GitHub's rule for the most recent push.
         const { data: head } = await github.rest.repos.getCommit({ owner, repo, ref: pr.head.sha });
-        const headPushers = [
-            pr.user.login,
-            head.author?.login,
-            head.committer?.login,
-        ]
+        const headPushers = [pr.user.login, head.author?.login, head.committer?.login]
             .filter((login) => typeof login === 'string' && login !== 'web-flow')
             .map((login) => String(login).toLowerCase());
 
@@ -227,10 +212,7 @@ export async function run({ github, context, core, workspace, denyList }) {
                 ...reviews.filter((r) => r.user && r.commit_id === pr.head.sha).map((r) => (r.user ? r.user.login.toLowerCase() : '')),
             ].filter((login) => login && !headPushers.includes(login) && !BOT_ACCOUNTS.includes(login) && !login.endsWith('[bot]')),
         );
-        const remaining = uncoveredFiles(rules, membersOf, files, [
-            ...approvers,
-            ...engaged,
-        ]);
+        const remaining = uncoveredFiles(rules, membersOf, files, [...approvers, ...engaged]);
         if (!remaining.length) {
             console.log(`#${pullNumber} already has a suitable reviewer requested`);
             return;
@@ -251,34 +233,13 @@ export async function run({ github, context, core, workspace, denyList }) {
             if (actor && event.requested_reviewer?.login.toLowerCase() === actor) declined.push(actor);
         }
 
-        const excluded = [
-            ...headPushers,
-            ...BOT_ACCOUNTS,
-            ...denied,
-            ...declined,
-        ];
+        const excluded = [...headPushers, ...BOT_ACCOUNTS, ...denied, ...declined];
         // Whoever reviewed an earlier commit already knows the PR, so ask them again first.
         const previous = await withWriteAccess(
-            [
-                ...latest,
-            ]
-                .filter(
-                    ([
-                        login,
-                        review,
-                    ]) => review.commit_id !== pr.head.sha && !excluded.includes(login),
-                )
-                .map(
-                    ([
-                        login,
-                    ]) => login,
-                )
-                .filter(
-                    (login) =>
-                        uncoveredFiles(rules, membersOf, remaining, [
-                            login,
-                        ]).length < remaining.length,
-                ),
+            [...latest]
+                .filter(([login, review]) => review.commit_id !== pr.head.sha && !excluded.includes(login))
+                .map(([login]) => login)
+                .filter((login) => uncoveredFiles(rules, membersOf, remaining, [login]).length < remaining.length),
         );
 
         // Team membership does not prove write access here, so drop anyone without it and pick again.
@@ -299,10 +260,7 @@ export async function run({ github, context, core, workspace, denyList }) {
             excluded.push(...withoutAccess);
         }
 
-        const requested = [
-            ...previous,
-            ...picked.reviewers,
-        ];
+        const requested = [...previous, ...picked.reviewers];
         if (requested.length) {
             await github.rest.pulls.requestReviewers({ owner, repo, pull_number: pullNumber, reviewers: requested });
             console.log(`#${pullNumber} requested ${requested.join(', ')}`);

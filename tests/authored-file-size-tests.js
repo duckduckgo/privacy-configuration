@@ -21,10 +21,7 @@ const LIMITS = {
 };
 
 function authoredFiles() {
-    return [
-        'features',
-        'overrides',
-    ].flatMap((dir) =>
+    return ['features', 'overrides'].flatMap((dir) =>
         fs
             .readdirSync(path.join(ROOT, dir), { recursive: true })
             .map((file) => path.posix.join(dir, String(file).split(path.sep).join('/')))
@@ -37,11 +34,7 @@ describe('Authored file size limits', () => {
         const over = authoredFiles().flatMap((file) => {
             const limit = LIMITS[file] ?? DEFAULT_LIMIT;
             const size = fs.statSync(path.join(ROOT, file)).size;
-            return size > limit
-                ? [
-                      `${file} is ${(size / KB).toFixed(1)} KB, over its ${limit / KB} KB limit`,
-                  ]
-                : [];
+            return size > limit ? [`${file} is ${(size / KB).toFixed(1)} KB, over its ${limit / KB} KB limit`] : [];
         });
         expect(over, 'Split these into smaller files, or raise their limit in tests/authored-file-size-tests.js').to.deep.equal([]);
     });
